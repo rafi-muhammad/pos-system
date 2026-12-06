@@ -5,29 +5,33 @@ import { paymentLabels } from '../../lib/orders'
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-3">
-      <span className="text-slate-500">{label}</span>
-      <span className="text-right font-medium text-slate-700">{value}</span>
+      <span className="text-muted">{label}</span>
+      <span className="text-right font-medium text-ink/80">{value}</span>
     </div>
   )
 }
 
 function Divider() {
-  return <div className="my-2.5 border-t border-dashed border-slate-300" />
+  return <div className="my-2.5 border-t border-dashed border-line" />
 }
 
-export function Receipt({ order, settings }: { order: Order; settings: Settings }) {
+export function Receipt({
+  order,
+  settings,
+}: {
+  order: Order
+  settings: Settings
+}) {
   return (
     <div
       id="receipt-print"
-      className="mx-auto w-full max-w-[300px] rounded-2xl bg-white px-5 py-6 font-mono text-[11px] leading-relaxed text-slate-800"
+      className="mx-auto w-full max-w-[300px] rounded-panel bg-surface px-5 py-6 font-mono text-xs leading-relaxed text-ink"
     >
       <div className="text-center">
-        <p className="text-sm font-extrabold tracking-wide text-slate-900 uppercase">
-          {settings.storeName}
-        </p>
-        <p className="text-[10px] text-slate-500">{settings.tagline}</p>
-        <p className="mt-1 text-[10px] text-slate-500">{settings.address}</p>
-        <p className="text-[10px] text-slate-500">Telp {settings.phone}</p>
+        <p className="text-sm font-semibold text-ink ">{settings.storeName}</p>
+        <p className="text-xs text-muted">{settings.tagline}</p>
+        <p className="mt-1 text-xs text-muted">{settings.address}</p>
+        <p className="text-xs text-muted">Telp {settings.phone}</p>
       </div>
 
       <Divider />
@@ -43,12 +47,15 @@ export function Receipt({ order, settings }: { order: Order; settings: Settings 
 
       <div className="space-y-1.5">
         {order.lines.map((line) => (
-          <div key={`${line.productId}-${line.name}`} className="flex justify-between gap-2">
+          <div
+            key={`${line.productId}-${line.name}`}
+            className="flex justify-between gap-2"
+          >
             <div className="min-w-0">
-              <p className="font-semibold text-slate-800">{line.name}</p>
-              <p className="text-[10px] text-slate-500">
+              <p className="font-semibold text-ink">{line.name}</p>
+              <p className="text-xs text-muted">
                 {line.qty} × {formatIDR(line.price)}
-                {line.note ? ` · ${line.note}` : ''}
+                {line.note ? `, ${line.note}` : ''}
               </p>
             </div>
             <span className="shrink-0 font-medium">
@@ -82,7 +89,7 @@ export function Receipt({ order, settings }: { order: Order; settings: Settings 
 
       <Divider />
 
-      <div className="flex justify-between text-[13px] font-extrabold text-slate-900">
+      <div className="flex justify-between text-[13px] font-semibold text-ink">
         <span>TOTAL</span>
         <span>{formatIDR(order.total)}</span>
       </div>
@@ -95,22 +102,20 @@ export function Receipt({ order, settings }: { order: Order; settings: Settings 
       )}
 
       {order.status === 'refunded' && (
-        <div className="mt-3 rounded border border-red-300 px-2 py-1 text-center text-[10px] font-bold tracking-widest text-red-600 uppercase">
+        <div className="mt-3 rounded border border-red-300 px-2 py-1 text-center text-xs font-semibold st text-red-600 ">
           Dibatalkan / Refund
         </div>
       )}
 
       <Divider />
 
-      <div className="text-center text-[10px] text-slate-500">
-        <p className="font-semibold text-slate-700">
+      <div className="text-center text-xs text-muted">
+        <p className="font-semibold text-ink/80">
           Terima kasih atas kunjungan Anda!
         </p>
         <p>Simpan struk ini sebagai bukti pembayaran.</p>
-        <p className="mt-2 tracking-[0.3em] text-slate-400">***</p>
-        <p className="mt-1 text-[9px] text-slate-400">
-          Powered by Warung POS
-        </p>
+        <p className="mt-2 text-muted">***</p>
+        <p className="mt-1 text-[9px] text-muted">Powered by Warung POS</p>
       </div>
     </div>
   )

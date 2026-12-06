@@ -1,14 +1,4 @@
-import {
-  Activity,
-  ClipboardList,
-  Download,
-  Printer,
-  ReceiptText,
-  Search,
-  ShieldCheck,
-  TrendingUp,
-  Wallet,
-} from 'lucide-react'
+import { Activity, Download, Printer, ReceiptText, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -29,7 +19,10 @@ type Tab = 'shift' | 'audit'
 
 const categoryStyles: Record<
   AuditCategory,
-  { label: string; variant: 'neutral' | 'primary' | 'success' | 'warning' | 'danger' }
+  {
+    label: string
+    variant: 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
+  }
 > = {
   auth: { label: 'Akses', variant: 'neutral' },
   product: { label: 'Produk', variant: 'primary' },
@@ -113,7 +106,6 @@ export function ReportsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Owner"
         title="Laporan"
         description="Rekap shift kasir dan jejak aktivitas sensitif di seluruh aplikasi."
         actions={
@@ -130,54 +122,26 @@ export function ReportsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line xl:grid-cols-4">
         {[
-          {
-            label: 'Shift selesai',
-            value: String(shiftStats.count),
-            icon: ClipboardList,
-            color: 'bg-primary-50 text-primary-600',
-          },
-          {
-            label: 'Total penjualan',
-            value: formatIDR(shiftStats.sales),
-            icon: TrendingUp,
-            color: 'bg-emerald-50 text-emerald-600',
-          },
-          {
-            label: 'Kas tercatat',
-            value: formatIDR(shiftStats.cash),
-            icon: Wallet,
-            color: 'bg-sky-50 text-sky-600',
-          },
-          {
-            label: 'Total selisih',
-            value: formatIDR(shiftStats.variance),
-            icon: ShieldCheck,
-            color:
-              shiftStats.variance === 0
-                ? 'bg-emerald-50 text-emerald-600'
-                : 'bg-amber-50 text-amber-600',
-          },
+          { label: 'Shift selesai', value: String(shiftStats.count) },
+          { label: 'Total penjualan', value: formatIDR(shiftStats.sales) },
+          { label: 'Kas tercatat', value: formatIDR(shiftStats.cash) },
+          { label: 'Total selisih', value: formatIDR(shiftStats.variance) },
         ].map((item) => (
-          <Card key={item.label} className="p-4">
-            <span className={`grid size-9 place-items-center rounded-xl ${item.color}`}>
-              <item.icon className="size-4.5" />
-            </span>
-            <p className="mt-2.5 text-[11px] font-semibold text-slate-400">
-              {item.label}
-            </p>
-            <p className="truncate text-lg font-extrabold tracking-tight text-slate-900 tabular-nums">
+          <div key={item.label} className="bg-surface px-4 py-3">
+            <p className="text-xs text-muted">{item.label}</p>
+            <p className="mt-0.5 truncate font-display text-2xl font-semibold text-ink tabular-nums">
               {item.value}
             </p>
-          </Card>
+          </div>
         ))}
       </div>
 
-      <div className="flex w-full gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:w-fit">
+      <div className="flex w-full gap-6 border-b border-line">
         {(
           [
-            { id: 'shift', label: 'Shift & Kas', icon: ReceiptText },
+            { id: 'shift', label: 'Shift & kas', icon: ReceiptText },
             { id: 'audit', label: 'Aktivitas', icon: Activity },
           ] as const
         ).map((item) => (
@@ -186,10 +150,10 @@ export function ReportsPage() {
             type="button"
             onClick={() => setTab(item.id)}
             className={cn(
-              'flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-bold transition sm:flex-none',
+              'flex items-center gap-1.5 border-b-2 px-0.5 py-2 text-sm font-medium transition-colors',
               tab === item.id
-                ? 'bg-primary-500 text-white shadow-sm'
-                : 'text-slate-500 hover:bg-slate-50',
+                ? 'border-primary-500 text-ink'
+                : 'border-transparent text-muted hover:text-ink',
             )}
           >
             <item.icon className="size-4" />
@@ -207,13 +171,13 @@ export function ReportsPage() {
         />
       ) : (
         <Card className="overflow-hidden">
-          <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center">
             <div className="flex-1">
               <Input
                 icon={Search}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Cari aksi, aktor, atau ringkasan…"
+                placeholder="Cari aksi, aktor, atau ringkasan..."
                 aria-label="Cari aktivitas"
               />
             </div>
@@ -243,7 +207,7 @@ export function ReportsPage() {
               description="Coba ubah kata kunci atau filter kategori."
             />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-line">
               {filteredAudit.map((entry) => {
                 const style = categoryStyles[entry.category]
                 return (
@@ -251,7 +215,7 @@ export function ReportsPage() {
                     key={entry.id}
                     className="flex items-start gap-3 px-5 py-3.5"
                   >
-                    <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-[11px] font-extrabold text-slate-500">
+                    <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-control bg-paper text-xs font-semibold text-muted">
                       {entry.actorName
                         .split(' ')
                         .slice(0, 2)
@@ -261,19 +225,23 @@ export function ReportsPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="text-[13px] font-bold text-slate-800">
+                        <p className="text-[13px] font-semibold text-ink">
                           {entry.action}
                         </p>
                         <Badge variant={style.variant}>{style.label}</Badge>
-                        <span className="text-[10px] font-semibold text-slate-400">
-                          {entry.role === 'owner' ? 'Owner' : entry.role === 'kasir' ? 'Kasir' : 'Sistem'}
+                        <span className="text-xs font-semibold text-muted">
+                          {entry.role === 'owner'
+                            ? 'Owner'
+                            : entry.role === 'kasir'
+                              ? 'Kasir'
+                              : 'Sistem'}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted">
                         {entry.summary}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-slate-400">
-                        {entry.actorName} · {formatDateTime(entry.at)}
+                      <p className="mt-0.5 text-xs text-muted">
+                        {entry.actorName}, {formatDateTime(entry.at)}
                       </p>
                     </div>
                   </li>
@@ -282,9 +250,9 @@ export function ReportsPage() {
             </ul>
           )}
 
-          <div className="border-t border-slate-100 px-5 py-3 text-[11px] text-slate-400">
+          <div className="border-t border-line px-5 py-3 text-xs text-muted">
             Menampilkan {filteredAudit.length} dari {state.audit.length}{' '}
-            aktivitas · maksimal 500 entri terbaru
+            aktivitas, maksimal 500 entri terbaru
           </div>
         </Card>
       )}
@@ -295,7 +263,7 @@ export function ReportsPage() {
         title={selected?.code ?? 'Laporan shift'}
         description={
           selected
-            ? `${selected.cashierName} · ${formatDate(selected.openedAt)}`
+            ? `${selected.cashierName}, ${formatDate(selected.openedAt)}`
             : undefined
         }
         footer={
@@ -310,7 +278,7 @@ export function ReportsPage() {
         }
       >
         {selected && (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+          <div className="rounded-panel border border-line bg-paper p-3">
             <ShiftReport
               shift={selected}
               settings={state.settings}

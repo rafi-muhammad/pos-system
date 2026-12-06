@@ -51,7 +51,7 @@ export function CloseShiftModal({
       open={open}
       onClose={onClose}
       title="Tutup kasir"
-      description={`${shift.code} · ${shift.cashierName}`}
+      description={`${shift.code}, ${shift.cashierName}`}
       size="md"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -69,11 +69,9 @@ export function CloseShiftModal({
       }
     >
       <div className="space-y-4">
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-          <p className="text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
-            Rekap shift
-          </p>
-          <div className="mt-2 space-y-1.5 text-[12px]">
+        <div className="rounded-panel border border-line bg-paper/70 px-4 py-3">
+          <p className="text-xs font-semibold text-muted ">Rekap shift</p>
+          <div className="mt-2 space-y-1.5 text-xs">
             {[
               ['Modal awal', shift.openingCash],
               ['Penjualan tunai', totals.cashSales],
@@ -82,15 +80,15 @@ export function CloseShiftModal({
               ['Kas keluar', -totals.cashOut],
             ].map(([label, value]) => (
               <div key={String(label)} className="flex justify-between gap-3">
-                <span className="text-slate-500">{label}</span>
-                <span className="font-semibold text-slate-700 tabular-nums">
+                <span className="text-muted">{label}</span>
+                <span className="font-semibold text-ink/80 tabular-nums">
                   {formatIDR(Number(value))}
                 </span>
               </div>
             ))}
-            <div className="flex justify-between gap-3 border-t border-dashed border-slate-300 pt-1.5">
-              <span className="font-bold text-slate-700">Kas seharusnya</span>
-              <span className="font-extrabold text-slate-900 tabular-nums">
+            <div className="flex justify-between gap-3 border-t border-dashed border-line pt-1.5">
+              <span className="font-semibold text-ink/80">Kas seharusnya</span>
+              <span className="font-semibold text-ink tabular-nums">
                 {formatIDR(expected)}
               </span>
             </div>
@@ -98,7 +96,7 @@ export function CloseShiftModal({
         </div>
 
         <label className="block space-y-1.5">
-          <span className="text-[13px] font-semibold text-slate-700">
+          <span className="text-[13px] font-semibold text-ink/80">
             Uang tunai dihitung
           </span>
           <div className="relative">
@@ -108,10 +106,10 @@ export function CloseShiftModal({
               step={1000}
               value={counted}
               onChange={(event) => setCounted(event.target.value)}
-              className="h-12 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-lg font-extrabold text-slate-900 tabular-nums outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10"
+              className="h-12 w-full rounded-control border border-line bg-surface px-3.5 text-lg font-semibold text-ink tabular-nums outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10"
               autoFocus
             />
-            <span className="absolute top-1/2 right-3.5 -translate-y-1/2 text-xs font-bold text-slate-400">
+            <span className="absolute top-1/2 right-3.5 -translate-y-1/2 text-xs font-semibold text-muted">
               Rp
             </span>
           </div>
@@ -119,11 +117,11 @@ export function CloseShiftModal({
 
         <div
           className={cn(
-            'flex items-center justify-between gap-3 rounded-xl px-4 py-3',
+            'flex items-center justify-between gap-3 rounded-control px-4 py-3',
             difference === 0
               ? 'bg-emerald-50 text-emerald-700'
               : difference > 0
-                ? 'bg-sky-50 text-sky-700'
+                ? 'bg-paper text-ink/80'
                 : 'bg-red-50 text-red-700',
           )}
         >
@@ -139,22 +137,24 @@ export function CloseShiftModal({
                 ? 'Kas lebih'
                 : 'Kas kurang'}
           </span>
-          <span className="text-sm font-extrabold tabular-nums">
-            {difference === 0 ? formatIDR(0) : `${difference > 0 ? '+' : ''}${formatIDR(difference)}`}
+          <span className="text-sm font-semibold tabular-nums">
+            {difference === 0
+              ? formatIDR(0)
+              : `${difference > 0 ? '+' : ''}${formatIDR(difference)}`}
           </span>
         </div>
 
         {needsNote && (
           <label className="block space-y-1.5">
-            <span className="text-[13px] font-semibold text-slate-700">
+            <span className="text-[13px] font-semibold text-ink/80">
               Catatan selisih <span className="text-primary-500">*</span>
             </span>
             <textarea
               value={note}
               onChange={(event) => setNote(event.target.value)}
               rows={2}
-              placeholder="Jelaskan penyebab selisih kas…"
-              className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10"
+              placeholder="Jelaskan penyebab selisih kas..."
+              className="w-full resize-none rounded-control border border-line bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10"
             />
           </label>
         )}

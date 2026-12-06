@@ -1,33 +1,39 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-  --font-sans:
-    "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', ui-sans-serif, system-ui,
     sans-serif;
 
-  /* Primary — orange */
-  --color-primary-50: #fff7ed;
-  --color-primary-100: #ffedd5;
-  --color-primary-200: #fed7aa;
-  --color-primary-300: #fdba74;
-  --color-primary-400: #fb923c;
-  --color-primary-500: #f97316;
-  --color-primary-600: #ea580c;
-  --color-primary-700: #c2410c;
-  --color-primary-800: #9a3412;
-  --color-primary-900: #7c2d12;
-  --color-primary-950: #431407;
+  /* Accent — sambal orange, not the default Tailwind palette */
+  --color-primary-50: #fdf1ec;
+  --color-primary-100: #fbe1d6;
+  --color-primary-200: #f7c4b0;
+  --color-primary-300: #f2a184;
+  --color-primary-400: #ec7853;
+  --color-primary-500: #e04e24;
+  --color-primary-600: #b93a16;
+  --color-primary-700: #942d0f;
+  --color-primary-800: #77260f;
+  --color-primary-900: #622211;
+  --color-primary-950: #351006;
 
-  --shadow-card:
-    0 1px 2px 0 rgb(15 23 42 / 0.04), 0 12px 32px -18px rgb(15 23 42 / 0.2);
-  --shadow-float: 0 18px 36px -18px rgb(249 115 22 / 0.55);
-  --shadow-drawer: -24px 0 60px -30px rgb(15 23 42 / 0.4);
+  --color-ink: #1b1916;
+  --color-paper: #f6f5f2;
+  --color-surface: #ffffff;
+  --color-line: #dedbd4;
+  --color-muted: #6b665d;
 
-  --animate-fade-in: fade-in 0.18s ease-out both;
-  --animate-slide-up: slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-slide-in-right: slide-in-right 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-slide-in-left: slide-in-left 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-pop: pop 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --radius-control: 0.25rem;
+  --radius-panel: 0.5rem;
+
+  --shadow-overlay: 0 24px 64px -24px rgb(27 25 22 / 0.35);
+
+  --animate-fade-in: fade-in 0.14s ease-out both;
+  --animate-panel-in: panel-in 0.18s ease-out both;
+  --animate-slide-in-right: slide-in-right 0.18s ease-out both;
+  --animate-receipt: receipt-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes fade-in {
@@ -39,14 +45,14 @@
   }
 }
 
-@keyframes slide-up {
+@keyframes panel-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.98);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -59,56 +65,53 @@
   }
 }
 
-@keyframes slide-in-left {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes pop {
+@keyframes receipt-in {
   from {
     opacity: 0;
-    transform: scale(0.94);
+    transform: translateY(-8px) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
   }
 
   body {
-    @apply bg-slate-50 text-slate-800 antialiased;
+    @apply bg-paper text-ink antialiased;
     font-family: var(--font-sans);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   ::selection {
     @apply bg-primary-200 text-primary-950;
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
   button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]) {
+  [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
   }
 
-  input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button {
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-color: var(--color-line) transparent;
   }
 
   *::-webkit-scrollbar {
@@ -117,7 +120,7 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: #cbd5e1;
+    background-color: var(--color-line);
     border-radius: 9999px;
   }
 
@@ -131,6 +134,20 @@
 
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

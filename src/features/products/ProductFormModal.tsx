@@ -168,7 +168,7 @@ export function ProductFormModal({
       )
       toast({
         title: product ? 'Produk diperbarui' : 'Produk ditambahkan',
-        description: `${saved.name} · ${formatIDR(saved.price)}`,
+        description: `${saved.name}, ${formatIDR(saved.price)}`,
       })
       onClose()
     } catch (caught) {
@@ -205,7 +205,7 @@ export function ProductFormModal({
               <Save className="size-4" />
             )}
             {busy
-              ? 'Menyimpan…'
+              ? 'Menyimpan...'
               : product
                 ? 'Simpan Perubahan'
                 : 'Tambah Produk'}
@@ -220,9 +220,9 @@ export function ProductFormModal({
             event.preventDefault()
             handleFile(event.dataTransfer.files[0])
           }}
-          className="flex items-center gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-3"
+          className="flex items-center gap-4 rounded-panel border border-dashed border-line bg-paper/60 p-3"
         >
-          <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-orange-50 to-amber-100 text-4xl">
+          <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-control bg-paper text-4xl">
             {preview ? (
               <img
                 src={preview}
@@ -244,12 +244,12 @@ export function ProductFormModal({
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold text-slate-800">
+            <p className="text-[13px] font-semibold text-ink">
               Foto produk{' '}
-              <span className="font-medium text-slate-400">(opsional)</span>
+              <span className="font-medium text-muted">(opsional)</span>
             </p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
-              Tarik & lepas gambar, atau pilih file. JPG/PNG/WebP maks. 5 MB —
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">
+              Tarik & lepas gambar, atau pilih file. JPG/PNG/WebP maks. 5 MB -
               server mengompres otomatis.
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -277,7 +277,7 @@ export function ProductFormModal({
               )}
             </div>
             {imageError && (
-              <p className="mt-1.5 text-[11px] font-semibold text-red-600">
+              <p className="mt-1.5 text-xs font-semibold text-red-600">
                 {imageError}
               </p>
             )}
@@ -310,7 +310,8 @@ export function ProductFormModal({
               }
             >
               {state.categories.filter(
-                (category) => category.active || category.id === draft.categoryId,
+                (category) =>
+                  category.active || category.id === draft.categoryId,
               ).length === 0 && (
                 <option value="" disabled>
                   Belum ada kategori aktif
@@ -318,7 +319,8 @@ export function ProductFormModal({
               )}
               {state.categories
                 .filter(
-                  (category) => category.active || category.id === draft.categoryId,
+                  (category) =>
+                    category.active || category.id === draft.categoryId,
                 )
                 .map((category) => (
                   <option key={category.id} value={category.id}>
@@ -390,12 +392,12 @@ export function ProductFormModal({
           </Field>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <div className="flex items-center justify-between rounded-control border border-line bg-paper px-4 py-3">
           <div>
-            <p className="text-[13px] font-semibold text-slate-800">
+            <p className="text-[13px] font-semibold text-ink">
               Tampilkan di kasir
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               Produk nonaktif tidak muncul di halaman kasir.
             </p>
           </div>
@@ -408,19 +410,19 @@ export function ProductFormModal({
 
         <div
           className={cn(
-            'flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs',
+            'flex items-center justify-between gap-3 rounded-control px-4 py-3 text-xs',
             price > 0
               ? 'bg-primary-50 text-primary-800'
-              : 'bg-slate-50 text-slate-500',
+              : 'bg-paper text-muted',
           )}
         >
           <span className="flex items-center gap-1.5 font-semibold">
             <Sparkles className="size-3.5" />
             Margin keuntungan
           </span>
-          <span className="font-bold">
+          <span className="font-semibold">
             {price > 0
-              ? `${margin}% · Laba ${formatIDR(price - cost)}`
+              ? `${margin}%, Laba ${formatIDR(price - cost)}`
               : 'Isi harga jual dulu'}
           </span>
         </div>

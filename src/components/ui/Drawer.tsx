@@ -31,7 +31,7 @@ export function Drawer({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-900/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-ink/45"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -40,23 +40,23 @@ export function Drawer({
     >
       <div
         className={cn(
-          'flex h-full w-full max-w-md flex-col bg-white shadow-drawer animate-slide-in-right',
+          'flex h-full w-full max-w-md flex-col border-l border-line bg-surface shadow-overlay animate-slide-in-right',
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-bold tracking-tight text-slate-900">
+            <h2 className="truncate text-base font-semibold tracking-tight text-ink">
               {title}
             </h2>
             {description && (
-              <p className="mt-0.5 text-sm text-slate-500">{description}</p>
+              <p className="mt-0.5 text-sm text-muted">{description}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="-mr-1 grid size-9 shrink-0 place-items-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="-mr-1 grid size-9 shrink-0 place-items-center rounded-control text-muted transition-colors hover:bg-paper hover:text-ink"
             aria-label="Tutup"
           >
             <X className="size-5" />
@@ -68,7 +68,7 @@ export function Drawer({
         </div>
 
         {footer && (
-          <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-4">
+          <div className="border-t border-line bg-paper/60 px-5 py-4">
             {footer}
           </div>
         )}

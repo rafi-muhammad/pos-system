@@ -1,5 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { RequireAuth, RequirePermission } from './components/auth/RequirePermission'
+import {
+  RequireAuth,
+  RequirePermission,
+} from './components/auth/RequirePermission'
 import { AppLayout } from './components/layout/AppLayout'
 import { ToastProvider } from './components/ui/Toast'
 import { OwnerApprovalProvider } from './features/auth/OwnerApprovalProvider'

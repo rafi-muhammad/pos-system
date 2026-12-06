@@ -58,10 +58,7 @@ export function CategoryManagerModal({
   const createPreviewRef = useRef<string | null>(null)
   const editPreviewRef = useRef<string | null>(null)
 
-  const replacePreview = (
-    kind: 'create' | 'edit',
-    url: string | null,
-  ) => {
+  const replacePreview = (kind: 'create' | 'edit', url: string | null) => {
     const ref = kind === 'create' ? createPreviewRef : editPreviewRef
     if (ref.current) URL.revokeObjectURL(ref.current)
     ref.current = url
@@ -84,7 +81,8 @@ export function CategoryManagerModal({
 
   useEffect(() => {
     return () => {
-      if (createPreviewRef.current) URL.revokeObjectURL(createPreviewRef.current)
+      if (createPreviewRef.current)
+        URL.revokeObjectURL(createPreviewRef.current)
       if (editPreviewRef.current) URL.revokeObjectURL(editPreviewRef.current)
     }
   }, [])
@@ -160,11 +158,7 @@ export function CategoryManagerModal({
       return
     }
     const ok = await run(
-      () =>
-        saveCategory(
-          { name, icon: icon || '🍽️' },
-          { file: createFile },
-        ),
+      () => saveCategory({ name, icon: icon || '🍽️' }, { file: createFile }),
       'Kategori ditambahkan',
     )
     if (ok) {
@@ -218,7 +212,8 @@ export function CategoryManagerModal({
     )
   }
 
-  return (    <>
+  return (
+    <>
       <Modal
         open={open}
         onClose={onClose}
@@ -227,15 +222,18 @@ export function CategoryManagerModal({
         description="Atur nama, ikon/foto, status tampil, dan urutan kategori di kasir."
       >
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3">
-            <p className="mb-2 text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+          <div className="rounded-panel border border-line bg-paper/60 p-3">
+            <p className="mb-2 text-xs font-semibold text-muted ">
               Kategori baru
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 value={draft.icon}
                 onChange={(event) =>
-                  setDraft((current) => ({ ...current, icon: event.target.value }))
+                  setDraft((current) => ({
+                    ...current,
+                    icon: event.target.value,
+                  }))
                 }
                 placeholder="🍽️"
                 maxLength={4}
@@ -245,7 +243,10 @@ export function CategoryManagerModal({
               <Input
                 value={draft.name}
                 onChange={(event) =>
-                  setDraft((current) => ({ ...current, name: event.target.value }))
+                  setDraft((current) => ({
+                    ...current,
+                    name: event.target.value,
+                  }))
                 }
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') void handleCreate()
@@ -254,7 +255,11 @@ export function CategoryManagerModal({
                 aria-label="Nama kategori baru"
                 className="flex-1"
               />
-              <Button onClick={() => void handleCreate()} loading={busy} className="shrink-0">
+              <Button
+                onClick={() => void handleCreate()}
+                loading={busy}
+                className="shrink-0"
+              >
                 <Plus className="size-4" />
                 Tambah
               </Button>
@@ -265,12 +270,12 @@ export function CategoryManagerModal({
                 <img
                   src={createPreview}
                   alt="Pratinjau foto kategori"
-                  className="size-9 rounded-lg object-cover ring-1 ring-slate-200"
+                  className="size-9 rounded-control object-cover ring-1 ring-line"
                 />
               ) : (
                 <CategoryThumb
                   icon={draft.icon || '🍽️'}
-                  className="size-9 rounded-lg bg-white text-lg ring-1 ring-slate-200"
+                  className="size-9 rounded-control bg-surface text-lg ring-1 ring-line"
                 />
               )}
               <Button
@@ -288,12 +293,12 @@ export function CategoryManagerModal({
                   Batalkan
                 </Button>
               )}
-              <span className="text-[11px] text-slate-400">
-                Opsional · JPG/PNG/WebP · maks. 5 MB
+              <span className="text-xs text-muted">
+                Opsional, JPG/PNG/WebP, maks. 5 MB
               </span>
             </div>
             {imageError && (
-              <p className="mt-1 text-[11px] font-semibold text-red-600">
+              <p className="mt-1 text-xs font-semibold text-red-600">
                 {imageError}
               </p>
             )}
@@ -311,23 +316,26 @@ export function CategoryManagerModal({
 
           {categories.length === 0 ? (
             <div className="flex flex-col items-center py-8 text-center">
-              <span className="grid size-12 place-items-center rounded-2xl bg-primary-50 text-primary-500">
+              <span className="grid size-12 place-items-center rounded-panel bg-primary-50 text-primary-500">
                 <Tags className="size-5" />
               </span>
-              <p className="mt-3 text-sm font-semibold text-slate-700">
+              <p className="mt-3 text-sm font-semibold text-ink/80">
                 Belum ada kategori
               </p>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-muted">
                 Tambahkan kategori pertama untuk mengelompokkan menu.
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+            <ul className="divide-y divide-line rounded-panel border border-line bg-surface">
               {categories.map((category, index) => {
                 const count = counts[category.id] ?? 0
                 const isEditing = editingId === category.id
                 return (
-                  <li key={category.id} className="flex items-start gap-2 px-3 py-2.5">
+                  <li
+                    key={category.id}
+                    className="flex items-start gap-2 px-3 py-2.5"
+                  >
                     <div className="flex flex-col gap-0.5">
                       <button
                         type="button"
@@ -338,7 +346,7 @@ export function CategoryManagerModal({
                           )
                         }
                         disabled={busy || index === 0}
-                        className="grid size-5 place-items-center rounded text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                        className="grid size-5 place-items-center rounded text-muted transition hover:bg-paper hover:text-ink/80 disabled:opacity-30"
                         aria-label={`Naikkan ${category.name}`}
                       >
                         <ArrowUp className="size-3.5" />
@@ -352,7 +360,7 @@ export function CategoryManagerModal({
                           )
                         }
                         disabled={busy || index === categories.length - 1}
-                        className="grid size-5 place-items-center rounded text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                        className="grid size-5 place-items-center rounded text-muted transition hover:bg-paper hover:text-ink/80 disabled:opacity-30"
                         aria-label={`Turunkan ${category.name}`}
                       >
                         <ArrowDown className="size-3.5" />
@@ -417,7 +425,7 @@ export function CategoryManagerModal({
                             <img
                               src={editPreview}
                               alt="Pratinjau foto kategori"
-                              className="size-9 rounded-lg object-cover ring-1 ring-slate-200"
+                              className="size-9 rounded-control object-cover ring-1 ring-line"
                             />
                           ) : (
                             <CategoryThumb
@@ -426,7 +434,7 @@ export function CategoryManagerModal({
                               }
                               icon={editing.icon || '🍽️'}
                               alt={category.name}
-                              className="size-9 rounded-lg bg-slate-50 text-lg ring-1 ring-slate-200"
+                              className="size-9 rounded-control bg-paper text-lg ring-1 ring-line"
                             />
                           )}
                           <Button
@@ -436,7 +444,9 @@ export function CategoryManagerModal({
                             disabled={busy}
                           >
                             <ImagePlus className="size-4" />
-                            {category.imageId || editFile ? 'Ganti foto' : 'Pilih foto'}
+                            {category.imageId || editFile
+                              ? 'Ganti foto'
+                              : 'Pilih foto'}
                           </Button>
                           {editFile ? (
                             <Button
@@ -463,19 +473,19 @@ export function CategoryManagerModal({
                             <button
                               type="button"
                               onClick={() => setEditRemoveImage(false)}
-                              className="text-[11px] font-semibold text-slate-500 underline hover:text-slate-700"
+                              className="text-xs font-semibold text-muted underline hover:text-ink/80"
                             >
                               Urungkan hapus foto
                             </button>
                           ) : null}
                           {editRemoveImage && (
-                            <span className="text-[11px] font-semibold text-amber-600">
+                            <span className="text-xs font-semibold text-amber-600">
                               Foto dihapus saat disimpan
                             </span>
                           )}
                         </div>
                         {imageError && (
-                          <p className="text-[11px] font-semibold text-red-600">
+                          <p className="text-xs font-semibold text-red-600">
                             {imageError}
                           </p>
                         )}
@@ -497,7 +507,7 @@ export function CategoryManagerModal({
                           icon={category.icon}
                           alt={category.name}
                           className={cn(
-                            'size-10 rounded-xl bg-slate-50 text-lg',
+                            'size-10 rounded-control bg-paper text-lg',
                             !category.active && 'opacity-50',
                           )}
                         />
@@ -505,8 +515,8 @@ export function CategoryManagerModal({
                           <div className="flex items-center gap-2">
                             <p
                               className={cn(
-                                'truncate text-[13px] font-bold text-slate-800',
-                                !category.active && 'text-slate-400 line-through',
+                                'truncate text-[13px] font-semibold text-ink',
+                                !category.active && 'text-muted line-through',
                               )}
                             >
                               {category.name}
@@ -515,9 +525,9 @@ export function CategoryManagerModal({
                               <Badge variant="warning">Nonaktif</Badge>
                             )}
                           </div>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-xs text-muted">
                             {count} produk
-                            {category.imageId ? ' · ada foto' : ' · tanpa foto'}
+                            {category.imageId ? ', ada foto' : ', tanpa foto'}
                           </p>
                         </div>
                         <div className="flex shrink-0 items-center gap-1 pt-0.5">
@@ -526,7 +536,7 @@ export function CategoryManagerModal({
                             variant="ghost"
                             onClick={() => void handleToggle(category)}
                             disabled={busy}
-                            className="h-8 px-2 text-[11px]"
+                            className="h-8 px-2 text-xs"
                           >
                             {category.active ? 'Nonaktifkan' : 'Aktifkan'}
                           </Button>
@@ -562,11 +572,11 @@ export function CategoryManagerModal({
             </ul>
           )}
 
-          <p className="text-[11px] leading-relaxed text-slate-400">
+          <p className="text-xs leading-relaxed text-muted">
             Kategori yang masih dipakai produk tidak dapat dihapus, tetapi bisa
-            dinonaktifkan agar tidak muncul di kasir. Minimal satu kategori harus
-            tetap aktif. Foto kategori dipakai sebagai visual; emoji menjadi
-            cadangan bila belum ada foto.
+            dinonaktifkan agar tidak muncul di kasir. Minimal satu kategori
+            harus tetap aktif. Foto kategori dipakai sebagai visual; emoji
+            menjadi cadangan bila belum ada foto.
           </p>
         </div>
       </Modal>

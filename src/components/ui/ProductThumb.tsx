@@ -23,7 +23,7 @@ export function ProductThumb({
   return (
     <span
       className={cn(
-        'grid place-items-center overflow-hidden bg-gradient-to-br from-orange-50 to-amber-100',
+        'grid place-items-center overflow-hidden bg-[#ece9e2]',
         className,
       )}
     >
@@ -36,7 +36,7 @@ export function ProductThumb({
           className="size-full object-cover"
         />
       ) : (
-        <span className={cn('drop-shadow-sm', emojiClassName)}>{emoji}</span>
+        <span className={cn(emojiClassName)}>{emoji}</span>
       )}
     </span>
   )

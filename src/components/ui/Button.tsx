@@ -14,27 +14,25 @@ type Variant =
 type Size = 'sm' | 'md' | 'lg' | 'icon'
 
 const base =
-  'inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45'
+  'inline-flex select-none items-center justify-center gap-2 rounded-control font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper active:translate-y-px disabled:pointer-events-none disabled:opacity-50'
 
 const variants: Record<Variant, string> = {
-  primary:
-    'bg-primary-500 text-white shadow-sm shadow-primary-500/30 hover:bg-primary-600 hover:shadow-md hover:shadow-primary-500/30',
+  primary: 'bg-primary-500 text-white hover:bg-primary-600',
   secondary:
-    'border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50',
-  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+    'border border-line bg-surface text-ink hover:border-ink/30 hover:bg-paper',
+  ghost: 'text-muted hover:bg-ink/5 hover:text-ink',
   soft: 'bg-primary-50 text-primary-700 hover:bg-primary-100',
-  danger:
-    'bg-red-600 text-white shadow-sm shadow-red-600/25 hover:bg-red-700',
+  danger: 'bg-red-700 text-white hover:bg-red-800',
   dangerOutline:
-    'border border-red-200 bg-white text-red-600 shadow-sm hover:border-red-300 hover:bg-red-50',
-  dangerGhost: 'text-slate-400 hover:bg-red-50 hover:text-red-600',
-  dark: 'bg-slate-900 text-white shadow-sm hover:bg-slate-800',
+    'border border-red-200 bg-surface text-red-700 hover:border-red-300 hover:bg-red-50',
+  dangerGhost: 'text-muted hover:bg-red-50 hover:text-red-700',
+  dark: 'bg-ink text-white hover:bg-ink/85',
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'h-9 px-3 text-[13px]',
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-12 rounded-2xl px-5 text-[15px]',
+  sm: 'h-8 px-3 text-xs',
+  md: 'h-10 px-4 text-sm max-sm:h-11',
+  lg: 'h-11 px-5 text-sm',
   icon: 'size-10',
 }
 

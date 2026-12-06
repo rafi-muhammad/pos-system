@@ -8,7 +8,6 @@ import {
   ReceiptText,
   Settings,
   ShoppingCart,
-  UtensilsCrossed,
   Wallet,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -17,7 +16,11 @@ import { cn } from '../../lib/cn'
 import { initials } from '../../lib/format'
 import { can, roleLabels } from '../../lib/permissions'
 import type { Permission } from '../../lib/permissions'
-import { selectCurrentUser, selectOpenShift, useApp } from '../../store/AppStore'
+import {
+  selectCurrentUser,
+  selectOpenShift,
+  useApp,
+} from '../../store/AppStore'
 
 interface NavItem {
   to: string
@@ -28,15 +31,11 @@ interface NavItem {
 }
 
 const mainNav: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/', label: 'Ringkasan', icon: LayoutDashboard, end: true },
   { to: '/kasir', label: 'Kasir', icon: ShoppingCart, permission: 'pos:use' },
-  { to: '/shift', label: 'Shift & Kas', icon: Wallet, permission: 'shift:use' },
+  { to: '/transaksi', label: 'Transaksi', icon: ReceiptText },
   { to: '/produk', label: 'Produk', icon: Package, permission: 'product:view' },
-  {
-    to: '/transaksi',
-    label: 'Transaksi',
-    icon: ReceiptText,
-  },
+  { to: '/shift', label: 'Shift & kas', icon: Wallet, permission: 'shift:use' },
 ]
 
 const secondaryNav: NavItem[] = [
@@ -68,35 +67,33 @@ function NavSection({
   if (items.length === 0) return null
 
   return (
-    <div className="space-y-1">
-      {collapsed ? (
-        <div className="mx-3 mb-2 border-t border-slate-100" />
-      ) : (
-        <p className="px-3 pb-1 text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
-          {label}
-        </p>
+    <div>
+      {!collapsed && (
+        <p className="px-3 pb-1 text-xs font-medium text-muted">{label}</p>
       )}
-      {items.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.end}
-          onClick={onNavigate}
-          title={collapsed ? item.label : undefined}
-          className={({ isActive }) =>
-            cn(
-              'group flex items-center gap-3 rounded-xl py-2.5 text-sm font-semibold transition-all duration-150',
-              collapsed ? 'justify-center px-0' : 'px-3',
-              isActive
-                ? 'bg-primary-500 text-white shadow-md shadow-primary-500/30'
-                : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900',
-            )
-          }
-        >
-          <item.icon className="size-5 shrink-0" strokeWidth={2.1} />
-          {!collapsed && <span className="truncate">{item.label}</span>}
-        </NavLink>
-      ))}
+      <div className="space-y-0.5">
+        {items.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onClick={onNavigate}
+            title={collapsed ? item.label : undefined}
+            className={({ isActive }) =>
+              cn(
+                'flex items-center gap-2.5 border-l-2 py-2 text-sm font-medium transition-colors',
+                collapsed ? 'justify-center px-0' : 'px-3',
+                isActive
+                  ? 'border-primary-500 bg-primary-50/70 text-primary-800'
+                  : 'border-transparent text-muted hover:bg-paper hover:text-ink',
+              )
+            }
+          >
+            <item.icon className="size-[18px] shrink-0" strokeWidth={1.8} />
+            {!collapsed && <span className="truncate">{item.label}</span>}
+          </NavLink>
+        ))}
+      </div>
     </div>
   )
 }
@@ -132,26 +129,26 @@ export function SidebarContent({
     <div className="flex h-full flex-col">
       <div
         className={cn(
-          'flex h-16 shrink-0 items-center gap-3 border-b border-slate-100',
-          collapsed ? 'justify-center px-2' : 'px-5',
+          'flex h-14 shrink-0 items-center gap-2.5 border-b border-line',
+          collapsed ? 'justify-center px-2' : 'px-4',
         )}
       >
-        <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 text-white shadow-float">
-          <UtensilsCrossed className="size-5" strokeWidth={2.2} />
+        <div className="grid size-8 shrink-0 place-items-center rounded-control bg-ink font-display text-lg font-semibold text-surface">
+          WN
         </div>
         {!collapsed && (
           <div className="min-w-0">
-            <p className="truncate text-[15px] leading-tight font-extrabold tracking-tight text-slate-900">
+            <p className="truncate font-display text-lg leading-tight font-semibold text-ink">
               {state.settings.storeName}
             </p>
-            <p className="text-[11px] font-medium text-slate-400">POS Kasir</p>
+            <p className="text-xs text-muted">Kasir</p>
           </div>
         )}
       </div>
 
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+      <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
         <NavSection
-          label="Menu Utama"
+          label="Operasional"
           items={mainNav.filter(visible)}
           collapsed={collapsed}
           onNavigate={onNavigate}
@@ -164,29 +161,29 @@ export function SidebarContent({
         />
       </nav>
 
-      <div className="shrink-0 space-y-2 border-t border-slate-100 p-3">
+      <div className="shrink-0 border-t border-line p-2.5">
         <NavLink
           to="/shift"
           onClick={onNavigate}
-          title={collapsed ? 'Shift & Kas' : undefined}
+          title={collapsed ? 'Shift & kas' : undefined}
           className={cn(
-            'flex items-center gap-2.5 rounded-2xl bg-slate-900 p-2.5 text-white transition hover:bg-slate-800',
+            'flex items-center gap-2.5 rounded-control border border-line bg-paper/60 p-2 transition-colors hover:border-ink/20',
             collapsed && 'justify-center',
           )}
         >
-          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-500 text-sm font-bold">
+          <div className="grid size-8 shrink-0 place-items-center rounded-control bg-surface text-xs font-semibold text-ink">
             {initials(user?.name ?? '') || '?'}
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] leading-tight font-bold">
+              <p className="truncate text-[13px] leading-tight font-semibold text-ink">
                 {user?.name ?? 'Pengguna'}
               </p>
-              <p className="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <p className="flex items-center gap-1.5 text-xs text-muted">
                 <span
                   className={cn(
                     'size-1.5 rounded-full',
-                    openShift ? 'animate-pulse bg-emerald-400' : 'bg-amber-400',
+                    openShift ? 'bg-emerald-600' : 'bg-amber-500',
                   )}
                 />
                 {openShift ? 'Shift aktif' : 'Shift belum dibuka'}
@@ -196,14 +193,14 @@ export function SidebarContent({
         </NavLink>
 
         {!collapsed && (
-          <div className="flex items-center justify-between gap-1 px-1">
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+          <div className="mt-1.5 flex items-center justify-between gap-1 px-1">
+            <span className="text-xs text-muted">
               {role ? roleLabels[role] : 'Tamu'}
             </span>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[10px] font-bold text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+              className="inline-flex items-center gap-1 rounded-control px-1.5 py-1 text-xs font-medium text-muted transition-colors hover:bg-red-50 hover:text-red-700"
             >
               <LogOut className="size-3.5" />
               Keluar
@@ -216,7 +213,7 @@ export function SidebarContent({
             type="button"
             onClick={onToggleCollapse}
             className={cn(
-              'flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700',
+              'mt-1 flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-paper hover:text-ink',
               collapsed && 'justify-center px-0',
             )}
           >
@@ -245,8 +242,8 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        'fixed inset-y-0 left-0 z-40 hidden border-r border-slate-200/80 bg-white transition-all duration-200 lg:flex',
-        collapsed ? 'w-20' : 'w-64',
+        'fixed inset-y-0 left-0 z-40 hidden border-r border-line bg-surface transition-[width] duration-150 lg:flex',
+        collapsed ? 'w-16' : 'w-[200px]',
       )}
     >
       <div className="w-full">

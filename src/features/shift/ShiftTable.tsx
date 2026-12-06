@@ -33,7 +33,7 @@ export function ShiftTable({
     <Card className="overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[780px] text-left">
-          <thead className="bg-slate-50/80 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+          <thead className="border-b border-line text-xs font-medium text-muted ">
             <tr>
               <th className="px-5 py-3">Shift</th>
               <th className="px-4 py-3">Kasir</th>
@@ -45,7 +45,7 @@ export function ShiftTable({
               <th className="px-5 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {shifts.map((shift) => {
               const totals =
                 shift.totals ?? computeShiftTotals(shift.id, orders, movements)
@@ -62,41 +62,41 @@ export function ShiftTable({
                   }}
                   tabIndex={0}
                   role="button"
-                  className="cursor-pointer transition hover:bg-slate-50/70 focus:bg-slate-50 focus:outline-none"
+                  className="cursor-pointer transition hover:bg-paper/70 focus:bg-paper focus:outline-none"
                 >
                   <td className="px-5 py-3">
-                    <p className="text-[13px] font-bold text-slate-800">
+                    <p className="text-[13px] font-semibold text-ink">
                       {shift.code}
                     </p>
-                    <p className="text-[11px] text-slate-400">
-                      {formatDate(shift.openedAt)} ·{' '}
-                      {formatTime(shift.openedAt)} ·{' '}
+                    <p className="text-xs text-muted">
+                      {formatDate(shift.openedAt)} ,{' '}
+                      {formatTime(shift.openedAt)} ,{' '}
                       {shiftDuration(shift.openedAt, shift.closedAt)}
                     </p>
                   </td>
-                  <td className="px-4 py-3 text-[13px] text-slate-600">
+                  <td className="px-4 py-3 text-[13px] text-muted">
                     {shift.cashierName}
                   </td>
-                  <td className="px-4 py-3 text-[13px] font-semibold text-slate-800 tabular-nums">
+                  <td className="px-4 py-3 text-[13px] font-semibold text-ink tabular-nums">
                     {formatIDR(totals.grossSales)}
                   </td>
-                  <td className="px-4 py-3 text-[13px] text-slate-600 tabular-nums">
+                  <td className="px-4 py-3 text-[13px] text-muted tabular-nums">
                     {formatIDR(shift.expectedCash ?? 0)}
                   </td>
-                  <td className="px-4 py-3 text-[13px] text-slate-600 tabular-nums">
+                  <td className="px-4 py-3 text-[13px] text-muted tabular-nums">
                     {formatIDR(shift.countedCash ?? 0)}
                   </td>
                   <td
                     className={cn(
-                      'px-4 py-3 text-[13px] font-bold tabular-nums',
+                      'px-4 py-3 text-[13px] font-semibold tabular-nums',
                       difference === 0
-                        ? 'text-slate-500'
+                        ? 'text-muted'
                         : difference > 0
-                          ? 'text-sky-600'
+                          ? 'text-ink/70'
                           : 'text-red-600',
                     )}
                   >
-                    {difference === 0 ? '—' : formatIDR(difference)}
+                    {difference === 0 ? '-' : formatIDR(difference)}
                   </td>
                   <td className="px-4 py-3">
                     <Badge
@@ -107,7 +107,7 @@ export function ShiftTable({
                     </Badge>
                   </td>
                   <td className="px-5 py-3 text-right">
-                    <ChevronRight className="ml-auto size-4 text-slate-300" />
+                    <ChevronRight className="ml-auto size-4 text-muted/60" />
                   </td>
                 </tr>
               )

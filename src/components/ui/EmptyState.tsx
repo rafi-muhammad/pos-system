@@ -22,12 +22,12 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="grid size-14 place-items-center rounded-2xl bg-slate-100 text-slate-400">
-        {icon ?? <PackageOpen className="size-6" />}
+      <div className="grid size-12 place-items-center rounded-panel border border-line bg-paper text-muted">
+        {icon ?? <PackageOpen className="size-5" />}
       </div>
-      <p className="mt-4 text-sm font-semibold text-slate-800">{title}</p>
+      <p className="mt-4 text-sm font-semibold text-ink">{title}</p>
       {description && (
-        <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500">
+        <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted">
           {description}
         </p>
       )}

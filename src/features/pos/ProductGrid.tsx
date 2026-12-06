@@ -5,19 +5,6 @@ import { ProductThumb } from '../../components/ui/ProductThumb'
 import { cn } from '../../lib/cn'
 import { formatNumber, formatIDR } from '../../lib/format'
 
-const gradients: Record<string, string> = {
-  coffee: 'from-amber-50 via-orange-50 to-orange-100',
-  'non-coffee': 'from-emerald-50 via-teal-50 to-teal-100',
-  main: 'from-orange-50 via-rose-50 to-rose-100',
-  noodle: 'from-yellow-50 via-amber-50 to-amber-100',
-  snack: 'from-lime-50 via-amber-50 to-yellow-100',
-  dessert: 'from-pink-50 via-rose-50 to-rose-100',
-  drink: 'from-sky-50 via-cyan-50 to-cyan-100',
-  package: 'from-violet-50 via-orange-50 to-orange-100',
-}
-
-const fallbackGradient = 'from-slate-50 via-slate-100 to-slate-100'
-
 export function ProductGrid({
   products,
   quantities,
@@ -29,9 +16,9 @@ export function ProductGrid({
 }) {
   if (products.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60">
+      <div className="rounded-panel border border-dashed border-line bg-surface">
         <EmptyState
-          icon={<PackageSearch className="size-6" />}
+          icon={<PackageSearch className="size-5" />}
           title="Menu tidak ditemukan"
           description="Coba kata kunci lain atau pilih kategori yang berbeda."
         />
@@ -53,15 +40,13 @@ export function ProductGrid({
             onClick={() => onAdd(product)}
             disabled={isOut}
             className={cn(
-              'group relative flex flex-col rounded-2xl border border-slate-200/80 bg-white p-2.5 text-left shadow-card transition-all duration-150',
-              isOut
-                ? 'cursor-not-allowed opacity-55'
-                : 'hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-lg hover:shadow-primary-500/10 active:translate-y-0',
+              'group relative flex flex-col rounded-panel border border-line bg-surface p-2 text-left transition-colors',
+              isOut ? 'cursor-not-allowed opacity-55' : 'hover:border-ink/35',
             )}
           >
             <div
               className={cn(
-                'relative aspect-[4/3] w-full overflow-hidden rounded-xl',
+                'relative aspect-[4/3] w-full overflow-hidden rounded-control',
                 isOut && 'grayscale',
               )}
             >
@@ -69,38 +54,34 @@ export function ProductGrid({
                 imageId={product.imageId}
                 emoji={product.emoji}
                 alt={product.name}
-                className={cn(
-                  'size-full bg-gradient-to-br text-5xl',
-                  gradients[product.categoryId] ?? fallbackGradient,
-                )}
-                emojiClassName="drop-shadow-sm transition-transform duration-200 group-hover:scale-110"
+                className="size-full text-4xl"
               />
 
               {inCart > 0 && !isOut && (
-                <span className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-primary-500 text-[11px] font-extrabold text-white shadow-md shadow-primary-500/40 animate-pop">
+                <span className="absolute top-1.5 right-1.5 grid min-w-6 place-items-center rounded-control bg-ink px-1.5 py-0.5 text-xs font-semibold text-surface">
                   {inCart}
                 </span>
               )}
 
               {isOut && (
-                <span className="absolute inset-x-0 bottom-0 bg-slate-900/75 py-1 text-center text-[10px] font-bold tracking-widest text-white uppercase">
+                <span className="absolute inset-x-0 bottom-0 bg-surface/90 py-1 text-center text-xs font-semibold text-ink">
                   Habis
                 </span>
               )}
             </div>
 
-            <p className="mt-2.5 line-clamp-2 min-h-[2.5em] text-[13px] leading-snug font-bold text-slate-800">
+            <p className="mt-2 line-clamp-2 min-h-[2.5em] text-[13px] leading-snug font-medium text-ink">
               {product.name}
             </p>
 
-            <div className="mt-auto flex items-end justify-between gap-2 pt-1.5">
-              <span className="text-sm font-extrabold tracking-tight text-slate-900 tabular-nums">
+            <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+              <span className="font-display text-lg leading-none font-semibold text-ink tabular-nums">
                 {formatIDR(product.price)}
               </span>
               <span
                 className={cn(
-                  'pb-0.5 text-[10px] font-semibold',
-                  isLow ? 'text-amber-600' : 'text-slate-400',
+                  'pb-0.5 text-xs',
+                  isLow ? 'text-amber-700' : 'text-muted',
                 )}
               >
                 {isOut ? 'Stok habis' : `Stok ${formatNumber(product.stock)}`}

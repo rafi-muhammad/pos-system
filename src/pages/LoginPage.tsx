@@ -3,25 +3,32 @@ import {
   Delete,
   Eraser,
   Loader2,
-  LockKeyhole,
   ShieldCheck,
-  Store,
   UserRound,
-  UtensilsCrossed,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { errorMessage } from '../lib/api'
 import { cn } from '../lib/cn'
+import { formatLongDate } from '../lib/format'
 import { roleLabels } from '../lib/permissions'
-import {
-  selectCurrentUser,
-  selectOpenShift,
-  useApp,
-} from '../store/AppStore'
+import { selectCurrentUser, selectOpenShift, useApp } from '../store/AppStore'
 
-const keypad = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'back']
+const keypad = [
+  '1',
+  '2',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+  '8',
+  '9',
+  'clear',
+  '0',
+  'back',
+]
 
 export function LoginPage() {
   const { state, login } = useApp()
@@ -29,7 +36,6 @@ export function LoginPage() {
   const [username, setUsername] = useState('')
   const [pin, setPin] = useState('')
   const [error, setError] = useState('')
-  const [shake, setShake] = useState(0)
   const [busy, setBusy] = useState(false)
 
   const current = selectCurrentUser(state)
@@ -37,13 +43,7 @@ export function LoginPage() {
     const openShift = selectOpenShift(state)
     return (
       <Navigate
-        to={
-          current.role === 'owner'
-            ? '/'
-            : openShift
-              ? '/kasir'
-              : '/shift'
-        }
+        to={current.role === 'owner' ? '/' : openShift ? '/kasir' : '/shift'}
         replace
       />
     )
@@ -54,12 +54,10 @@ export function LoginPage() {
 
     if (!cleanUser) {
       setError('Masukkan nama pengguna terlebih dahulu.')
-      setShake((value) => value + 1)
       return
     }
     if (pin.length < 4) {
       setError('PIN minimal 4 digit.')
-      setShake((value) => value + 1)
       return
     }
 
@@ -77,7 +75,6 @@ export function LoginPage() {
     } catch (caught) {
       setError(errorMessage(caught))
       setPin('')
-      setShake((value) => value + 1)
     } finally {
       setBusy(false)
     }
@@ -103,234 +100,200 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-svh bg-slate-50 lg:grid-cols-[1.05fr_1fr]">
-      {/* Brand panel */}
-      <section className="relative hidden overflow-hidden bg-gradient-to-br from-primary-600 via-primary-500 to-orange-400 p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 20% 20%, #fff 0, transparent 38%), radial-gradient(circle at 85% 70%, #7c2d12 0, transparent 45%)',
-          }}
-        />
-        <div className="relative flex items-center gap-3">
-          <div className="grid size-11 place-items-center rounded-2xl bg-white/15 backdrop-blur">
-            <UtensilsCrossed className="size-6" />
-          </div>
-          <div>
-            <p className="text-[15px] leading-tight font-extrabold tracking-tight">
-              {state.settings.storeName}
-            </p>
-            <p className="text-[11px] text-white/70">POS Kasir · Demo</p>
-          </div>
-        </div>
-
-        <div className="relative max-w-md">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wide uppercase backdrop-blur">
-            <ShieldCheck className="size-3.5" />
-            Akses berbasis peran
-          </p>
-          <h1 className="mt-5 text-4xl leading-[1.1] font-extrabold tracking-tight xl:text-5xl">
-            Satu aplikasi,
-            <br />
-            kendali penuh
-            <br />
-            di tangan owner.
-          </h1>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/80">
-            Kasir fokus melayani transaksi. Owner memegang data produk, harga,
-            laporan, dan persetujuan tindakan sensitif.
-          </p>
-
-          <div className="mt-8 grid gap-2.5 sm:grid-cols-2">
-            {[
-              {
-                icon: Store,
-                title: 'Owner',
-                body: 'Produk, harga, stok, laporan, dan audit.',
-              },
-              {
-                icon: UserRound,
-                title: 'Kasir',
-                body: 'Shift, pesanan, pembayaran, dan struk.',
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm"
-              >
-                <item.icon className="size-5 text-white/90" />
-                <p className="mt-2 text-sm font-bold">{item.title}</p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-white/70">
-                  {item.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <p className="relative text-[11px] text-white/60">
-          © {new Date().getFullYear()} {state.settings.storeName} · Data demo
-          tersimpan di browser
-        </p>
-      </section>
-
-      {/* Login form */}
-      <section className="flex items-center justify-center px-5 py-10 sm:px-8">
-        <div className="w-full max-w-sm">
-          <div className="mb-6 flex items-center gap-3 lg:hidden">
-            <div className="grid size-11 place-items-center rounded-2xl bg-primary-500 text-white shadow-float">
-              <UtensilsCrossed className="size-6" />
+    <div className="min-h-svh bg-paper">
+      <div className="mx-auto grid min-h-svh max-w-6xl lg:grid-cols-[1fr_420px]">
+        <section className="hidden flex-col justify-between border-r border-line p-10 lg:flex xl:p-14">
+          <div className="flex items-center gap-2.5">
+            <div className="grid size-9 place-items-center rounded-control bg-ink font-display text-xl font-semibold text-surface">
+              WN
             </div>
             <div>
-              <p className="text-[15px] leading-tight font-extrabold text-slate-900">
+              <p className="font-display text-lg leading-tight font-semibold text-ink">
                 {state.settings.storeName}
               </p>
-              <p className="text-[11px] text-slate-400">POS Kasir</p>
+              <p className="text-xs text-muted">Aplikasi kasir</p>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-[11px] font-bold text-primary-700">
-            <LockKeyhole className="size-3.5" />
-            Masuk ke kasir
-          </span>
-          <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">
-            Selamat datang kembali
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Gunakan akun yang diberikan owner untuk melanjutkan.
+          <div className="max-w-lg">
+            <p className="text-sm text-muted">{formatLongDate()}</p>
+            <h1 className="mt-3 font-display text-6xl leading-[0.95] font-semibold tracking-tight text-ink xl:text-7xl">
+              {state.settings.storeName}
+            </h1>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
+              Catat pesanan, terima pembayaran, dan tutup shift dari satu meja
+              kasir.
+            </p>
+
+            <div className="mt-10 grid max-w-md grid-cols-2 gap-6 border-t border-line pt-5">
+              <div>
+                <p className="text-sm font-medium text-ink">Owner</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Produk, harga, laporan, dan persetujuan tindakan sensitif.
+                </p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-ink">Kasir</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Buka shift, proses pesanan, pembayaran, dan refund.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <p className="flex items-center gap-1.5 text-xs text-muted">
+            <ShieldCheck className="size-3.5" />
+            Hak akses dan perhitungan total ditegakkan di server.
           </p>
+        </section>
 
-          <div className="mt-6 space-y-4">
-            <label className="block space-y-1.5">
-              <span className="text-[13px] font-semibold text-slate-700">
-                Nama pengguna
-              </span>
-              <div className="relative">
-                <UserRound className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  value={username}
-                  onChange={(event) => {
-                    setUsername(event.target.value)
-                    setError('')
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') submit()
-                  }}
-                  placeholder="rina / owner"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white pr-3.5 pl-10 text-sm font-medium text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10"
-                />
+        <section className="flex items-center justify-center px-5 py-10 sm:px-8">
+          <div className="w-full max-w-sm">
+            <div className="mb-8 flex items-center gap-2.5 lg:hidden">
+              <div className="grid size-9 place-items-center rounded-control bg-ink font-display text-xl font-semibold text-surface">
+                WN
               </div>
-            </label>
+              <div>
+                <p className="font-display text-lg leading-tight font-semibold text-ink">
+                  {state.settings.storeName}
+                </p>
+                <p className="text-xs text-muted">Aplikasi kasir</p>
+              </div>
+            </div>
 
-            <div
-              key={shake}
-              className={cn('space-y-1.5', shake > 0 && 'animate-pop')}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-slate-700">
-                  PIN
+            <p className="text-sm text-muted">Masuk ke kasir</p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+              Akun pengguna
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Gunakan akun yang diberikan owner.
+            </p>
+
+            <div className="mt-6 space-y-4">
+              <label className="block space-y-1.5">
+                <span className="text-[13px] font-semibold text-ink">
+                  Nama pengguna
                 </span>
-                <span className="text-[11px] text-slate-400">4–6 digit</span>
-              </div>
-              <div
-                className={cn(
-                  'flex h-12 items-center justify-center gap-2.5 rounded-xl border bg-white shadow-sm',
-                  error ? 'border-red-300' : 'border-slate-200',
-                )}
-              >
-                {Array.from({ length: 6 }).map((_, index) => (
-                  <span
-                    key={index}
-                    className={cn(
-                      'size-2.5 rounded-full transition',
-                      index < pin.length
-                        ? 'bg-primary-500'
-                        : 'bg-slate-200',
-                    )}
+                <div className="relative">
+                  <UserRound className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
+                  <input
+                    value={username}
+                    onChange={(event) => {
+                      setUsername(event.target.value)
+                      setError('')
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') void submit()
+                    }}
+                    placeholder="owner atau rina"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    className="h-11 w-full rounded-control border border-line bg-surface pr-3.5 pl-10 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/15"
                   />
+                </div>
+              </label>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] font-semibold text-ink">
+                    PIN
+                  </span>
+                  <span className="text-xs text-muted">4 sampai 6 digit</span>
+                </div>
+                <div
+                  className={cn(
+                    'flex h-12 items-center justify-center gap-2.5 rounded-control border bg-surface',
+                    error ? 'border-red-400' : 'border-line',
+                  )}
+                >
+                  {Array.from({ length: 6 }).map((_, index) => (
+                    <span
+                      key={index}
+                      className={cn(
+                        'size-2.5 rounded-full transition-colors',
+                        index < pin.length ? 'bg-primary-500' : 'bg-line',
+                      )}
+                    />
+                  ))}
+                </div>
+                {error && (
+                  <p role="alert" className="text-xs font-medium text-red-700">
+                    {error}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                {keypad.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => pressKey(key)}
+                    className="grid h-11 place-items-center rounded-control border border-line bg-surface text-base font-semibold text-ink transition-colors hover:bg-paper active:translate-y-px"
+                    aria-label={
+                      key === 'back'
+                        ? 'Hapus digit'
+                        : key === 'clear'
+                          ? 'Kosongkan PIN'
+                          : `Angka ${key}`
+                    }
+                  >
+                    {key === 'back' ? (
+                      <Delete className="size-4" />
+                    ) : key === 'clear' ? (
+                      <Eraser className="size-4" />
+                    ) : (
+                      key
+                    )}
+                  </button>
                 ))}
               </div>
-              {error && (
-                <p className="text-center text-xs font-semibold text-red-600">
-                  {error}
-                </p>
-              )}
+
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={() => void submit()}
+                disabled={busy}
+              >
+                {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+                {busy ? 'Memeriksa akun' : 'Masuk'}
+                {!busy && <ArrowRight className="size-4" />}
+              </Button>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              {keypad.map((key) => (
+            <div className="mt-7 border-t border-line pt-4">
+              <p className="text-xs font-medium text-muted">Akun demo</p>
+              <div className="mt-2 space-y-1.5">
                 <button
-                  key={key}
                   type="button"
-                  onClick={() => pressKey(key)}
-                  className={cn(
-                    'grid h-11 place-items-center rounded-xl border border-slate-200 bg-white text-base font-bold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.97]',
-                    (key === 'clear' || key === 'back') && 'text-slate-400',
-                  )}
-                  aria-label={
-                    key === 'back'
-                      ? 'Hapus digit'
-                      : key === 'clear'
-                        ? 'Kosongkan PIN'
-                        : `Angka ${key}`
-                  }
+                  onClick={() => fillDemo('owner', '1234')}
+                  className="flex w-full items-center justify-between rounded-control border border-line bg-surface px-3 py-2 text-left transition-colors hover:border-ink/25 hover:bg-paper"
                 >
-                  {key === 'back' ? (
-                    <Delete className="size-4" />
-                  ) : key === 'clear' ? (
-                    <Eraser className="size-4" />
-                  ) : (
-                    key
-                  )}
+                  <span className="text-[13px] font-medium text-ink">
+                    Owner
+                  </span>
+                  <span className="text-xs text-muted">owner, PIN 1234</span>
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => fillDemo('rina', '1111')}
+                  className="flex w-full items-center justify-between rounded-control border border-line bg-surface px-3 py-2 text-left transition-colors hover:border-ink/25 hover:bg-paper"
+                >
+                  <span className="text-[13px] font-medium text-ink">
+                    Kasir
+                  </span>
+                  <span className="text-xs text-muted">rina, PIN 1111</span>
+                </button>
+              </div>
             </div>
 
-            <Button size="lg" className="w-full" onClick={() => void submit()} disabled={busy}>
-              {busy ? <Loader2 className="size-4 animate-spin" /> : null}
-              {busy ? 'Memeriksa…' : 'Masuk'}
-              {!busy && <ArrowRight className="size-4" />}
-            </Button>
-          </div>
-
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-card">
-            <p className="text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
-              Akun demo
-            </p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo('owner', '1234')}
-                className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 text-left transition hover:border-primary-200 hover:bg-primary-50/50"
-              >
-                <p className="text-[12px] font-bold text-slate-800">Owner</p>
-                <p className="text-[10px] text-slate-500">owner · 1234</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('rina', '1111')}
-                className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 text-left transition hover:border-primary-200 hover:bg-primary-50/50"
-              >
-                <p className="text-[12px] font-bold text-slate-800">Kasir</p>
-                <p className="text-[10px] text-slate-500">rina · 1111</p>
-              </button>
-            </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
-              Klik kartu untuk mengisi otomatis. PIN dapat diubah owner di
-              halaman Pengaturan.
+            <p className="mt-5 text-xs leading-relaxed text-muted">
+              {roleLabels.owner} dan {roleLabels.kasir} memakai hak akses
+              berbeda. Data demo tersimpan di server lokal.
             </p>
           </div>
-
-          <p className="mt-5 text-center text-[10px] leading-relaxed text-slate-400">
-            Enkripsi & validasi sesungguhnya perlu dilakukan di backend.{' '}
-            {roleLabels.owner} dan {roleLabels.kasir} pada demo ini hanya
-            membatasi antarmuka.
-          </p>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   )
 }

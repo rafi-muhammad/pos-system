@@ -92,13 +92,13 @@ export function OwnerApprovalProvider({ children }: { children: ReactNode }) {
 
       <Modal open={open} onClose={() => finish(null)} size="sm" hideHeader>
         <div className="pt-1 text-center">
-          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-amber-50 text-amber-500">
+          <span className="mx-auto grid size-14 place-items-center rounded-panel bg-amber-50 text-amber-500">
             <LockKeyhole className="size-7" />
           </span>
-          <h2 className="mt-4 text-lg font-bold tracking-tight text-slate-900">
+          <h2 className="mt-4 text-lg font-semibold tracking-tight text-ink">
             {request?.title ?? 'Otorisasi Owner'}
           </h2>
-          <p className="mx-auto mt-1 max-w-xs text-sm leading-relaxed text-slate-500">
+          <p className="mx-auto mt-1 max-w-xs text-sm leading-relaxed text-muted">
             {request?.description ??
               'Aksi ini membutuhkan persetujuan owner. Minta owner memasukkan PIN.'}
           </p>
@@ -121,10 +121,10 @@ export function OwnerApprovalProvider({ children }: { children: ReactNode }) {
             placeholder="PIN owner"
             aria-label="PIN owner"
             className={cn(
-              'h-12 w-full rounded-xl border bg-white text-center font-mono text-lg font-bold tracking-[0.5em] text-slate-800 outline-none focus:ring-4',
+              'h-12 w-full rounded-control border bg-surface text-center font-mono text-lg font-semibold text-ink outline-none focus:ring-4',
               error
-                ? 'animate-pop border-red-300 focus:ring-red-500/15'
-                : 'border-slate-200 focus:border-primary-400 focus:ring-primary-500/10',
+                ? ' border-red-300 focus:ring-red-500/15'
+                : 'border-line focus:border-primary-400 focus:ring-primary-500/10',
             )}
           />
           {error && (
@@ -132,7 +132,7 @@ export function OwnerApprovalProvider({ children }: { children: ReactNode }) {
               {error}
             </p>
           )}
-          <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+          <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted">
             <ShieldCheck className="size-3.5" />
             Persetujuan berlaku 120 detik untuk satu aksi dan dicatat.
           </p>
@@ -142,8 +142,11 @@ export function OwnerApprovalProvider({ children }: { children: ReactNode }) {
           <Button variant="secondary" onClick={() => finish(null)}>
             Batal
           </Button>
-          <Button onClick={() => void submit()} disabled={pin.length < 4 || busy}>
-            {busy ? 'Memeriksa…' : (request?.actionLabel ?? 'Setujui')}
+          <Button
+            onClick={() => void submit()}
+            disabled={pin.length < 4 || busy}
+          >
+            {busy ? 'Memeriksa...' : (request?.actionLabel ?? 'Setujui')}
           </Button>
         </div>
       </Modal>
@@ -154,7 +157,9 @@ export function OwnerApprovalProvider({ children }: { children: ReactNode }) {
 export function useOwnerApproval(): ApprovalFn {
   const context = useContext(OwnerApprovalContext)
   if (!context) {
-    throw new Error('useOwnerApproval must be used inside <OwnerApprovalProvider>')
+    throw new Error(
+      'useOwnerApproval must be used inside <OwnerApprovalProvider>',
+    )
   }
   return context
 }

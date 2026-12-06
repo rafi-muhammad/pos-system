@@ -36,7 +36,7 @@ export function CategoryThumb({
           className="size-full object-cover"
         />
       ) : (
-        <span className={cn('drop-shadow-sm', emojiClassName)}>{icon}</span>
+        <span className={cn('drop-', emojiClassName)}>{icon}</span>
       )}
     </span>
   )

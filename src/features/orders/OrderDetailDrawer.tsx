@@ -17,8 +17,8 @@ import { Receipt } from '../pos/Receipt'
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 py-1.5 text-[13px]">
-      <span className="text-slate-500">{label}</span>
-      <span className="font-semibold text-slate-800">{value}</span>
+      <span className="text-muted">{label}</span>
+      <span className="font-semibold text-ink">{value}</span>
     </div>
   )
 }
@@ -45,7 +45,7 @@ export function OrderDetailDrawer({
         const approved = await approval({
           title: 'Otorisasi Refund',
           description: `Refund ${order.number} sebesar ${formatIDR(order.total)} membutuhkan persetujuan owner. Minta owner memasukkan PIN.`,
-          summary: `Refund ${order.number} · ${formatIDR(order.total)}`,
+          summary: `Refund ${order.number}, ${formatIDR(order.total)}`,
           purpose: 'order_refund',
           payload: { orderId: order.id, amount: order.total },
           actionLabel: 'Setujui Refund',
@@ -60,7 +60,7 @@ export function OrderDetailDrawer({
       await refundOrder(order.id, `Refund ${order.number}`, token)
       toast({
         title: 'Transaksi direfund',
-        description: `${order.number} · ${formatIDR(order.total)} dikembalikan.`,
+        description: `${order.number}, ${formatIDR(order.total)} dikembalikan.`,
         variant: 'info',
       })
       setRefundOpen(false)
@@ -123,12 +123,9 @@ export function OrderDetailDrawer({
               </Badge>
             </div>
 
-            <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200 px-4 py-2">
+            <div className="divide-y divide-line rounded-panel border border-line px-4 py-2">
               <DetailRow label="Kasir" value={order.cashier} />
-              <DetailRow
-                label="Metode"
-                value={paymentLabels[order.method]}
-              />
+              <DetailRow label="Metode" value={paymentLabels[order.method]} />
               <DetailRow label="Subtotal" value={formatIDR(order.subtotal)} />
               {order.discount > 0 && (
                 <DetailRow
@@ -153,17 +150,14 @@ export function OrderDetailDrawer({
                 />
               )}
               <div className="flex items-center justify-between gap-3 py-2.5">
-                <span className="text-sm font-bold text-slate-900">Total</span>
-                <span className="text-lg font-extrabold text-primary-600 tabular-nums">
+                <span className="text-sm font-semibold text-ink">Total</span>
+                <span className="text-lg font-semibold text-primary-600 tabular-nums">
                   {formatIDR(order.total)}
                 </span>
               </div>
               {order.method === 'cash' && (
                 <>
-                  <DetailRow
-                    label="Tunai"
-                    value={formatIDR(order.tendered)}
-                  />
+                  <DetailRow label="Tunai" value={formatIDR(order.tendered)} />
                   <DetailRow
                     label="Kembalian"
                     value={formatIDR(order.change)}
@@ -173,31 +167,31 @@ export function OrderDetailDrawer({
             </div>
 
             <div>
-              <p className="mb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+              <p className="mb-2 text-xs font-medium text-muted ">
                 Item pesanan
               </p>
               <ul className="space-y-2">
                 {order.lines.map((line, index) => (
                   <li
                     key={`${line.productId}-${index}`}
-                    className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-white p-2.5"
+                    className="flex items-start gap-3 rounded-control border border-line/80 bg-surface p-2.5"
                   >
                     <ProductThumb
                       imageId={line.imageId}
                       emoji={line.emoji}
                       alt={line.name}
-                      className="size-9 shrink-0 rounded-lg text-base"
+                      className="size-9 shrink-0 rounded-control text-base"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-bold text-slate-800">
+                      <p className="text-[13px] font-semibold text-ink">
                         {line.name}
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-xs text-muted">
                         {line.qty} × {formatIDR(line.price)}
-                        {line.note ? ` · ${line.note}` : ''}
+                        {line.note ? `, ${line.note}` : ''}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[13px] font-bold text-slate-800 tabular-nums">
+                    <span className="shrink-0 text-[13px] font-semibold text-ink tabular-nums">
                       {formatIDR(line.price * line.qty)}
                     </span>
                   </li>
@@ -206,10 +200,10 @@ export function OrderDetailDrawer({
             </div>
 
             <div>
-              <p className="mb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+              <p className="mb-2 text-xs font-medium text-muted ">
                 Pratinjau struk
               </p>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+              <div className="rounded-panel border border-line bg-paper p-3">
                 <Receipt order={order} settings={state.settings} />
               </div>
             </div>
@@ -226,9 +220,7 @@ export function OrderDetailDrawer({
           description={
             <>
               Dana sebesar{' '}
-              <strong className="text-slate-700">
-                {formatIDR(order.total)}
-              </strong>{' '}
+              <strong className="text-ink/80">{formatIDR(order.total)}</strong>{' '}
               akan dikembalikan dan stok produk dipulihkan. Tindakan ini tidak
               dapat dibatalkan.
               {needsApproval &&
