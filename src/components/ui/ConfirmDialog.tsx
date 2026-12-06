@@ -25,26 +25,24 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onClose={onClose} size="sm" hideHeader>
       <div className="flex flex-col items-center pt-2 text-center sm:items-start sm:text-left">
-        <AlertTriangle
+        <span
           className={
             tone === 'danger'
-              ? 'size-6 text-red-700'
-              : 'size-6 text-primary-600'
+              ? 'grid size-12 place-items-center rounded-2xl bg-red-50 text-red-500'
+              : 'grid size-12 place-items-center rounded-2xl bg-primary-50 text-primary-500'
           }
-        />
-        <h2 className="mt-4 text-base font-semibold tracking-tight text-ink">
+        >
+          <AlertTriangle className="size-6" />
+        </span>
+        <h2 className="mt-4 text-lg font-bold tracking-tight text-slate-900">
           {title}
         </h2>
-        <div className="mt-1 text-sm leading-relaxed text-muted">
+        <div className="mt-1 text-sm leading-relaxed text-slate-500">
           {description}
         </div>
       </div>
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button
-          variant="secondary"
-          onClick={onClose}
-          className="w-full sm:w-auto"
-        >
+        <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto">
           {cancelLabel}
         </Button>
         <Button

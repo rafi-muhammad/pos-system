@@ -17,12 +17,7 @@ export class ApiError extends Error {
   code: string
   details?: unknown
 
-  constructor(
-    status: number,
-    code: string,
-    message: string,
-    details?: unknown,
-  ) {
+  constructor(status: number, code: string, message: string, details?: unknown) {
     super(message)
     this.status = status
     this.code = code
@@ -36,11 +31,7 @@ interface ErrorEnvelope {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
-  if (
-    init.body &&
-    !(init.body instanceof FormData) &&
-    !headers.has('Content-Type')
-  ) {
+  if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
 
@@ -52,11 +43,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       credentials: 'same-origin',
     })
   } catch {
-    throw new ApiError(
-      0,
-      'NETWORK_ERROR',
-      'Tidak dapat terhubung ke server POS.',
-    )
+    throw new ApiError(0, 'NETWORK_ERROR', 'Tidak dapat terhubung ke server POS.')
   }
 
   if (response.status === 204) return undefined as T
@@ -149,11 +136,10 @@ export const api = {
     pin: string
     ownerUsername?: string
   }) =>
-    request<{
-      token: string
-      expiresAt: string
-      approvedBy: { id: string; name: string }
-    }>('/approvals', { method: 'POST', body: JSON.stringify(input) }),
+    request<{ token: string; expiresAt: string; approvedBy: { id: string; name: string } }>(
+      '/approvals',
+      { method: 'POST', body: JSON.stringify(input) },
+    ),
 
   createProduct: (input: ProductInput) =>
     request<{ product: Product }>('/products', {
@@ -161,7 +147,8 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
-  listCategories: () => request<{ categories: Category[] }>('/categories'),
+  listCategories: () =>
+    request<{ categories: Category[] }>('/categories'),
 
   createCategory: (input: CategoryInput) =>
     request<{ category: Category }>('/categories', {
@@ -303,13 +290,11 @@ export const api = {
       method: 'DELETE',
     }),
 
-  resetDemo: () => request<{ ok: true }>('/admin/reset', { method: 'POST' }),
+  resetDemo: () =>
+    request<{ ok: true }>('/admin/reset', { method: 'POST' }),
 }
 
-export function imageUrl(
-  imageId?: string,
-  variant: 'thumb' | 'full' = 'thumb',
-): string | null {
+export function imageUrl(imageId?: string, variant: 'thumb' | 'full' = 'thumb'): string | null {
   if (!imageId) return null
   return `${BASE}/images/${encodeURIComponent(imageId)}?variant=${variant}`
 }

@@ -44,7 +44,8 @@ function FakeQris() {
           const localY = y >= QR_SIZE - 7 ? y - (QR_SIZE - 7) : y
           const ring =
             localX === 0 || localX === 6 || localY === 0 || localY === 6
-          const core = localX >= 2 && localX <= 4 && localY >= 2 && localY <= 4
+          const core =
+            localX >= 2 && localX <= 4 && localY >= 2 && localY <= 4
           output.push(ring || core)
         } else {
           output.push((x * 13 + y * 7 + x * y * 3) % 7 < 3)
@@ -55,7 +56,7 @@ function FakeQris() {
   }, [])
 
   return (
-    <div className="mx-auto w-40 rounded-control bg-surface p-2 ring-1 ring-line">
+    <div className="mx-auto w-40 rounded-xl bg-white p-2 shadow-sm ring-1 ring-slate-200">
       <div
         className="grid gap-[1px]"
         style={{ gridTemplateColumns: `repeat(${QR_SIZE}, minmax(0, 1fr))` }}
@@ -65,7 +66,7 @@ function FakeQris() {
             key={index}
             className={cn(
               'aspect-square rounded-[1px]',
-              filled ? 'bg-ink' : 'bg-transparent',
+              filled ? 'bg-slate-900' : 'bg-transparent',
             )}
           />
         ))}
@@ -85,7 +86,7 @@ function SummaryLine({
 }) {
   return (
     <div className="flex items-center justify-between gap-2 text-xs">
-      <span className="text-muted">{label}</span>
+      <span className="text-slate-500">{label}</span>
       <span
         className={cn(
           'font-semibold tabular-nums',
@@ -93,7 +94,7 @@ function SummaryLine({
             ? 'text-emerald-600'
             : tone === 'danger'
               ? 'text-red-600'
-              : 'text-ink/80',
+              : 'text-slate-700',
         )}
       >
         {value}
@@ -231,7 +232,7 @@ export function PaymentModal({
       setStep('done')
       toast({
         title: 'Pembayaran berhasil',
-        description: `${order.number}, ${formatIDR(order.total)}`,
+        description: `${order.number} · ${formatIDR(order.total)}`,
       })
     } catch (caught) {
       toast({
@@ -262,16 +263,12 @@ export function PaymentModal({
       description={
         step === 'done'
           ? 'Struk siap dicetak dan transaksi tercatat.'
-          : `${count} item, ${formatIDR(totals.total)}`
+          : `${count} item · ${formatIDR(totals.total)}`
       }
       footer={
         step === 'pay' ? (
           <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              onClick={handleClose}
-              className="flex-1"
-            >
+            <Button variant="secondary" onClick={handleClose} className="flex-1">
               Batal
             </Button>
             <Button
@@ -280,7 +277,7 @@ export function PaymentModal({
               className="flex-[2]"
             >
               <Wallet className="size-4" />
-              {busy ? 'Memproses...' : `Bayar ${formatIDR(totals.total)}`}
+              {busy ? 'Memproses…' : `Bayar ${formatIDR(totals.total)}`}
             </Button>
           </div>
         ) : (
@@ -297,20 +294,20 @@ export function PaymentModal({
       {step === 'done' && placed ? (
         <div className="space-y-4">
           <div className="text-center">
-            <span className="mx-auto grid size-14 place-items-center rounded-panel bg-emerald-50 text-emerald-500">
+            <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-500">
               <CheckCircle2 className="size-8" />
             </span>
-            <p className="mt-3 text-xl font-semibold tracking-tight text-ink">
+            <p className="mt-3 text-xl font-extrabold tracking-tight text-slate-900">
               {formatIDR(placed.total)}
             </p>
-            <p className="text-xs text-muted">
+            <p className="text-xs text-slate-500">
               {paymentLabels[placed.method]}
               {placed.method === 'cash' && placed.change > 0
-                ? `, Kembalian ${formatIDR(placed.change)}`
+                ? ` · Kembalian ${formatIDR(placed.change)}`
                 : ''}
             </p>
           </div>
-          <div className="rounded-panel border border-line bg-paper p-3">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
             <Receipt order={placed} settings={settings} />
           </div>
         </div>
@@ -324,10 +321,10 @@ export function PaymentModal({
                   type="button"
                   onClick={() => setMethod(item.id)}
                   className={cn(
-                    'flex flex-col items-center gap-1.5 rounded-control border py-3 text-xs font-semibold transition',
+                    'flex flex-col items-center gap-1.5 rounded-xl border py-3 text-xs font-bold transition',
                     method === item.id
                       ? 'border-primary-400 bg-primary-50 text-primary-700 ring-2 ring-primary-500/20'
-                      : 'border-line bg-surface text-muted hover:border-line hover:bg-paper',
+                      : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50',
                   )}
                 >
                   <item.icon className="size-5" />
@@ -338,14 +335,14 @@ export function PaymentModal({
 
             {method === 'cash' && (
               <div className="mt-4">
-                <div className="rounded-panel border border-line bg-surface p-3.5">
-                  <p className="text-xs font-semibold text-muted ">
+                <div className="rounded-2xl border border-slate-200 bg-white p-3.5">
+                  <p className="text-[11px] font-bold tracking-wide text-slate-400 uppercase">
                     Uang diterima
                   </p>
                   <p
                     className={cn(
-                      'mt-0.5 text-2xl font-semibold tracking-tight tabular-nums',
-                      cashValue > 0 ? 'text-ink' : 'text-muted/60',
+                      'mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums',
+                      cashValue > 0 ? 'text-slate-900' : 'text-slate-300',
                     )}
                   >
                     {formatIDR(cashValue)}
@@ -358,13 +355,15 @@ export function PaymentModal({
                         type="button"
                         onClick={() => setTendered(String(value))}
                         className={cn(
-                          'rounded-control px-2.5 py-1.5 text-xs font-semibold transition',
+                          'rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition',
                           cashValue === value
-                            ? 'bg-ink text-white'
-                            : 'bg-paper text-muted hover:bg-primary-50 hover:text-primary-700',
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-primary-50 hover:text-primary-700',
                         )}
                       >
-                        {value === totals.total ? 'Uang pas' : formatIDR(value)}
+                        {value === totals.total
+                          ? 'Uang pas'
+                          : formatIDR(value)}
                       </button>
                     ))}
                   </div>
@@ -376,7 +375,7 @@ export function PaymentModal({
                       key={key}
                       type="button"
                       onClick={() => pressKey(key)}
-                      className="grid h-11 place-items-center rounded-control border border-line bg-surface text-base font-semibold text-ink/80 transition hover:border-line hover:bg-paper active:scale-[0.97]"
+                      className="grid h-11 place-items-center rounded-xl border border-slate-200 bg-white text-base font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 active:scale-[0.97]"
                       aria-label={key === '⌫' ? 'Hapus' : `Angka ${key}`}
                     >
                       {key === '⌫' ? <Delete className="size-4" /> : key}
@@ -384,16 +383,16 @@ export function PaymentModal({
                   ))}
                 </div>
 
-                <div className="mt-3 rounded-control bg-paper px-3 py-2 text-xs">
+                <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs">
                   {cashValue >= totals.total && totals.total > 0 ? (
-                    <div className="flex justify-between font-semibold text-emerald-600">
+                    <div className="flex justify-between font-bold text-emerald-600">
                       <span>Kembalian</span>
                       <span className="tabular-nums">
                         {formatIDR(cashValue - totals.total)}
                       </span>
                     </div>
                   ) : (
-                    <div className="flex justify-between font-semibold text-muted">
+                    <div className="flex justify-between font-semibold text-slate-500">
                       <span>Kurang</span>
                       <span className="tabular-nums">
                         {formatIDR(Math.max(totals.total - cashValue, 0))}
@@ -405,20 +404,20 @@ export function PaymentModal({
             )}
 
             {method === 'card' && (
-              <div className="mt-4 rounded-panel border border-dashed border-line bg-paper/70 p-6 text-center">
-                <span className="mx-auto grid size-12 place-items-center rounded-panel bg-surface text-muted ">
+              <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center">
+                <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-white text-slate-500 shadow-sm">
                   <CreditCard className="size-6" />
                 </span>
-                <p className="mt-3 text-sm font-semibold text-ink">
-                  Terminal EDC, Simulasi
+                <p className="mt-3 text-sm font-bold text-slate-800">
+                  Terminal EDC · Simulasi
                 </p>
-                <p className="mx-auto mt-1 max-w-[260px] text-xs leading-relaxed text-muted">
+                <p className="mx-auto mt-1 max-w-[260px] text-xs leading-relaxed text-slate-500">
                   Gesek atau tap kartu pada mesin EDC, lalu tekan tombol bayar
                   setelah transaksi disetujui.
                 </p>
-                <div className="mt-4 flex items-center justify-between rounded-control border border-line bg-surface px-3 py-2.5 text-xs">
-                  <span className="text-muted">Total tagihan</span>
-                  <span className="font-semibold text-ink tabular-nums">
+                <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs">
+                  <span className="text-slate-500">Total tagihan</span>
+                  <span className="font-extrabold text-slate-900 tabular-nums">
                     {formatIDR(totals.total)}
                   </span>
                 </div>
@@ -426,22 +425,22 @@ export function PaymentModal({
             )}
 
             {method === 'qris' && (
-              <div className="mt-4 rounded-panel border border-line bg-surface p-4 text-center">
-                <div className="flex items-center justify-between border-b border-line pb-2">
-                  <span className="text-sm font-semibold tracking-tight text-ink">
+              <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 text-center">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span className="text-sm font-extrabold tracking-tight text-slate-900">
                     QRIS
                   </span>
-                  <span className="text-xs font-semibold text-muted">
+                  <span className="text-[10px] font-semibold text-slate-400">
                     Satu QR untuk semua
                   </span>
                 </div>
                 <div className="mt-3">
                   <FakeQris />
                 </div>
-                <p className="mt-3 text-lg font-semibold tracking-tight text-ink tabular-nums">
+                <p className="mt-3 text-lg font-extrabold tracking-tight text-slate-900 tabular-nums">
                   {formatIDR(totals.total)}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
                   Scan dengan aplikasi e-wallet atau m-banking, lalu konfirmasi
                   setelah pembayaran tampil di sistem.
                 </p>
@@ -449,24 +448,26 @@ export function PaymentModal({
             )}
           </div>
 
-          <div className="flex flex-col gap-3 rounded-panel bg-paper p-4">
+          <div className="flex flex-col gap-3 rounded-2xl bg-slate-50 p-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-muted ">Ringkasan</p>
-              <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-muted ring-1 ring-line ring-inset">
+              <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                Ringkasan
+              </p>
+              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200 ring-inset">
                 {count} item
               </span>
             </div>
 
-            <div className="max-h-40 space-y-1.5 overflow-y-auto border-y border-dashed border-line py-2">
+            <div className="max-h-40 space-y-1.5 overflow-y-auto border-y border-dashed border-slate-200 py-2">
               {cart.lines.map((line) => (
                 <div
                   key={line.id}
-                  className="flex justify-between gap-2 text-xs"
+                  className="flex justify-between gap-2 text-[11px]"
                 >
-                  <span className="truncate text-muted">
+                  <span className="truncate text-slate-500">
                     {line.qty}× {line.name}
                   </span>
-                  <span className="shrink-0 font-semibold text-ink/80 tabular-nums">
+                  <span className="shrink-0 font-semibold text-slate-700 tabular-nums">
                     {formatIDR(line.price * line.qty)}
                   </span>
                 </div>
@@ -503,14 +504,14 @@ export function PaymentModal({
               )}
             </div>
 
-            <div className="mt-auto border-t border-dashed border-line pt-2.5">
+            <div className="mt-auto border-t border-dashed border-slate-300 pt-2.5">
               <div className="flex items-end justify-between">
-                <span className="text-xs font-semibold text-muted">Total</span>
-                <span className="text-xl font-semibold tracking-tight text-ink tabular-nums">
+                <span className="text-xs font-bold text-slate-500">Total</span>
+                <span className="text-xl font-extrabold tracking-tight text-slate-900 tabular-nums">
                   {formatIDR(totals.total)}
                 </span>
               </div>
-              <p className="mt-1.5 flex items-center gap-1 text-xs text-muted">
+              <p className="mt-1.5 flex items-center gap-1 text-[10px] text-slate-400">
                 <ShieldCheck className="size-3" />
                 Transaksi tersimpan otomatis
               </p>

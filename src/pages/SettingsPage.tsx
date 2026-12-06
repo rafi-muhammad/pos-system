@@ -3,6 +3,7 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
+  Store,
   Trash2,
   UserPlus,
 } from 'lucide-react'
@@ -50,15 +51,8 @@ function clampPercent(value: number): number {
 }
 
 export function SettingsPage() {
-  const {
-    state,
-    saveSettings,
-    changePin,
-    updateUser,
-    createUser,
-    deleteUser,
-    resetDemo,
-  } = useApp()
+  const { state, saveSettings, changePin, updateUser, createUser, deleteUser, resetDemo } =
+    useApp()
   const toast = useToast()
   const [draft, setDraft] = useState<Settings>(() => ({ ...state.settings }))
   const [resetOpen, setResetOpen] = useState(false)
@@ -153,24 +147,19 @@ export function SettingsPage() {
     }
     if (!usernamePattern.test(username)) {
       setUserError(
-        'Username 3-32 karakter, hanya huruf kecil, angka, titik, garis bawah, atau tanda hubung.',
+        'Username 3–32 karakter, hanya huruf kecil, angka, titik, garis bawah, atau tanda hubung.',
       )
       return
     }
     if (!editingUser && !/^\d{4,6}$/.test(pin)) {
-      setUserError('PIN wajib diisi dengan 4-6 digit angka.')
+      setUserError('PIN wajib diisi dengan 4–6 digit angka.')
       return
     }
     if (editingUser && pin && !/^\d{4,6}$/.test(pin)) {
-      setUserError('PIN baru harus 4-6 digit angka.')
+      setUserError('PIN baru harus 4–6 digit angka.')
       return
     }
-    if (
-      editingUser &&
-      isSelf &&
-      pin &&
-      !/^\d{4,6}$/.test(userDraft.currentPin.trim())
-    ) {
+    if (editingUser && isSelf && pin && !/^\d{4,6}$/.test(userDraft.currentPin.trim())) {
       setUserError('Masukkan PIN lama untuk mengubah PIN Anda sendiri.')
       return
     }
@@ -262,6 +251,7 @@ export function SettingsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        eyebrow="Konfigurasi · Owner"
         title="Pengaturan"
         description="Atur profil warung, pajak, batas diskon kasir, serta kelola akun pengguna dan PIN."
       />
@@ -272,6 +262,11 @@ export function SettingsPage() {
             <CardHeader
               title="Profil toko"
               description="Informasi ini tercetak pada struk pelanggan."
+              action={
+                <span className="grid size-10 place-items-center rounded-xl bg-primary-50 text-primary-600">
+                  <Store className="size-5" />
+                </span>
+              }
             />
 
             <div className="space-y-4 px-5 py-5">
@@ -361,7 +356,7 @@ export function SettingsPage() {
                 </Field>
               </div>
 
-              <div className="flex items-start gap-2 rounded-control border border-line bg-paper px-4 py-3 text-xs leading-relaxed text-muted">
+              <div className="flex items-start gap-2 rounded-xl bg-primary-50 px-4 py-3 text-[11px] leading-relaxed text-primary-800">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0" />
                 <p>
                   Perubahan pajak dan biaya layanan berlaku untuk transaksi
@@ -371,16 +366,13 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="flex flex-col-reverse gap-2 border-t border-line bg-paper/60 px-5 py-4 sm:flex-row sm:justify-end">
-              <Button
-                variant="secondary"
-                onClick={() => setDraft({ ...state.settings })}
-              >
-                Batalkan perubahan
+            <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row sm:justify-end">
+              <Button variant="secondary" onClick={() => setDraft({ ...state.settings })}>
+                Batalkan Perubahan
               </Button>
               <Button onClick={() => void handleSave()} disabled={saving}>
                 <Save className="size-4" />
-                {saving ? 'Menyimpan...' : 'Simpan pengaturan'}
+                {saving ? 'Menyimpan…' : 'Simpan Pengaturan'}
               </Button>
             </div>
           </Card>
@@ -396,18 +388,18 @@ export function SettingsPage() {
                 </Button>
               }
             />
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-slate-100">
               {state.users.map((entry) => (
                 <li
                   key={entry.id}
                   className="flex items-center gap-3 px-5 py-4"
                 >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-control bg-paper text-xs font-semibold text-muted">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-[11px] font-extrabold text-slate-500">
                     {initials(entry.name)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="truncate text-[13px] font-semibold text-ink">
+                      <p className="truncate text-[13px] font-bold text-slate-800">
                         {entry.name}
                       </p>
                       <Badge
@@ -422,7 +414,9 @@ export function SettingsPage() {
                         <Badge variant="success">Anda</Badge>
                       )}
                     </div>
-                    <p className="text-xs text-muted">@{entry.username}</p>
+                    <p className="text-[11px] text-slate-400">
+                      @{entry.username}
+                    </p>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1">
@@ -440,9 +434,7 @@ export function SettingsPage() {
                       size="icon"
                       variant="dangerGhost"
                       onClick={() => setDeletingUser(entry)}
-                      disabled={
-                        busyUser === entry.id || entry.id === currentUserId
-                      }
+                      disabled={busyUser === entry.id || entry.id === currentUserId}
                       aria-label={`Hapus ${entry.name}`}
                       title={
                         entry.id === currentUserId
@@ -456,12 +448,12 @@ export function SettingsPage() {
                 </li>
               ))}
             </ul>
-            <div className="flex items-start gap-2 border-t border-line bg-paper/60 px-5 py-3 text-xs leading-relaxed text-muted">
+            <div className="flex items-start gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-[11px] leading-relaxed text-slate-500">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-500" />
               <p>
                 PIN disimpan sebagai hash Argon2id di server. Akun yang sudah
                 memiliki riwayat transaksi atau shift tidak bisa dihapus
-                permanen - nonaktifkan saja agar riwayat tetap utuh.
+                permanen — nonaktifkan saja agar riwayat tetap utuh.
               </p>
             </div>
           </Card>
@@ -472,7 +464,7 @@ export function SettingsPage() {
               description="Kembalikan seluruh data demo ke kondisi awal."
             />
             <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-md text-xs leading-relaxed text-muted">
+              <p className="max-w-md text-xs leading-relaxed text-slate-500">
                 Semua produk, riwayat transaksi, dan pengaturan yang kamu buat
                 akan dihapus dan diganti data contoh.
               </p>
@@ -482,12 +474,12 @@ export function SettingsPage() {
                 className="shrink-0"
               >
                 <RotateCcw className="size-4" />
-                Reset data demo
+                Reset Data Demo
               </Button>
             </div>
           </Card>
 
-          <div className="flex items-start gap-2.5 rounded-panel border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted ">
+          <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[11px] leading-relaxed text-slate-500 shadow-card">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-500" />
             <p>
               Aplikasi ini berjalan lokal dengan database SQLite di server.
@@ -504,7 +496,7 @@ export function SettingsPage() {
           />
           <div className="px-4 py-4">
             {previewOrder ? (
-              <div className="rounded-panel border border-line bg-paper p-3">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
                 <Receipt order={previewOrder} settings={draft} />
               </div>
             ) : (
@@ -545,11 +537,7 @@ export function SettingsPage() {
                 autoFocus
               />
             </Field>
-            <Field
-              label="Username"
-              required
-              hint="Dipakai untuk login, tanpa @."
-            >
+            <Field label="Username" required hint="Dipakai untuk login, tanpa @.">
               <Input
                 value={userDraft.username}
                 onChange={(event) => {
@@ -593,8 +581,8 @@ export function SettingsPage() {
 
             {editingUser && (
               <Field label="Status akun">
-                <div className="flex h-11 items-center justify-between rounded-control border border-line bg-surface px-3.5 ">
-                  <span className="text-sm font-semibold text-ink/80">
+                <div className="flex h-11 items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 shadow-sm">
+                  <span className="text-sm font-semibold text-slate-700">
                     {userDraft.active ? 'Aktif' : 'Nonaktif'}
                   </span>
                   <Switch
@@ -620,7 +608,7 @@ export function SettingsPage() {
               hint={
                 editingUser
                   ? 'Biarkan kosong bila tidak ingin mengganti PIN.'
-                  : '4-6 digit angka untuk login pertama.'
+                  : '4–6 digit angka untuk login pertama.'
               }
             >
               <Input
@@ -636,15 +624,11 @@ export function SettingsPage() {
                   setUserError('')
                 }}
                 placeholder={editingUser ? 'PIN baru' : 'Contoh: 1122'}
-                className="font-mono "
+                className="font-mono tracking-[0.3em]"
               />
             </Field>
             {editingUser?.id === currentUserId && userDraft.pin && (
-              <Field
-                label="PIN lama"
-                required
-                hint="Wajib saat mengganti PIN sendiri."
-              >
+              <Field label="PIN lama" required hint="Wajib saat mengganti PIN sendiri.">
                 <Input
                   type="password"
                   inputMode="numeric"
@@ -658,14 +642,14 @@ export function SettingsPage() {
                     setUserError('')
                   }}
                   placeholder="PIN lama"
-                  className="font-mono "
+                  className="font-mono tracking-[0.3em]"
                 />
               </Field>
             )}
           </div>
 
           {userError && (
-            <p className="rounded-control bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">
+            <p className="rounded-xl bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-600">
               {userError}
             </p>
           )}
@@ -679,7 +663,7 @@ export function SettingsPage() {
               loading={busyUser === (editingUser?.id ?? 'new')}
             >
               <Save className="size-4" />
-              {editingUser ? 'Simpan perubahan' : 'Tambah pengguna'}
+              {editingUser ? 'Simpan Perubahan' : 'Tambah Pengguna'}
             </Button>
           </div>
         </div>
@@ -690,7 +674,7 @@ export function SettingsPage() {
         onClose={() => setDeletingUser(null)}
         onConfirm={() => void handleDeleteUser()}
         title={`Hapus akun ${deletingUser?.name ?? ''}?`}
-        description="Akun akan dihapus permanen bila belum punya riwayat. Jika sudah pernah bertransaksi atau membuka shift, akun tidak bisa dihapus - nonaktifkan lewat menu ubah."
+        description="Akun akan dihapus permanen bila belum punya riwayat. Jika sudah pernah bertransaksi atau membuka shift, akun tidak bisa dihapus — nonaktifkan lewat menu ubah."
         confirmLabel="Hapus pengguna"
       />
 
@@ -700,7 +684,7 @@ export function SettingsPage() {
         onConfirm={() => void handleReset()}
         title="Reset semua data demo?"
         description="Produk, transaksi, dan pengaturan akan dikembalikan ke data contoh. Tindakan ini tidak dapat dibatalkan."
-        confirmLabel="Ya, reset data"
+        confirmLabel="Ya, Reset Data"
       />
     </div>
   )

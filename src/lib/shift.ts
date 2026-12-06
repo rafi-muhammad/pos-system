@@ -1,4 +1,9 @@
-import type { CashMovement, Order, Shift, ShiftTotals } from '../types'
+import type {
+  CashMovement,
+  Order,
+  Shift,
+  ShiftTotals,
+} from '../types'
 
 export function shiftCode(date: Date, sequence: number): string {
   const year = date.getFullYear()
@@ -23,20 +28,15 @@ export function computeShiftTotals(
   const paid = shiftOrders.filter((order) => order.status === 'paid')
   const refunded = shiftOrders.filter((order) => order.status === 'refunded')
 
-  const sum = (list: Order[]) =>
-    list.reduce((total, order) => total + order.total, 0)
+  const sum = (list: Order[]) => list.reduce((total, order) => total + order.total, 0)
   const sumMethod = (method: Order['method']) =>
     sum(paid.filter((order) => order.method === method))
 
   const cashIn = movements
-    .filter(
-      (movement) => movement.shiftId === shiftId && movement.type === 'in',
-    )
+    .filter((movement) => movement.shiftId === shiftId && movement.type === 'in')
     .reduce((total, movement) => total + movement.amount, 0)
   const cashOut = movements
-    .filter(
-      (movement) => movement.shiftId === shiftId && movement.type === 'out',
-    )
+    .filter((movement) => movement.shiftId === shiftId && movement.type === 'out')
     .reduce((total, movement) => total + movement.amount, 0)
 
   return {

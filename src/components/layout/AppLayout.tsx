@@ -10,7 +10,7 @@ export function AppLayout() {
   const location = useLocation()
 
   return (
-    <div className="min-h-svh bg-paper">
+    <div className="min-h-svh bg-slate-50">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((value) => !value)}
@@ -22,9 +22,9 @@ export function AppLayout() {
             type="button"
             aria-label="Tutup menu"
             onClick={() => setMobileOpen(false)}
-            className="absolute inset-0 bg-ink/45 animate-fade-in"
+            className="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] animate-fade-in"
           />
-          <aside className="absolute inset-y-0 left-0 flex w-64 max-w-[80vw] flex-col border-r border-line bg-surface shadow-overlay animate-slide-in-right">
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[80vw] flex-col border-r border-slate-200 bg-white shadow-drawer animate-slide-in-left">
             <SidebarContent
               collapsed={false}
               onNavigate={() => setMobileOpen(false)}
@@ -35,17 +35,17 @@ export function AppLayout() {
 
       <div
         className={cn(
-          'flex min-h-svh flex-col transition-[padding] duration-150',
-          collapsed ? 'lg:pl-16' : 'lg:pl-[200px]',
+          'flex min-h-svh flex-col transition-[padding] duration-200',
+          collapsed ? 'lg:pl-20' : 'lg:pl-64',
         )}
       >
         <Topbar onOpenMenu={() => setMobileOpen(true)} />
-        <main className="flex-1 px-4 py-4 sm:px-5 lg:px-6 lg:py-5">
+        <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
           <Outlet />
         </main>
         {location.pathname !== '/kasir' && (
-          <footer className="px-4 pb-4 text-center text-xs text-muted sm:px-5 lg:px-6">
-            Warung Nusantara POS
+          <footer className="px-4 pb-6 text-center text-[11px] text-slate-400 sm:px-6 lg:px-8">
+            Warung Nusantara POS · demo lokal · akses sesuai peran pengguna
           </footer>
         )}
       </div>

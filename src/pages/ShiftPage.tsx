@@ -1,4 +1,14 @@
-import { Clock3, LockKeyhole, Printer, ReceiptText } from 'lucide-react'
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Banknote,
+  CircleDollarSign,
+  Clock3,
+  LockKeyhole,
+  Printer,
+  ReceiptText,
+  Wallet,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Badge } from '../components/ui/Badge'
@@ -15,9 +25,44 @@ import { ShiftReport } from '../features/shift/ShiftReport'
 import { ShiftTable } from '../features/shift/ShiftTable'
 import { formatDate, formatIDR, formatTime } from '../lib/format'
 import { errorMessage } from '../lib/api'
-import { computeShiftTotals, expectedCash, shiftDuration } from '../lib/shift'
-import { selectCurrentUser, selectOpenShift, useApp } from '../store/AppStore'
+import {
+  computeShiftTotals,
+  expectedCash,
+  shiftDuration,
+} from '../lib/shift'
+import {
+  selectCurrentUser,
+  selectOpenShift,
+  useApp,
+} from '../store/AppStore'
 import type { Shift } from '../types'
+
+function StatCard({
+  label,
+  value,
+  icon: Icon,
+  tone,
+  hint,
+}: {
+  label: string
+  value: string
+  icon: typeof Wallet
+  tone: string
+  hint?: string
+}) {
+  return (
+    <Card className="p-4">
+      <span className={`grid size-9 place-items-center rounded-xl ${tone}`}>
+        <Icon className="size-4.5" />
+      </span>
+      <p className="mt-2.5 text-[11px] font-semibold text-slate-400">{label}</p>
+      <p className="truncate text-lg font-extrabold tracking-tight text-slate-900 tabular-nums">
+        {value}
+      </p>
+      {hint && <p className="mt-0.5 text-[10px] text-slate-400">{hint}</p>}
+    </Card>
+  )
+}
 
 export function ShiftPage() {
   const {
@@ -101,7 +146,8 @@ export function ShiftPage() {
     return (
       <div className="space-y-5">
         <PageHeader
-          title="Shift & kas"
+          eyebrow="Operasional"
+          title="Shift & Kas"
           description="Buka kasir sebelum mulai menerima pesanan dan pembayaran."
           actions={
             isOwner ? (
@@ -117,33 +163,35 @@ export function ShiftPage() {
           <OpenShiftCard onOpen={handleOpen} />
 
           <div className="space-y-4">
-            <Card>
-              <div className="border-b border-line px-4 py-3">
-                <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
+            <Card className="overflow-hidden">
+              <div className="bg-gradient-to-br from-slate-900 to-slate-800 px-5 py-4 text-white">
+                <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-white/60 uppercase">
                   <LockKeyhole className="size-3.5" />
                   Status kasir
                 </p>
-                <p className="mt-1.5 text-base font-semibold text-ink">
+                <p className="mt-1.5 text-lg font-extrabold">
                   Belum ada shift aktif
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">
+                <p className="mt-1 text-[11px] text-white/60">
                   Pembayaran di halaman kasir dikunci sampai shift dibuka.
                 </p>
               </div>
-              <div className="space-y-2.5 px-4 py-3 text-xs">
+              <div className="space-y-2.5 px-5 py-4 text-[12px]">
                 <div className="flex justify-between gap-3">
-                  <span className="text-muted">Kasir</span>
-                  <span className="font-medium text-ink">{user?.name}</span>
+                  <span className="text-slate-500">Kasir</span>
+                  <span className="font-semibold text-slate-800">
+                    {user?.name}
+                  </span>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <span className="text-muted">Tanggal</span>
-                  <span className="font-medium text-ink">
+                  <span className="text-slate-500">Tanggal</span>
+                  <span className="font-semibold text-slate-800">
                     {formatDate(new Date())}
                   </span>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <span className="text-muted">Shift berikutnya</span>
-                  <span className="font-medium text-ink">
+                  <span className="text-slate-500">Shift berikutnya</span>
+                  <span className="font-semibold text-slate-800">
                     {`S-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}${String(new Date().getDate()).padStart(2, '0')}-XX`}
                   </span>
                 </div>
@@ -152,16 +200,16 @@ export function ShiftPage() {
 
             {history[0] && (
               <Card className="p-4">
-                <p className="text-xs font-semibold text-muted ">
+                <p className="text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
                   Shift terakhir
                 </p>
                 <div className="mt-2 flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[13px] font-semibold text-ink">
+                    <p className="text-[13px] font-bold text-slate-800">
                       {history[0].code}
                     </p>
-                    <p className="text-xs text-muted">
-                      {formatDate(history[0].openedAt)} ,{' '}
+                    <p className="text-[11px] text-slate-400">
+                      {formatDate(history[0].openedAt)} ·{' '}
                       {shiftDuration(history[0].openedAt, history[0].closedAt)}
                     </p>
                   </div>
@@ -183,14 +231,14 @@ export function ShiftPage() {
         {history.length > 0 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-ink">
+              <h2 className="text-[15px] font-bold text-slate-900">
                 Riwayat shift
               </h2>
               {isOwner && (
                 <button
                   type="button"
                   onClick={() => navigate('/laporan')}
-                  className="text-xs font-semibold text-primary-600 hover:text-primary-700"
+                  className="text-[11px] font-bold text-primary-600 hover:text-primary-700"
                 >
                   Lihat semua
                 </button>
@@ -222,7 +270,7 @@ export function ShiftPage() {
           }
         >
           {historyShift && (
-            <div className="rounded-panel border border-line bg-paper p-3">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <ShiftReport
                 shift={historyShift}
                 settings={state.settings}
@@ -250,7 +298,7 @@ export function ShiftPage() {
           }
         >
           {reportShift && (
-            <div className="rounded-panel border border-line bg-paper p-3">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <ShiftReport
                 shift={reportShift}
                 settings={state.settings}
@@ -267,7 +315,8 @@ export function ShiftPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Shift & kas"
+        eyebrow="Operasional"
+        title="Shift & Kas"
         description="Pantau kas laci, catat pergerakan, dan tutup shift di akhir hari."
         actions={
           <>
@@ -282,64 +331,65 @@ export function ShiftPage() {
         }
       />
 
-      <Card>
+      <Card className="overflow-hidden border-0 bg-gradient-to-br from-slate-900 via-slate-900 to-primary-900 text-white">
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-              <span className="size-1.5 rounded-full bg-emerald-600" />
+            <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] text-white/50 uppercase">
+              <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
               Shift berjalan
             </p>
-            <p className="mt-1.5 font-display text-3xl font-semibold tracking-tight text-ink">
+            <p className="mt-1.5 text-2xl font-extrabold tracking-tight">
               {openShift.code}
             </p>
-            <p className="mt-1 text-sm text-muted">
-              {openShift.cashierName}, dibuka {formatTime(openShift.openedAt)},{' '}
+            <p className="mt-1 text-[12px] text-white/60">
+              {openShift.cashierName} · dibuka{' '}
+              {formatTime(openShift.openedAt)} ·{' '}
               {shiftDuration(openShift.openedAt)}
             </p>
           </div>
-          <div className="border-t border-line pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
-            <p className="text-xs text-muted">Kas seharusnya</p>
-            <p className="mt-0.5 font-display text-3xl font-semibold text-ink tabular-nums">
+          <div className="rounded-2xl bg-white/10 px-5 py-4 backdrop-blur">
+            <p className="text-[10px] font-bold tracking-wide text-white/50 uppercase">
+              Kas seharusnya
+            </p>
+            <p className="mt-0.5 text-2xl font-extrabold tabular-nums">
               {formatIDR(expected)}
             </p>
-            <p className="mt-0.5 text-xs text-muted">
+            <p className="mt-0.5 text-[10px] text-white/50">
               {movements.length} pergerakan kas
             </p>
           </div>
         </div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line xl:grid-cols-4">
-        {[
-          {
-            label: 'Modal awal',
-            value: formatIDR(openShift.openingCash),
-            hint: 'Uang di laci saat buka',
-          },
-          {
-            label: 'Penjualan tunai',
-            value: formatIDR(totals?.cashSales ?? 0),
-            hint: `${totals?.orderCount ?? 0} transaksi`,
-          },
-          {
-            label: 'Kas masuk',
-            value: formatIDR(totals?.cashIn ?? 0),
-            hint: 'Tambahan modal',
-          },
-          {
-            label: 'Kas keluar',
-            value: formatIDR(totals?.cashOut ?? 0),
-            hint: 'Pengeluaran kecil',
-          },
-        ].map((item) => (
-          <div key={item.label} className="bg-surface px-4 py-3">
-            <p className="text-xs text-muted">{item.label}</p>
-            <p className="mt-0.5 truncate font-display text-2xl font-semibold text-ink tabular-nums">
-              {item.value}
-            </p>
-            <p className="text-xs text-muted">{item.hint}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatCard
+          label="Modal awal"
+          value={formatIDR(openShift.openingCash)}
+          icon={Wallet}
+          tone="bg-primary-50 text-primary-600"
+          hint="Uang di laci saat buka"
+        />
+        <StatCard
+          label="Penjualan tunai"
+          value={formatIDR(totals?.cashSales ?? 0)}
+          icon={Banknote}
+          tone="bg-emerald-50 text-emerald-600"
+          hint={`${totals?.orderCount ?? 0} transaksi`}
+        />
+        <StatCard
+          label="Kas masuk"
+          value={formatIDR(totals?.cashIn ?? 0)}
+          icon={ArrowDownLeft}
+          tone="bg-sky-50 text-sky-600"
+          hint="Tambahan modal"
+        />
+        <StatCard
+          label="Kas keluar"
+          value={formatIDR(totals?.cashOut ?? 0)}
+          icon={ArrowUpRight}
+          tone="bg-amber-50 text-amber-600"
+          hint="Pengeluaran kecil"
+        />
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -351,10 +401,8 @@ export function ShiftPage() {
                 await addCashMovement({ direction, amount, reason })
                 toast({
                   title:
-                    direction === 'in'
-                      ? 'Kas masuk dicatat'
-                      : 'Kas keluar dicatat',
-                  description: `${formatIDR(amount)}, ${reason}`,
+                    direction === 'in' ? 'Kas masuk dicatat' : 'Kas keluar dicatat',
+                  description: `${formatIDR(amount)} · ${reason}`,
                   variant: 'info',
                 })
               } catch (caught) {
@@ -373,8 +421,13 @@ export function ShiftPage() {
             <CardHeader
               title="Ringkasan shift"
               description="Perhitungan kas sebelum tutup"
+              action={
+                <span className="grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-500">
+                  <CircleDollarSign className="size-5" />
+                </span>
+              }
             />
-            <div className="space-y-1.5 px-5 py-4 text-xs">
+            <div className="space-y-1.5 px-5 py-4 text-[12px]">
               {[
                 ['Penjualan tunai', totals?.cashSales ?? 0],
                 ['Penjualan kartu', totals?.cardSales ?? 0],
@@ -384,28 +437,28 @@ export function ShiftPage() {
                 ['Kas keluar', -(totals?.cashOut ?? 0)],
               ].map(([label, value]) => (
                 <div key={String(label)} className="flex justify-between gap-3">
-                  <span className="text-muted">{label}</span>
-                  <span className="font-semibold text-ink/80 tabular-nums">
+                  <span className="text-slate-500">{label}</span>
+                  <span className="font-semibold text-slate-700 tabular-nums">
                     {formatIDR(Number(value))}
                   </span>
                 </div>
               ))}
-              <div className="mt-2 flex justify-between gap-3 border-t border-dashed border-line pt-2">
-                <span className="font-semibold text-ink/80">
+              <div className="mt-2 flex justify-between gap-3 border-t border-dashed border-slate-300 pt-2">
+                <span className="font-bold text-slate-700">
                   Kas seharusnya
                 </span>
-                <span className="font-semibold text-ink tabular-nums">
+                <span className="font-extrabold text-slate-900 tabular-nums">
                   {formatIDR(expected)}
                 </span>
               </div>
-              <div className="flex justify-between gap-3 text-xs">
-                <span className="text-muted">Total omzet shift</span>
-                <span className="font-semibold text-muted tabular-nums">
+              <div className="flex justify-between gap-3 text-[11px]">
+                <span className="text-slate-400">Total omzet shift</span>
+                <span className="font-semibold text-slate-600 tabular-nums">
                   {formatIDR(totals?.grossSales ?? 0)}
                 </span>
               </div>
             </div>
-            <div className="border-t border-line px-5 py-4">
+            <div className="border-t border-slate-100 px-5 py-4">
               <Button
                 variant="dark"
                 className="w-full"
@@ -414,14 +467,14 @@ export function ShiftPage() {
                 <ReceiptText className="size-4" />
                 Tutup & Cetak Z
               </Button>
-              <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted">
+              <p className="mt-2 flex items-center justify-center gap-1.5 text-[10px] text-slate-400">
                 <Clock3 className="size-3" />
                 Shift berjalan {shiftDuration(openShift.openedAt)}
               </p>
             </div>
           </Card>
 
-          <div className="flex items-start gap-2.5 rounded-panel border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted ">
+          <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[11px] leading-relaxed text-slate-500 shadow-card">
             <LockKeyhole className="mt-0.5 size-4 shrink-0 text-emerald-500" />
             <p>
               Setiap pergerakan kas dan penutupan shift tercatat di laporan
@@ -434,14 +487,14 @@ export function ShiftPage() {
       {history.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-ink">
+            <h2 className="text-[15px] font-bold text-slate-900">
               Riwayat shift
             </h2>
             {isOwner && (
               <button
                 type="button"
                 onClick={() => navigate('/laporan')}
-                className="text-xs font-semibold text-primary-600 hover:text-primary-700"
+                className="text-[11px] font-bold text-primary-600 hover:text-primary-700"
               >
                 Lihat semua
               </button>
@@ -482,7 +535,7 @@ export function ShiftPage() {
         }
       >
         {reportShift && (
-          <div className="rounded-panel border border-line bg-paper p-3">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
             <ShiftReport
               shift={reportShift}
               settings={state.settings}
@@ -510,7 +563,7 @@ export function ShiftPage() {
         }
       >
         {historyShift && (
-          <div className="rounded-panel border border-line bg-paper p-3">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
             <ShiftReport
               shift={historyShift}
               settings={state.settings}

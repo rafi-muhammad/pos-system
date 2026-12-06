@@ -45,10 +45,7 @@ const matrix: Record<Role, Permission[]> = {
   ],
 }
 
-export function can(
-  role: Role | undefined | null,
-  permission: Permission,
-): boolean {
+export function can(role: Role | undefined | null, permission: Permission): boolean {
   if (!role) return false
   return matrix[role].includes(permission)
 }

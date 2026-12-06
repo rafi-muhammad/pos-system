@@ -34,9 +34,9 @@ const icons = {
 }
 
 const accents: Record<ToastVariant, string> = {
-  success: 'text-emerald-700',
-  error: 'text-red-700',
-  info: 'text-primary-600',
+  success: 'text-emerald-500 bg-emerald-50',
+  error: 'text-red-500 bg-red-50',
+  info: 'text-primary-500 bg-primary-50',
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -72,16 +72,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <div
               key={toast.id}
-              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-panel border border-line bg-surface p-3.5 shadow-overlay animate-panel-in"
+              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xl animate-slide-up"
               role="status"
             >
-              <Icon
-                className={cn('mt-0.5 size-5 shrink-0', accents[toast.variant])}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-ink">{toast.title}</p>
+              <span
+                className={cn(
+                  'grid size-9 shrink-0 place-items-center rounded-xl',
+                  accents[toast.variant],
+                )}
+              >
+                <Icon className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <p className="text-sm font-bold text-slate-900">{toast.title}</p>
                 {toast.description && (
-                  <p className="mt-0.5 text-sm leading-relaxed text-muted">
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
                     {toast.description}
                   </p>
                 )}

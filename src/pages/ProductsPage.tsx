@@ -1,4 +1,14 @@
-import { Pencil, Plus, Search, Tags, Trash2 } from 'lucide-react'
+import {
+  Boxes,
+  CircleDollarSign,
+  PackageX,
+  Pencil,
+  Plus,
+  Search,
+  Tags,
+  Trash2,
+  TrendingDown,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -53,9 +63,7 @@ export function ProductsPage() {
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase()
     return products
-      .filter(
-        (product) => category === 'all' || product.categoryId === category,
-      )
+      .filter((product) => category === 'all' || product.categoryId === category)
       .filter((product) => {
         if (stockFilter === 'low')
           return product.stock > 0 && product.stock <= 5
@@ -106,6 +114,7 @@ export function ProductsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        eyebrow={canWrite ? 'Katalog' : 'Katalog · mode baca'}
         title="Produk"
         description={
           canWrite
@@ -137,30 +146,62 @@ export function ProductsPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { label: 'Total produk', value: formatNumber(stats.total) },
-          { label: 'Stok menipis', value: formatNumber(stats.low) },
-          { label: 'Stok habis', value: formatNumber(stats.out) },
-          { label: 'Nilai inventori', value: formatIDR(stats.value) },
+          {
+            label: 'Total produk',
+            value: formatNumber(stats.total),
+            icon: Boxes,
+            color: 'bg-primary-50 text-primary-600',
+          },
+          {
+            label: 'Stok menipis',
+            value: formatNumber(stats.low),
+            icon: TrendingDown,
+            color: 'bg-amber-50 text-amber-600',
+          },
+          {
+            label: 'Stok habis',
+            value: formatNumber(stats.out),
+            icon: PackageX,
+            color: 'bg-red-50 text-red-500',
+          },
+          {
+            label: 'Nilai inventori',
+            value: formatIDR(stats.value),
+            icon: CircleDollarSign,
+            color: 'bg-emerald-50 text-emerald-600',
+          },
         ].map((item) => (
-          <div key={item.label} className="bg-surface px-4 py-3">
-            <p className="text-xs text-muted">{item.label}</p>
-            <p className="mt-0.5 truncate font-display text-2xl font-semibold text-ink tabular-nums">
-              {item.value}
-            </p>
-          </div>
+          <Card
+            key={item.label}
+            className="flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center sm:gap-3 sm:p-4"
+          >
+            <span
+              className={`grid size-9 shrink-0 place-items-center rounded-xl sm:size-10 ${item.color}`}
+            >
+              <item.icon className="size-4 sm:size-5" />
+            </span>
+            <div className="min-w-0 w-full">
+              <p className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">
+                {item.label}
+              </p>
+              <p className="truncate text-[15px] font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-lg">
+                {item.value}
+              </p>
+            </div>
+          </Card>
         ))}
       </div>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center">
           <div className="flex-1">
             <Input
               icon={Search}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari nama produk atau SKU..."
+              placeholder="Cari nama produk atau SKU…"
               aria-label="Cari produk"
             />
           </div>
@@ -201,7 +242,7 @@ export function ProductsPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left">
-            <thead className="border-b border-line text-xs font-medium text-muted">
+            <thead className="bg-slate-50/80 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
               <tr>
                 <th className="px-5 py-3">Produk</th>
                 <th className="px-4 py-3">Kategori</th>
@@ -211,45 +252,50 @@ export function ProductsPage() {
                 <th className="px-5 py-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-slate-100">
               {filtered.map((product) => {
                 const categoryInfo = categories.find(
                   (item) => item.id === product.categoryId,
                 )
                 return (
-                  <tr key={product.id} className="transition hover:bg-paper/70">
+                  <tr
+                    key={product.id}
+                    className="transition hover:bg-slate-50/70"
+                  >
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <ProductThumb
                           imageId={product.imageId}
                           emoji={product.emoji}
                           alt={product.name}
-                          className="size-10 shrink-0 rounded-control text-lg"
+                          className="size-10 shrink-0 rounded-xl text-lg"
                         />
                         <div className="min-w-0">
-                          <p className="truncate text-[13px] font-semibold text-ink">
+                          <p className="truncate text-[13px] font-bold text-slate-800">
                             {product.name}
                           </p>
-                          <p className="text-xs text-muted">{product.sku}</p>
+                          <p className="text-[11px] text-slate-400">
+                            {product.sku}
+                          </p>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
                         <CategoryThumb
                           imageId={categoryInfo?.imageId}
                           icon={categoryInfo?.icon ?? '🍽️'}
                           alt={categoryInfo?.name}
-                          className="size-4 rounded-control text-xs"
+                          className="size-4 rounded text-[11px]"
                         />
                         {categoryInfo?.name ?? 'Tanpa kategori'}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-[13px] font-semibold text-ink tabular-nums">
+                      <p className="text-[13px] font-bold text-slate-800 tabular-nums">
                         {formatIDR(product.price)}
                       </p>
-                      <p className="text-xs text-muted tabular-nums">
+                      <p className="text-[11px] text-slate-400 tabular-nums">
                         Modal {formatIDR(product.cost)}
                       </p>
                     </td>
@@ -263,7 +309,7 @@ export function ProductsPage() {
                           {product.stock} tersisa
                         </Badge>
                       ) : (
-                        <span className="text-[13px] font-semibold text-muted tabular-nums">
+                        <span className="text-[13px] font-semibold text-slate-600 tabular-nums">
                           {formatNumber(product.stock)} pcs
                         </span>
                       )}
@@ -282,7 +328,7 @@ export function ProductsPage() {
                           <button
                             type="button"
                             onClick={() => openEdit(product)}
-                            className="grid size-8 place-items-center rounded-control text-muted transition hover:bg-primary-50 hover:text-primary-600"
+                            className="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-primary-50 hover:text-primary-600"
                             aria-label={`Ubah ${product.name}`}
                           >
                             <Pencil className="size-4" />
@@ -290,14 +336,14 @@ export function ProductsPage() {
                           <button
                             type="button"
                             onClick={() => setDeleting(product)}
-                            className="grid size-8 place-items-center rounded-control text-muted transition hover:bg-red-50 hover:text-red-500"
+                            className="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-500"
                             aria-label={`Hapus ${product.name}`}
                           >
                             <Trash2 className="size-4" />
                           </button>
                         </div>
                       ) : (
-                        <p className="text-right text-xs font-semibold text-muted">
+                        <p className="text-right text-[11px] font-semibold text-slate-400">
                           Owner only
                         </p>
                       )}
@@ -325,14 +371,14 @@ export function ProductsPage() {
           )}
         </div>
 
-        <div className="flex flex-col gap-1 border-t border-line px-5 py-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1 border-t border-slate-100 px-5 py-3 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <span>
             Menampilkan {filtered.length} dari {products.length} produk
           </span>
           <span>
             {canWrite
               ? 'Harga dan stok dapat diubah kapan saja'
-              : 'Mode baca - hubungi owner untuk perubahan data'}
+              : 'Mode baca — hubungi owner untuk perubahan data'}
           </span>
         </div>
       </Card>
@@ -355,7 +401,7 @@ export function ProductsPage() {
         title="Hapus produk ini?"
         description={
           <>
-            <strong className="text-ink/80">{deleting?.name}</strong> akan
+            <strong className="text-slate-700">{deleting?.name}</strong> akan
             dihapus dari katalog dan keranjang aktif. Riwayat transaksi tetap
             tersimpan.
           </>

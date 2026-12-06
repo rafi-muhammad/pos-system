@@ -12,7 +12,6 @@
     "start": "npm --prefix server run start",
     "typecheck": "tsc -b",
     "lint": "oxlint",
-    "lint:design": "node scripts/design-lint.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

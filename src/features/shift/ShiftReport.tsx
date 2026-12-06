@@ -2,31 +2,23 @@ import { formatDateTime, formatIDR } from '../../lib/format'
 import { computeShiftTotals } from '../../lib/shift'
 import type { CashMovement, Order, Settings, Shift } from '../../types'
 
-function Row({
-  label,
-  value,
-  strong,
-}: {
-  label: string
-  value: string
-  strong?: boolean
-}) {
+function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div
       className={
         strong
-          ? 'flex justify-between gap-3 text-[13px] font-semibold text-ink'
+          ? 'flex justify-between gap-3 text-[13px] font-extrabold text-slate-900'
           : 'flex justify-between gap-3'
       }
     >
-      <span className={strong ? '' : 'text-muted'}>{label}</span>
+      <span className={strong ? '' : 'text-slate-500'}>{label}</span>
       <span className="text-right font-medium tabular-nums">{value}</span>
     </div>
   )
 }
 
 function Divider() {
-  return <div className="my-2.5 border-t border-dashed border-line" />
+  return <div className="my-2.5 border-t border-dashed border-slate-300" />
 }
 
 export function ShiftReport({
@@ -45,21 +37,23 @@ export function ShiftReport({
   return (
     <div
       id="shift-print"
-      className="mx-auto w-full max-w-[330px] rounded-panel bg-surface px-5 py-6 font-mono text-xs leading-relaxed text-ink"
+      className="mx-auto w-full max-w-[330px] rounded-2xl bg-white px-5 py-6 font-mono text-[11px] leading-relaxed text-slate-800"
     >
       <div className="text-center">
-        <p className="text-sm font-semibold text-ink ">{settings.storeName}</p>
-        <p className="text-xs text-muted">{settings.address}</p>
-        <p className="text-xs text-muted">Telp {settings.phone}</p>
+        <p className="text-sm font-extrabold tracking-wide text-slate-900 uppercase">
+          {settings.storeName}
+        </p>
+        <p className="text-[10px] text-slate-500">{settings.address}</p>
+        <p className="text-[10px] text-slate-500">Telp {settings.phone}</p>
       </div>
 
       <Divider />
 
       <div className="text-center">
-        <p className="text-xs font-semibold st text-ink ">
+        <p className="text-[12px] font-extrabold tracking-widest text-slate-900 uppercase">
           Laporan Tutup Kasir
         </p>
-        <p className="text-xs text-muted">Z-Report, {shift.code}</p>
+        <p className="text-[10px] text-slate-500">Z-Report · {shift.code}</p>
       </div>
 
       <Divider />
@@ -69,9 +63,7 @@ export function ShiftReport({
         <Row label="Buka" value={formatDateTime(shift.openedAt)} />
         <Row
           label="Tutup"
-          value={
-            shift.closedAt ? formatDateTime(shift.closedAt) : 'Masih berjalan'
-          }
+          value={shift.closedAt ? formatDateTime(shift.closedAt) : 'Masih berjalan'}
         />
         <Row label="Transaksi" value={`${totals.orderCount} pesanan`} />
       </div>
@@ -96,43 +88,40 @@ export function ShiftReport({
         <Row label="Kas keluar" value={`-${formatIDR(totals.cashOut)}`} />
         <Row
           label="Kas seharusnya"
-          value={formatIDR(
-            shift.expectedCash ??
-              totals.cashSales -
-                totals.cashRefunds +
-                shift.openingCash +
-                totals.cashIn -
-                totals.cashOut,
-          )}
+          value={formatIDR(shift.expectedCash ?? totals.cashSales - totals.cashRefunds + shift.openingCash + totals.cashIn - totals.cashOut)}
         />
         <Row label="Kas dihitung" value={formatIDR(shift.countedCash ?? 0)} />
       </div>
 
       <Divider />
 
-      <Row label="SELISIH" value={formatIDR(shift.difference ?? 0)} strong />
+      <Row
+        label="SELISIH"
+        value={formatIDR(shift.difference ?? 0)}
+        strong
+      />
 
       {shift.note && (
-        <p className="mt-2 rounded border border-line px-2 py-1 text-xs text-muted">
+        <p className="mt-2 rounded border border-slate-200 px-2 py-1 text-[10px] text-slate-600">
           Catatan: {shift.note}
         </p>
       )}
 
       <Divider />
 
-      <div className="mt-6 grid grid-cols-2 gap-4 text-center text-[9px] text-muted">
+      <div className="mt-6 grid grid-cols-2 gap-4 text-center text-[9px] text-slate-500">
         <div>
-          <div className="mx-auto mb-1 h-10 border-b border-line" />
+          <div className="mx-auto mb-1 h-10 border-b border-slate-300" />
           Kasir
         </div>
         <div>
-          <div className="mx-auto mb-1 h-10 border-b border-line" />
+          <div className="mx-auto mb-1 h-10 border-b border-slate-300" />
           Owner
         </div>
       </div>
 
-      <p className="mt-4 text-center text-[9px] text-muted">
-        Dicetak {formatDateTime(new Date())}, Warung POS
+      <p className="mt-4 text-center text-[9px] text-slate-400">
+        Dicetak {formatDateTime(new Date())} · Warung POS
       </p>
     </div>
   )

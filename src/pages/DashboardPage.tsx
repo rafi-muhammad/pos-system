@@ -1,9 +1,15 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  Banknote,
+  CreditCard,
   PackageMinus,
+  QrCode,
+  ReceiptText,
+  ShoppingBag,
   TrendingDown,
   TrendingUp,
+  Wallet,
 } from 'lucide-react'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -13,6 +19,7 @@ import { Card, CardHeader } from '../components/ui/Card'
 import { PageHeader } from '../components/ui/PageHeader'
 import { ProductThumb } from '../components/ui/ProductThumb'
 import {
+  formatCompact,
   formatDate,
   formatIDR,
   formatLongDate,
@@ -32,10 +39,25 @@ function startOfDay(date: Date): Date {
   return copy
 }
 
-const methodStyles: Record<PaymentMethod, { bar: string; swatch: string }> = {
-  cash: { bar: 'bg-primary-500', swatch: 'bg-primary-500' },
-  card: { bar: 'bg-ink', swatch: 'bg-ink' },
-  qris: { bar: 'bg-primary-200', swatch: 'bg-primary-200' },
+const methodStyles: Record<
+  PaymentMethod,
+  { icon: typeof Banknote; bar: string; chip: string }
+> = {
+  cash: {
+    icon: Banknote,
+    bar: 'bg-emerald-400',
+    chip: 'bg-emerald-50 text-emerald-600',
+  },
+  card: {
+    icon: CreditCard,
+    bar: 'bg-sky-400',
+    chip: 'bg-sky-50 text-sky-600',
+  },
+  qris: {
+    icon: QrCode,
+    bar: 'bg-violet-400',
+    chip: 'bg-violet-50 text-violet-600',
+  },
 }
 
 export function DashboardPage() {
@@ -80,9 +102,7 @@ export function DashboardPage() {
     const yesterdayRevenue = revenue(yesterdayOrders)
     const trend =
       yesterdayRevenue > 0
-        ? Math.round(
-            ((todayRevenue - yesterdayRevenue) / yesterdayRevenue) * 100,
-          )
+        ? Math.round(((todayRevenue - yesterdayRevenue) / yesterdayRevenue) * 100)
         : null
 
     const itemsToday = todayOrders.reduce(
@@ -96,7 +116,9 @@ export function DashboardPage() {
       day.setDate(day.getDate() - (6 - index))
       const end = new Date(day)
       end.setDate(end.getDate() + 1)
-      const orders = paid.filter((order) => inRange(order.createdAt, day, end))
+      const orders = paid.filter((order) =>
+        inRange(order.createdAt, day, end),
+      )
       return {
         date: day,
         label: weekdayFormatter.format(day),
@@ -162,7 +184,8 @@ export function DashboardPage() {
     return {
       todayRevenue,
       todayCount: todayOrders.length,
-      avgBasket: todayOrders.length > 0 ? todayRevenue / todayOrders.length : 0,
+      avgBasket:
+        todayOrders.length > 0 ? todayRevenue / todayOrders.length : 0,
       itemsToday,
       trend,
       days,
@@ -179,108 +202,127 @@ export function DashboardPage() {
     data.methodTotals.reduce((sum, item) => sum + item.total, 0) || 1
   const todayKey = startOfDay(new Date()).getTime()
 
-  const sparkPoints = data.days
-    .map((day, index) => {
-      const x = (index / (data.days.length - 1)) * 280
-      const y = 56 - (day.total / maxDay) * 48
-      return `${x},${y}`
-    })
-    .join(' ')
-  const sparkArea = `0,64 ${sparkPoints} 280,64`
-
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
-        title="Ringkasan"
-        description={`${formatLongDate()}, ${settings.storeName}`}
+        eyebrow={seesAll ? 'Ringkasan' : 'Ringkasan · shift saya'}
+        title={`Selamat datang, ${user?.name ?? 'Kasir'} 👋`}
+        description={
+          seesAll
+            ? `${formatLongDate()} · ${settings.storeName} sedang buka.`
+            : `${formatLongDate()} · ringkasan transaksi yang Anda proses di ${settings.storeName}.`
+        }
         actions={
           <>
             <Button variant="secondary" onClick={() => navigate('/transaksi')}>
-              Lihat transaksi
+              Lihat Transaksi
             </Button>
             <Button onClick={() => navigate('/kasir')}>
-              Buka kasir
+              Buka Kasir
               <ArrowRight className="size-4" />
             </Button>
           </>
         }
       />
 
-      <section className="grid gap-6 rounded-panel border border-line bg-surface p-5 sm:p-6 lg:grid-cols-[1fr_320px] lg:items-end">
-        <div>
-          <p className="text-sm text-muted">Penjualan hari ini</p>
-          <p className="mt-1 font-display text-5xl leading-none font-semibold tracking-tight text-ink tabular-nums sm:text-6xl">
-            {formatIDR(data.todayRevenue)}
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            {data.trend !== null ? (
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Card className="p-4">
+          <div className="flex items-start justify-between gap-2">
+            <span className="grid size-10 place-items-center rounded-xl bg-primary-50 text-primary-600">
+              <Wallet className="size-5" />
+            </span>
+            {data.trend !== null && (
               <span
                 className={
                   data.trend >= 0
-                    ? 'inline-flex items-center gap-1 text-emerald-700'
-                    : 'inline-flex items-center gap-1 text-red-700'
+                    ? 'inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-600'
+                    : 'inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-1 text-[10px] font-bold text-red-600'
                 }
               >
                 {data.trend >= 0 ? (
-                  <TrendingUp className="size-3.5" />
+                  <TrendingUp className="size-3" />
                 ) : (
-                  <TrendingDown className="size-3.5" />
+                  <TrendingDown className="size-3" />
                 )}
-                {data.trend >= 0 ? '+' : ''}
-                {data.trend}% dari kemarin
+                {Math.abs(data.trend)}%
               </span>
-            ) : (
-              <span className="text-muted">Belum ada data kemarin</span>
             )}
-            <span className="text-muted">
-              {formatNumber(data.todayCount)} transaksi, rata-rata{' '}
-              {formatIDR(data.avgBasket)}
-            </span>
-            <span className="text-muted">
-              {formatNumber(data.itemsToday)} item terjual
-            </span>
           </div>
-        </div>
+          <p className="mt-3 text-[11px] font-semibold text-slate-400">
+            Penjualan hari ini
+          </p>
+          <p className="mt-0.5 truncate text-[22px] font-extrabold tracking-tight text-slate-900 tabular-nums">
+            {formatIDR(data.todayRevenue)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-400">
+            {data.trend === null
+              ? 'Belum ada data kemarin'
+              : 'Dibanding kemarin'}
+          </p>
+        </Card>
 
-        <div>
-          <div className="flex items-center justify-between text-xs text-muted">
-            <span>7 hari terakhir</span>
-            <span className="font-display text-base font-semibold text-ink tabular-nums">
-              {formatIDR(data.weekTotal)}
-            </span>
-          </div>
-          <svg
-            viewBox="0 0 280 64"
-            className="mt-2 h-16 w-full"
-            role="img"
-            aria-label="Grafik penjualan tujuh hari terakhir"
-          >
-            <polygon points={sparkArea} fill="var(--color-primary-50)" />
-            <polyline
-              points={sparkPoints}
-              fill="none"
-              stroke="var(--color-primary-500)"
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-          </svg>
-          <div className="mt-1 flex justify-between text-xs text-muted">
-            {data.days.map((day) => (
-              <span key={day.date.toISOString()}>{day.label}</span>
-            ))}
-          </div>
-        </div>
-      </section>
+        <Card className="p-4">
+          <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+            <ReceiptText className="size-5" />
+          </span>
+          <p className="mt-3 text-[11px] font-semibold text-slate-400">
+            Transaksi hari ini
+          </p>
+          <p className="mt-0.5 text-[22px] font-extrabold tracking-tight text-slate-900 tabular-nums">
+            {formatNumber(data.todayCount)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-400">
+            {data.weekOrders.length} transaksi dalam 7 hari
+          </p>
+        </Card>
 
-      <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <Card>
+        <Card className="p-4">
+          <span className="grid size-10 place-items-center rounded-xl bg-sky-50 text-sky-600">
+            <TrendingUp className="size-5" />
+          </span>
+          <p className="mt-3 text-[11px] font-semibold text-slate-400">
+            Rata-rata basket
+          </p>
+          <p className="mt-0.5 truncate text-[22px] font-extrabold tracking-tight text-slate-900 tabular-nums">
+            {formatIDR(data.avgBasket)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-400">Per transaksi</p>
+        </Card>
+
+        <Card className="p-4">
+          <span className="grid size-10 place-items-center rounded-xl bg-violet-50 text-violet-600">
+            <ShoppingBag className="size-5" />
+          </span>
+          <p className="mt-3 text-[11px] font-semibold text-slate-400">
+            Item terjual
+          </p>
+          <p className="mt-0.5 text-[22px] font-extrabold tracking-tight text-slate-900 tabular-nums">
+            {formatNumber(data.itemsToday)}
+          </p>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Total item hari ini
+          </p>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader
-            title="Penjualan 7 hari"
+            title="Penjualan 7 hari terakhir"
             description="Omzet harian dari transaksi lunas"
+            action={
+              <div className="text-right">
+                <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                  Total
+                </p>
+                <p className="text-sm font-extrabold text-slate-900 tabular-nums">
+                  {formatIDR(data.weekTotal)}
+                </p>
+              </div>
+            }
           />
-          <div className="px-4 pt-4 pb-4">
-            <div className="flex h-40 items-end gap-3">
+          <div className="px-5 pt-4 pb-5">
+            <div className="flex h-48 items-end gap-2 sm:gap-4">
               {data.days.map((day) => {
                 const isToday = day.date.getTime() === todayKey
                 return (
@@ -292,28 +334,29 @@ export function DashboardPage() {
                       <div
                         className={
                           isToday
-                            ? 'w-full max-w-[44px] rounded-t-control bg-primary-500 transition-colors group-hover:bg-primary-600'
-                            : 'w-full max-w-[44px] rounded-t-control bg-ink/15 transition-colors group-hover:bg-ink/25'
+                            ? 'relative w-full max-w-[52px] rounded-t-lg bg-gradient-to-t from-primary-500 to-primary-400 transition-all group-hover:from-primary-600'
+                            : 'relative w-full max-w-[52px] rounded-t-lg bg-primary-100 transition-all group-hover:bg-primary-200'
                         }
                         style={{
                           height: `${Math.max((day.total / maxDay) * 100, 3)}%`,
                         }}
-                      />
-                      <span className="pointer-events-none absolute bottom-full mb-1 rounded-control border border-line bg-surface px-1.5 py-0.5 text-xs whitespace-nowrap text-ink opacity-0 transition-opacity group-hover:opacity-100">
-                        {formatIDR(day.total)}
-                      </span>
+                      >
+                        <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 rounded-md bg-slate-900 px-2 py-1 text-[10px] font-bold whitespace-nowrap text-white opacity-0 transition group-hover:opacity-100">
+                          {formatIDR(day.total)}
+                        </span>
+                      </div>
                     </div>
                     <div className="text-center">
                       <p
                         className={
                           isToday
-                            ? 'text-xs font-semibold text-ink'
-                            : 'text-xs text-muted'
+                            ? 'text-[10px] font-bold text-primary-600'
+                            : 'text-[10px] font-semibold text-slate-400'
                         }
                       >
                         {day.label}
                       </p>
-                      <p className="font-display text-xs text-muted tabular-nums">
+                      <p className="text-[10px] text-slate-300 tabular-nums">
                         {day.dayNumber}
                       </p>
                     </div>
@@ -321,15 +364,19 @@ export function DashboardPage() {
                 )
               })}
             </div>
-            <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
               <span className="flex items-center gap-1.5">
-                <span className="size-2 rounded-control bg-primary-500" />
+                <span className="size-2.5 rounded-sm bg-primary-500" />
                 Hari ini
               </span>
-              <span>
+              <span className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-sm bg-primary-100" />
+                Hari sebelumnya
+              </span>
+              <span className="ml-auto">
                 Rata-rata{' '}
-                {formatIDR(Math.round(data.weekTotal / 7 / 1000) * 1000)} per
-                hari
+                {formatIDR(Math.round(data.weekTotal / 7 / 1000) * 1000)}/hari
               </span>
             </div>
           </div>
@@ -340,76 +387,86 @@ export function DashboardPage() {
             title="Metode pembayaran"
             description="Kontribusi 7 hari terakhir"
           />
-          <div className="p-4">
-            <div className="flex h-2 overflow-hidden rounded-control bg-paper">
-              {data.methodTotals.map((item) => (
-                <div
-                  key={item.method}
-                  className={methodStyles[item.method].bar}
-                  style={{ width: `${(item.total / methodTotal) * 100}%` }}
-                />
-              ))}
-            </div>
-            <div className="mt-4 space-y-3">
-              {data.methodTotals.map((item) => {
-                const percent = Math.round((item.total / methodTotal) * 100)
-                return (
-                  <div key={item.method}>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="flex items-center gap-2 text-[13px] font-medium text-ink">
-                        <span
-                          className={`size-2 rounded-control ${methodStyles[item.method].swatch}`}
-                        />
-                        {paymentLabels[item.method]}
-                      </span>
-                      <span className="font-display text-base font-semibold text-ink tabular-nums">
-                        {formatIDR(item.total)}
-                      </span>
+          <div className="space-y-4 px-5 py-5">
+            {data.methodTotals.map((item) => {
+              const style = methodStyles[item.method]
+              const percent = Math.round((item.total / methodTotal) * 100)
+              return (
+                <div key={item.method}>
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`grid size-9 place-items-center rounded-xl ${style.chip}`}
+                    >
+                      <style.icon className="size-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="text-[13px] font-bold text-slate-800">
+                          {paymentLabels[item.method]}
+                        </p>
+                        <p className="text-[13px] font-extrabold text-slate-900 tabular-nums">
+                          {formatIDR(item.total)}
+                        </p>
+                      </div>
+                      <p className="text-[11px] text-slate-400">
+                        {item.count} transaksi · {percent}%
+                      </p>
                     </div>
-                    <p className="mt-0.5 pl-4 text-xs text-muted">
-                      {item.count} transaksi, {percent}%
-                    </p>
                   </div>
-                )
-              })}
-            </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className={`h-full rounded-full ${style.bar}`}
+                      style={{ width: `${percent}%` }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader
             title="Menu terlaris"
-            description="Berdasarkan item terjual 7 hari terakhir"
+            description="Berdasarkan jumlah item terjual 7 hari terakhir"
           />
           {data.topProducts.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-muted">
+            <p className="px-5 py-10 text-center text-sm text-slate-400">
               Belum ada penjualan minggu ini.
             </p>
           ) : (
-            <ul className="divide-y divide-line px-4">
+            <ul className="divide-y divide-slate-100 px-5">
               {data.topProducts.map((product, index) => (
                 <li
                   key={product.productId}
-                  className="flex items-center gap-3 py-2.5"
+                  className="flex items-center gap-3 py-3"
                 >
-                  <span className="w-4 shrink-0 font-display text-sm text-muted tabular-nums">
+                  <span
+                    className={
+                      index === 0
+                        ? 'grid size-7 shrink-0 place-items-center rounded-lg bg-primary-500 text-[11px] font-extrabold text-white'
+                        : 'grid size-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-[11px] font-extrabold text-slate-500'
+                    }
+                  >
                     {index + 1}
                   </span>
                   <ProductThumb
                     imageId={product.imageId}
                     emoji={product.emoji}
                     alt={product.name}
-                    className="size-8 shrink-0 rounded-control text-base"
+                    className="size-9 shrink-0 rounded-lg bg-orange-50 text-base"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-ink">
+                    <p className="truncate text-[13px] font-bold text-slate-800">
                       {product.name}
                     </p>
-                    <p className="text-xs text-muted">{product.qty} terjual</p>
+                    <p className="text-[11px] text-slate-400">
+                      {product.qty} terjual
+                    </p>
                   </div>
-                  <span className="shrink-0 font-display text-base font-semibold text-ink tabular-nums">
+                  <span className="shrink-0 text-[13px] font-bold text-slate-800 tabular-nums">
                     {formatIDR(product.revenue)}
                   </span>
                 </li>
@@ -420,13 +477,13 @@ export function DashboardPage() {
 
         <Card>
           <CardHeader
-            title="Stok menipis"
-            description="Produk dengan stok 5 atau kurang"
+            title="Stok perlu diisi"
+            description="Produk dengan stok ≤ 5"
             action={
               <button
                 type="button"
                 onClick={() => navigate('/produk')}
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary-700 hover:text-primary-800"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-600 hover:text-primary-700"
               >
                 Kelola
                 <ArrowUpRight className="size-3.5" />
@@ -434,35 +491,56 @@ export function DashboardPage() {
             }
           />
           {data.lowStock.length === 0 ? (
-            <div className="flex items-center gap-2.5 px-4 py-8 text-sm text-muted">
-              <PackageMinus className="size-4" />
-              Semua stok aman.
+            <div className="flex flex-col items-center px-5 py-10 text-center">
+              <span className="grid size-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-500">
+                <ShoppingBag className="size-5" />
+              </span>
+              <p className="mt-3 text-sm font-semibold text-slate-700">
+                Semua stok aman
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                Tidak ada produk yang perlu restock.
+              </p>
             </div>
           ) : (
-            <ul className="divide-y divide-line px-4">
+            <ul className="divide-y divide-slate-100 px-5">
               {data.lowStock.map((product) => (
-                <li key={product.id} className="flex items-center gap-3 py-2.5">
+                <li
+                  key={product.id}
+                  className="flex items-center gap-3 py-3"
+                >
                   <ProductThumb
                     imageId={product.imageId}
                     emoji={product.emoji}
                     alt={product.name}
-                    className="size-8 shrink-0 rounded-control text-base"
+                    className="size-9 shrink-0 rounded-lg bg-slate-50 text-base"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-ink">
+                    <p className="truncate text-[13px] font-bold text-slate-800">
                       {product.name}
                     </p>
-                    <p className="font-display text-sm text-muted tabular-nums">
-                      {formatIDR(product.price)}
+                    <p className="text-[11px] text-slate-400">
+                      {formatCompact(product.price)}
                     </p>
                   </div>
-                  <Badge variant={product.stock === 0 ? 'danger' : 'warning'}>
-                    {product.stock === 0 ? 'Habis' : `${product.stock} pcs`}
+                  <Badge
+                    variant={product.stock === 0 ? 'danger' : 'warning'}
+                    dot
+                  >
+                    {product.stock === 0
+                      ? 'Habis'
+                      : `${product.stock} pcs`}
                   </Badge>
                 </li>
               ))}
             </ul>
           )}
+          <div className="border-t border-slate-100 px-5 py-3">
+            <p className="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <PackageMinus className="size-3.5" />
+              Segera lakukan restock agar menu tetap tersedia.
+            </p>
+          </div>
         </Card>
       </div>
 
@@ -471,14 +549,14 @@ export function DashboardPage() {
           title="Transaksi terbaru"
           description={
             seesAll
-              ? '5 transaksi terakhir dari semua kasir'
+              ? '5 transaksi terakhir di semua outlet kasir'
               : '5 transaksi terakhir yang Anda proses'
           }
           action={
             <button
               type="button"
               onClick={() => navigate('/transaksi')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary-700 hover:text-primary-800"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-600 hover:text-primary-700"
             >
               Lihat semua
               <ArrowUpRight className="size-3.5" />
@@ -487,38 +565,47 @@ export function DashboardPage() {
         />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left">
-            <thead className="border-b border-line text-xs font-medium text-muted">
+            <thead className="bg-slate-50/80 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
               <tr>
-                <th className="px-4 py-2 font-medium">No. transaksi</th>
-                <th className="px-3 py-2 font-medium">Waktu</th>
-                <th className="px-3 py-2 font-medium">Kasir</th>
-                <th className="px-3 py-2 font-medium">Metode</th>
-                <th className="px-4 py-2 text-right font-medium">Total</th>
+                <th className="px-5 py-2.5">No. Transaksi</th>
+                <th className="px-4 py-2.5">Waktu</th>
+                <th className="px-4 py-2.5">Kasir</th>
+                <th className="px-4 py-2.5">Metode</th>
+                <th className="px-5 py-2.5 text-right">Total</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
-              {scopedOrders.slice(0, 5).map((order) => (
-                <tr
-                  key={order.id}
-                  className="transition-colors hover:bg-paper/70"
-                >
-                  <td className="px-4 py-2.5 font-display text-sm font-semibold text-ink">
-                    {order.number}
-                  </td>
-                  <td className="px-3 py-2.5 text-xs text-muted">
-                    {formatDate(order.createdAt)}, {formatTime(order.createdAt)}
-                  </td>
-                  <td className="px-3 py-2.5 text-xs text-muted">
-                    {order.cashier}
-                  </td>
-                  <td className="px-3 py-2.5 text-xs text-ink">
-                    {paymentLabels[order.method]}
-                  </td>
-                  <td className="px-4 py-2.5 text-right font-display text-base font-semibold text-ink tabular-nums">
-                    {formatIDR(order.total)}
-                  </td>
-                </tr>
-              ))}
+            <tbody className="divide-y divide-slate-100">
+              {scopedOrders.slice(0, 5).map((order) => {
+                const style = methodStyles[order.method]
+                return (
+                  <tr
+                    key={order.id}
+                    className="transition hover:bg-slate-50/70"
+                  >
+                    <td className="px-5 py-3 text-[13px] font-bold text-slate-800">
+                      {order.number}
+                    </td>
+                    <td className="px-4 py-3 text-[12px] text-slate-500">
+                      {formatDate(order.createdAt)} ·{' '}
+                      {formatTime(order.createdAt)}
+                    </td>
+                    <td className="px-4 py-3 text-[12px] text-slate-500">
+                      {order.cashier}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-bold ${style.chip}`}
+                      >
+                        <style.icon className="size-3" />
+                        {paymentLabels[order.method]}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3 text-right text-[13px] font-extrabold text-slate-900 tabular-nums">
+                      {formatIDR(order.total)}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

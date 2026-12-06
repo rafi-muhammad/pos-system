@@ -86,15 +86,9 @@ interface AppContextValue {
   refresh: () => Promise<void>
   login: (username: string, pin: string) => Promise<LoginResult>
   logout: () => Promise<void>
-  saveProduct: (
-    input: ProductInput & { id?: string },
-    options?: SaveProductOptions,
-  ) => Promise<Product>
+  saveProduct: (input: ProductInput & { id?: string }, options?: SaveProductOptions) => Promise<Product>
   deleteProduct: (id: string) => Promise<void>
-  saveCategory: (
-    input: CategoryInput & { id?: string },
-    options?: SaveCategoryOptions,
-  ) => Promise<Category>
+  saveCategory: (input: CategoryInput & { id?: string }, options?: SaveCategoryOptions) => Promise<Category>
   deleteCategory: (id: string) => Promise<void>
   moveCategory: (id: string, direction: 'up' | 'down') => Promise<void>
   openShift: (openingCash: number) => Promise<Shift>
@@ -105,17 +99,9 @@ interface AppContextValue {
     reason: string
   }) => Promise<void>
   createOrder: (input: CreateOrderInput) => Promise<Order>
-  refundOrder: (
-    orderId: string,
-    reason: string,
-    approvalToken?: string,
-  ) => Promise<Order>
+  refundOrder: (orderId: string, reason: string, approvalToken?: string) => Promise<Order>
   saveSettings: (settings: Settings) => Promise<void>
-  changePin: (
-    userId: string,
-    newPin: string,
-    currentPin?: string,
-  ) => Promise<{ signedOut: boolean }>
+  changePin: (userId: string, newPin: string, currentPin?: string) => Promise<{ signedOut: boolean }>
   updateUser: (
     id: string,
     input: {
@@ -165,7 +151,7 @@ function createInitialState(): AppState {
 }
 
 /* ------------------------------------------------------------------ */
-/* Local cart reducer */
+/* Local cart reducer                                                  */
 /* ------------------------------------------------------------------ */
 
 function reducer(state: AppState, action: InternalAction): AppState {
@@ -175,13 +161,9 @@ function reducer(state: AppState, action: InternalAction): AppState {
     }
 
     case 'cart/add': {
-      const product = state.products.find(
-        (candidate) => candidate.id === action.product.id,
-      )
+      const product = state.products.find((candidate) => candidate.id === action.product.id)
       if (!product || product.stock <= 0) return state
-      const existing = state.cart.lines.find(
-        (line) => line.productId === product.id,
-      )
+      const existing = state.cart.lines.find((line) => line.productId === product.id)
       if (existing) {
         if (existing.qty >= product.stock) return state
         return {
@@ -189,9 +171,7 @@ function reducer(state: AppState, action: InternalAction): AppState {
           cart: {
             ...state.cart,
             lines: state.cart.lines.map((line) =>
-              line.productId === product.id
-                ? { ...line, qty: line.qty + 1 }
-                : line,
+              line.productId === product.id ? { ...line, qty: line.qty + 1 } : line,
             ),
           },
         }
@@ -217,9 +197,7 @@ function reducer(state: AppState, action: InternalAction): AppState {
     }
 
     case 'cart/increment': {
-      const stock =
-        state.products.find((product) => product.id === action.productId)
-          ?.stock ?? 0
+      const stock = state.products.find((product) => product.id === action.productId)?.stock ?? 0
       return {
         ...state,
         cart: {
@@ -266,9 +244,7 @@ function reducer(state: AppState, action: InternalAction): AppState {
         ...state,
         cart: {
           ...state.cart,
-          lines: state.cart.lines.filter(
-            (line) => line.productId !== action.productId,
-          ),
+          lines: state.cart.lines.filter((line) => line.productId !== action.productId),
         },
       }
     }
@@ -276,13 +252,7 @@ function reducer(state: AppState, action: InternalAction): AppState {
     case 'cart/clear': {
       return {
         ...state,
-        cart: {
-          ...state.cart,
-          lines: [],
-          discountPct: 0,
-          discountApproved: false,
-          discountApprovalToken: undefined,
-        },
+        cart: { ...state.cart, lines: [], discountPct: 0, discountApproved: false, discountApprovalToken: undefined },
       }
     }
 
@@ -300,10 +270,7 @@ function reducer(state: AppState, action: InternalAction): AppState {
     }
 
     case 'cart/service': {
-      return {
-        ...state,
-        cart: { ...state.cart, serviceEnabled: action.enabled },
-      }
+      return { ...state, cart: { ...state.cart, serviceEnabled: action.enabled } }
     }
 
     default:
@@ -312,7 +279,7 @@ function reducer(state: AppState, action: InternalAction): AppState {
 }
 
 /* ------------------------------------------------------------------ */
-/* Selectors */
+/* Selectors                                                           */
 /* ------------------------------------------------------------------ */
 
 export function selectCurrentUser(state: AppState): User | null {
@@ -325,7 +292,7 @@ export function selectOpenShift(state: AppState): Shift | null {
 }
 
 /* ------------------------------------------------------------------ */
-/* Provider */
+/* Provider                                                            */
 /* ------------------------------------------------------------------ */
 
 const AppContext = createContext<AppContextValue | null>(null)
@@ -336,18 +303,12 @@ function toSession(payload: BootstrapPayload): Session | null {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, rawDispatch] = useReducer(
-    reducer,
-    undefined,
-    createInitialState,
-  )
+  const [state, rawDispatch] = useReducer(reducer, undefined, createInitialState)
   const stateRef = useRef(state)
   stateRef.current = state
 
   const hydrate = useCallback((payload: BootstrapPayload) => {
-    const byId = new Map(
-      payload.products.map((product) => [product.id, product]),
-    )
+    const byId = new Map(payload.products.map((product) => [product.id, product]))
     const cart: CartState = {
       ...stateRef.current.cart,
       lines: stateRef.current.cart.lines.map((line) => {
@@ -373,8 +334,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         shifts: payload.shifts,
         cashMovements: payload.cashMovements,
         audit: payload.audit,
-        categories:
-          payload.categories.length > 0 ? payload.categories : seedCategories,
+        categories: payload.categories.length > 0 ? payload.categories : seedCategories,
         permissions: payload.permissions as Permission[],
         cart,
         ready: true,
@@ -435,10 +395,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [hydrate])
 
   const saveProduct = useCallback(
-    async (
-      input: ProductInput & { id?: string },
-      options?: SaveProductOptions,
-    ) => {
+    async (input: ProductInput & { id?: string }, options?: SaveProductOptions) => {
       let product: Product
       if (input.id) {
         const { id, ...patch } = input
@@ -471,10 +428,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   )
 
   const saveCategory = useCallback(
-    async (
-      input: CategoryInput & { id?: string },
-      options?: SaveCategoryOptions,
-    ) => {
+    async (input: CategoryInput & { id?: string }, options?: SaveCategoryOptions) => {
       let category: Category
       if (input.id) {
         const { id, ...patch } = input
@@ -486,10 +440,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
 
       if (options?.file) {
-        const uploaded = await api.uploadCategoryImage(
-          category.id,
-          options.file,
-        )
+        const uploaded = await api.uploadCategoryImage(category.id, options.file)
         category = uploaded.category
       } else if (options?.removeImage) {
         await api.deleteCategoryImage(category.id)
@@ -528,9 +479,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const closeShift = useCallback(
     async (countedCash: number, note?: string) => {
-      const shift = stateRef.current.shifts.find(
-        (candidate) => candidate.status === 'open',
-      )
+      const shift = stateRef.current.shifts.find((candidate) => candidate.status === 'open')
       if (!shift) throw new Error('Tidak ada shift terbuka.')
       const result = await api.closeShift(shift.id, countedCash, note)
       await refresh()
@@ -540,14 +489,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   )
 
   const addCashMovement = useCallback(
-    async (input: {
-      direction: 'in' | 'out'
-      amount: number
-      reason: string
-    }) => {
-      const shift = stateRef.current.shifts.find(
-        (candidate) => candidate.status === 'open',
-      )
+    async (input: { direction: 'in' | 'out'; amount: number; reason: string }) => {
+      const shift = stateRef.current.shifts.find((candidate) => candidate.status === 'open')
       if (!shift) throw new Error('Tidak ada shift terbuka.')
       await api.addCashMovement(shift.id, input)
       await refresh()
@@ -716,14 +659,12 @@ export function AppGate({ children }: { children: ReactNode }) {
   const { state } = useApp()
   if (!state.ready) {
     return (
-      <div className="grid min-h-svh place-items-center bg-paper">
-        <div className="flex flex-col items-center gap-3 text-muted">
-          <span className="grid size-12 place-items-center rounded-panel border border-line bg-surface font-display text-lg font-semibold text-ink">
-            WN
+      <div className="grid min-h-svh place-items-center bg-slate-50">
+        <div className="flex flex-col items-center gap-3 text-slate-500">
+          <span className="grid size-12 place-items-center rounded-2xl bg-white text-2xl shadow-card">
+            🍽️
           </span>
-          <p className="text-sm font-semibold">
-            Menyambungkan ke server kasir...
-          </p>
+          <p className="text-sm font-semibold">Menyambungkan ke server kasir…</p>
         </div>
       </div>
     )

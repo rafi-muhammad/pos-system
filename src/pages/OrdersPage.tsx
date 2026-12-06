@@ -1,4 +1,14 @@
-import { Download, ReceiptText, Search } from 'lucide-react'
+import {
+  Banknote,
+  CreditCard,
+  Download,
+  QrCode,
+  ReceiptText,
+  Search,
+  ShoppingBag,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -18,11 +28,11 @@ type MethodFilter = PaymentMethod | 'all'
 
 const methodStyles: Record<
   PaymentMethod,
-  { badge: 'success' | 'primary' | 'warning' }
+  { badge: 'success' | 'primary' | 'warning'; icon: typeof Banknote }
 > = {
-  cash: { badge: 'success' },
-  card: { badge: 'primary' },
-  qris: { badge: 'warning' },
+  cash: { badge: 'success', icon: Banknote },
+  card: { badge: 'primary', icon: CreditCard },
+  qris: { badge: 'warning', icon: QrCode },
 }
 
 export function OrdersPage() {
@@ -43,7 +53,8 @@ export function OrdersPage() {
     [state.orders, seesAll, user?.id],
   )
 
-  const selected = state.orders.find((order) => order.id === selectedId) ?? null
+  const selected =
+    state.orders.find((order) => order.id === selectedId) ?? null
 
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase()
@@ -64,7 +75,9 @@ export function OrdersPage() {
         return (
           order.number.toLowerCase().includes(keyword) ||
           order.cashier.toLowerCase().includes(keyword) ||
-          order.lines.some((line) => line.name.toLowerCase().includes(keyword))
+          order.lines.some((line) =>
+            line.name.toLowerCase().includes(keyword),
+          )
         )
       })
   }, [scopedOrders, method, range, search])
@@ -124,6 +137,7 @@ export function OrdersPage() {
   return (
     <div className="space-y-5">
       <PageHeader
+        eyebrow={seesAll ? 'Penjualan' : 'Penjualan · shift saya'}
         title="Transaksi"
         description={
           seesAll
@@ -144,30 +158,62 @@ export function OrdersPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { label: 'Pendapatan', value: formatIDR(stats.revenue) },
-          { label: 'Transaksi', value: formatNumber(stats.count) },
-          { label: 'Rata-rata basket', value: formatIDR(stats.average) },
-          { label: 'Item terjual', value: formatNumber(stats.items) },
+          {
+            label: 'Pendapatan',
+            value: formatIDR(stats.revenue),
+            icon: Wallet,
+            color: 'bg-primary-50 text-primary-600',
+          },
+          {
+            label: 'Transaksi',
+            value: formatNumber(stats.count),
+            icon: ReceiptText,
+            color: 'bg-emerald-50 text-emerald-600',
+          },
+          {
+            label: 'Rata-rata basket',
+            value: formatIDR(stats.average),
+            icon: TrendingUp,
+            color: 'bg-sky-50 text-sky-600',
+          },
+          {
+            label: 'Item terjual',
+            value: formatNumber(stats.items),
+            icon: ShoppingBag,
+            color: 'bg-violet-50 text-violet-600',
+          },
         ].map((item) => (
-          <div key={item.label} className="bg-surface px-4 py-3">
-            <p className="text-xs text-muted">{item.label}</p>
-            <p className="mt-0.5 truncate font-display text-2xl font-semibold text-ink tabular-nums">
-              {item.value}
-            </p>
-          </div>
+          <Card
+            key={item.label}
+            className="flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center sm:gap-3 sm:p-4"
+          >
+            <span
+              className={`grid size-9 shrink-0 place-items-center rounded-xl sm:size-10 ${item.color}`}
+            >
+              <item.icon className="size-4 sm:size-5" />
+            </span>
+            <div className="min-w-0 w-full">
+              <p className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">
+                {item.label}
+              </p>
+              <p className="truncate text-[15px] font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-lg">
+                {item.value}
+              </p>
+            </div>
+          </Card>
         ))}
       </div>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center">
           <div className="flex-1">
             <Input
               icon={Search}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari no. struk, kasir, atau menu..."
+              placeholder="Cari no. struk, kasir, atau menu…"
               aria-label="Cari transaksi"
             />
           </div>
@@ -203,7 +249,7 @@ export function OrdersPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left">
-            <thead className="border-b border-line text-xs font-medium text-muted">
+            <thead className="bg-slate-50/80 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
               <tr>
                 <th className="px-5 py-3">No. Transaksi</th>
                 <th className="px-4 py-3">Kasir</th>
@@ -214,7 +260,7 @@ export function OrdersPage() {
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-slate-100">
               {filtered.map((order) => {
                 const style = methodStyles[order.method]
                 const itemCount = order.lines.reduce(
@@ -233,29 +279,30 @@ export function OrdersPage() {
                     }}
                     tabIndex={0}
                     role="button"
-                    className="cursor-pointer transition hover:bg-paper/70 focus:bg-paper focus:outline-none"
+                    className="cursor-pointer transition hover:bg-slate-50/70 focus:bg-slate-50 focus:outline-none"
                   >
                     <td className="px-5 py-3">
-                      <p className="text-[13px] font-semibold text-ink">
+                      <p className="text-[13px] font-bold text-slate-800">
                         {order.number}
                       </p>
-                      <p className="text-xs text-muted">
-                        {formatDate(order.createdAt)} ,{' '}
+                      <p className="text-[11px] text-slate-400">
+                        {formatDate(order.createdAt)} ·{' '}
                         {formatTime(order.createdAt)}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-[13px] font-medium text-muted">
+                    <td className="px-4 py-3 text-[13px] font-medium text-slate-600">
                       {order.cashier}
                     </td>
-                    <td className="px-4 py-3 text-[13px] text-muted tabular-nums">
+                    <td className="px-4 py-3 text-[13px] text-slate-600 tabular-nums">
                       {itemCount} item
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={style.badge}>
+                        <style.icon className="size-3" />
                         {paymentLabels[order.method]}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-[13px] font-semibold text-ink tabular-nums">
+                    <td className="px-4 py-3 text-[13px] font-extrabold text-slate-900 tabular-nums">
                       {formatIDR(order.total)}
                     </td>
                     <td className="px-4 py-3">
@@ -266,7 +313,7 @@ export function OrdersPage() {
                         {order.status === 'paid' ? 'Lunas' : 'Refund'}
                       </Badge>
                     </td>
-                    <td className="px-5 py-3 text-right text-xs font-semibold text-muted">
+                    <td className="px-5 py-3 text-right text-xs font-semibold text-slate-400">
                       Detail
                     </td>
                   </tr>
@@ -284,7 +331,7 @@ export function OrdersPage() {
           )}
         </div>
 
-        <div className="flex flex-col gap-1 border-t border-line px-5 py-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1 border-t border-slate-100 px-5 py-3 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <span>
             Menampilkan {filtered.length} dari {scopedOrders.length} transaksi
             {!seesAll && ' (shift Anda)'}
@@ -293,7 +340,10 @@ export function OrdersPage() {
         </div>
       </Card>
 
-      <OrderDetailDrawer order={selected} onClose={() => setSelectedId(null)} />
+      <OrderDetailDrawer
+        order={selected}
+        onClose={() => setSelectedId(null)}
+      />
     </div>
   )
 }

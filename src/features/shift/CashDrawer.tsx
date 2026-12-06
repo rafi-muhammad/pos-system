@@ -42,7 +42,7 @@ export function CashDrawer({
         title="Kas masuk / keluar"
         description="Catat tambahan modal, setoran, atau pengeluaran kecil."
         action={
-          <span className="grid size-10 place-items-center rounded-control bg-emerald-50 text-emerald-600">
+          <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
             <Banknote className="size-5" />
           </span>
         }
@@ -61,12 +61,12 @@ export function CashDrawer({
               type="button"
               onClick={() => setDirection(option.id)}
               className={cn(
-                'flex items-center justify-center gap-1.5 rounded-control border py-2 text-xs font-semibold transition',
+                'flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition',
                 direction === option.id
                   ? option.id === 'in'
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
                     : 'border-amber-300 bg-amber-50 text-amber-700'
-                  : 'border-line bg-surface text-muted hover:bg-paper',
+                  : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50',
               )}
             >
               <option.icon className="size-4" />
@@ -105,15 +105,17 @@ export function CashDrawer({
           </Field>
         </div>
 
-        {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
+        {error && (
+          <p className="text-xs font-semibold text-red-600">{error}</p>
+        )}
 
         <Button variant="secondary" className="w-full" onClick={submit}>
           Catat {direction === 'in' ? 'Kas Masuk' : 'Kas Keluar'}
         </Button>
       </div>
 
-      <div className="border-t border-line">
-        <p className="px-5 pt-4 pb-1 text-xs font-semibold text-muted ">
+      <div className="border-t border-slate-100">
+        <p className="px-5 pt-4 pb-1 text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
           Riwayat shift ini
         </p>
         {movements.length === 0 ? (
@@ -123,12 +125,12 @@ export function CashDrawer({
             className="py-8"
           />
         ) : (
-          <ul className="divide-y divide-line px-5 pb-2">
+          <ul className="divide-y divide-slate-100 px-5 pb-2">
             {movements.map((movement) => (
               <li key={movement.id} className="flex items-center gap-3 py-2.5">
                 <span
                   className={cn(
-                    'grid size-8 shrink-0 place-items-center rounded-control',
+                    'grid size-8 shrink-0 place-items-center rounded-lg',
                     movement.type === 'in'
                       ? 'bg-emerald-50 text-emerald-600'
                       : 'bg-amber-50 text-amber-600',
@@ -141,16 +143,16 @@ export function CashDrawer({
                   )}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-ink/80">
+                  <p className="truncate text-[12px] font-semibold text-slate-700">
                     {movement.reason}
                   </p>
-                  <p className="text-xs text-muted">
-                    {formatDateTime(movement.at)}, {movement.actorName}
+                  <p className="text-[10px] text-slate-400">
+                    {formatDateTime(movement.at)} · {movement.actorName}
                   </p>
                 </div>
                 <span
                   className={cn(
-                    'shrink-0 text-xs font-semibold tabular-nums',
+                    'shrink-0 text-[12px] font-extrabold tabular-nums',
                     movement.type === 'in'
                       ? 'text-emerald-600'
                       : 'text-amber-600',
