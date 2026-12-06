@@ -1,0 +1,488 @@
+import { randomUUID } from 'node:crypto'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { DB } from './database.js'
+import { nowIso, openDatabase } from './database.js'
+import { calcTotals, businessDate, orderNumberFor, shiftCodeFor } from '../lib/money.js'
+import { hashPin } from '../lib/pin.js'
+
+export const categories = [
+  { id: 'coffee', name: 'Kopi', icon: '☕' },
+  { id: 'non-coffee', name: 'Non-Kopi', icon: '🥤' },
+  { id: 'main', name: 'Makanan Utama', icon: '🍛' },
+  { id: 'noodle', name: 'Mie & Bakso', icon: '🍜' },
+  { id: 'snack', name: 'Camilan', icon: '🍟' },
+  { id: 'dessert', name: 'Dessert', icon: '🍰' },
+  { id: 'drink', name: 'Teh & Jus', icon: '🧃' },
+  { id: 'package', name: 'Paket Hemat', icon: '🍱' },
+]
+
+interface ProductSeed {
+  id: string
+  sku: string
+  name: string
+  categoryId: string
+  price: number
+  cost: number
+  stock: number
+  emoji: string
+}
+
+export const seedProducts: ProductSeed[] = [
+  { id: 'p01', sku: 'KOP-001', name: 'Kopi Susu Gula Aren', categoryId: 'coffee', price: 22000, cost: 9000, stock: 48, emoji: '☕' },
+  { id: 'p02', sku: 'KOP-002', name: 'Americano', categoryId: 'coffee', price: 18000, cost: 7000, stock: 40, emoji: '☕' },
+  { id: 'p03', sku: 'KOP-003', name: 'Cappuccino', categoryId: 'coffee', price: 25000, cost: 10000, stock: 36, emoji: '☕' },
+  { id: 'p04', sku: 'KOP-004', name: 'Caffè Latte', categoryId: 'coffee', price: 26000, cost: 10500, stock: 30, emoji: '🥛' },
+  { id: 'p05', sku: 'KOP-005', name: 'Espresso', categoryId: 'coffee', price: 16000, cost: 6000, stock: 50, emoji: '☕' },
+  { id: 'p06', sku: 'KOP-006', name: 'Kopi Tubruk', categoryId: 'coffee', price: 14000, cost: 5000, stock: 42, emoji: '☕' },
+  { id: 'p07', sku: 'NKP-001', name: 'Matcha Latte', categoryId: 'non-coffee', price: 28000, cost: 12000, stock: 24, emoji: '🍵' },
+  { id: 'p08', sku: 'NKP-002', name: 'Chocolate Ice', categoryId: 'non-coffee', price: 24000, cost: 9500, stock: 28, emoji: '🍫' },
+  { id: 'p09', sku: 'NKP-003', name: 'Red Velvet Latte', categoryId: 'non-coffee', price: 26000, cost: 11000, stock: 18, emoji: '🥤' },
+  { id: 'p10', sku: 'MKN-001', name: 'Nasi Goreng Spesial', categoryId: 'main', price: 35000, cost: 15000, stock: 30, emoji: '🍳' },
+  { id: 'p11', sku: 'MKN-002', name: 'Ayam Bakar Madu', categoryId: 'main', price: 42000, cost: 19000, stock: 22, emoji: '🍗' },
+  { id: 'p12', sku: 'MKN-003', name: 'Ayam Geprek Sambal Ijo', categoryId: 'main', price: 32000, cost: 14000, stock: 26, emoji: '🌶️' },
+  { id: 'p13', sku: 'MKN-004', name: 'Nasi Ayam Sambal Matah', categoryId: 'main', price: 38000, cost: 16000, stock: 20, emoji: '🍛' },
+  { id: 'p14', sku: 'MKN-005', name: 'Beef Steak Lokal', categoryId: 'main', price: 65000, cost: 32000, stock: 12, emoji: '🥩' },
+  { id: 'p15', sku: 'MKN-006', name: 'Rendang Daging', categoryId: 'main', price: 45000, cost: 20000, stock: 16, emoji: '🍖' },
+  { id: 'p16', sku: 'MIE-001', name: 'Mie Goreng Jawa', categoryId: 'noodle', price: 30000, cost: 12000, stock: 25, emoji: '🍜' },
+  { id: 'p17', sku: 'MIE-002', name: 'Bakso Urat Spesial', categoryId: 'noodle', price: 28000, cost: 11000, stock: 24, emoji: '🍲' },
+  { id: 'p18', sku: 'MIE-003', name: 'Mie Ayam Pangsit', categoryId: 'noodle', price: 27000, cost: 10000, stock: 22, emoji: '🍜' },
+  { id: 'p19', sku: 'CML-001', name: 'Kentang Goreng', categoryId: 'snack', price: 22000, cost: 8000, stock: 40, emoji: '🍟' },
+  { id: 'p20', sku: 'CML-002', name: 'Pisang Goreng Keju', categoryId: 'snack', price: 25000, cost: 9000, stock: 18, emoji: '🍌' },
+  { id: 'p21', sku: 'CML-003', name: 'Tahu Crispy', categoryId: 'snack', price: 18000, cost: 6500, stock: 35, emoji: '🧆' },
+  { id: 'p22', sku: 'CML-004', name: 'Roti Bakar Cokelat', categoryId: 'snack', price: 20000, cost: 7000, stock: 20, emoji: '🍞' },
+  { id: 'p23', sku: 'CML-005', name: 'Onion Ring', categoryId: 'snack', price: 21000, cost: 7500, stock: 3, emoji: '🧅' },
+  { id: 'p24', sku: 'DSR-001', name: 'Es Krim Vanila', categoryId: 'dessert', price: 18000, cost: 6000, stock: 0, emoji: '🍨' },
+  { id: 'p25', sku: 'DSR-002', name: 'Brownies Fudge', categoryId: 'dessert', price: 26000, cost: 9500, stock: 14, emoji: '🍰' },
+  { id: 'p26', sku: 'DSR-003', name: 'Pancake Madu', categoryId: 'dessert', price: 28000, cost: 10000, stock: 10, emoji: '🥞' },
+  { id: 'p27', sku: 'MNM-001', name: 'Es Teh Manis', categoryId: 'drink', price: 8000, cost: 2000, stock: 80, emoji: '🧊' },
+  { id: 'p28', sku: 'MNM-002', name: 'Lemon Tea', categoryId: 'drink', price: 15000, cost: 5000, stock: 45, emoji: '🍋' },
+  { id: 'p29', sku: 'MNM-003', name: 'Jus Alpukat', categoryId: 'drink', price: 24000, cost: 10000, stock: 20, emoji: '🥑' },
+  { id: 'p30', sku: 'MNM-004', name: 'Es Jeruk', categoryId: 'drink', price: 14000, cost: 4500, stock: 50, emoji: '🍊' },
+  { id: 'p31', sku: 'PKT-001', name: 'Paket Nasi + Es Teh', categoryId: 'package', price: 40000, cost: 17000, stock: 25, emoji: '🍱' },
+  { id: 'p32', sku: 'PKT-002', name: 'Paket Kopi + Croissant', categoryId: 'package', price: 38000, cost: 14000, stock: 20, emoji: '🥐' },
+  { id: 'p33', sku: 'PKT-003', name: 'Paket Hemat Keluarga', categoryId: 'package', price: 125000, cost: 55000, stock: 8, emoji: '🍲' },
+]
+
+const defaultSettings = {
+  storeName: 'Warung Nusantara',
+  tagline: 'Dapur Nusantara & Kopi',
+  address: 'Jl. Melati Raya No. 24, Bandung',
+  phone: '0812-3456-7890',
+  cashier: 'Rina',
+  taxPct: 11,
+  servicePct: 5,
+  cashierDiscountLimitPct: 10,
+}
+
+function insertSettings(db: DB): void {
+  const exists = db.prepare('SELECT COUNT(*) AS c FROM settings').get() as { c: number }
+  if (exists.c > 0) return
+  db.prepare(
+    `INSERT INTO settings
+      (id, store_name, tagline, address, phone, cashier, tax_pct, service_pct, cashier_discount_limit_pct, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    defaultSettings.storeName,
+    defaultSettings.tagline,
+    defaultSettings.address,
+    defaultSettings.phone,
+    defaultSettings.cashier,
+    defaultSettings.taxPct,
+    defaultSettings.servicePct,
+    defaultSettings.cashierDiscountLimitPct,
+    nowIso(),
+  )
+}
+
+function insertCategories(db: DB): void {
+  const statement = db.prepare(
+    'INSERT OR IGNORE INTO categories (id, name, icon, sort_order) VALUES (?, ?, ?, ?)',
+  )
+  categories.forEach((category, index) =>
+    statement.run(category.id, category.name, category.icon, index),
+  )
+}
+
+function insertProducts(db: DB): void {
+  const count = db.prepare('SELECT COUNT(*) AS c FROM products').get() as { c: number }
+  if (count.c > 0) return
+  const insert = db.prepare(
+    `INSERT INTO products
+      (id, sku, name, category_id, price, cost, stock, emoji, active, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+  )
+  const at = nowIso()
+  db.transaction(() => {
+    for (const product of seedProducts) {
+      insert.run(
+        product.id,
+        product.sku,
+        product.name,
+        product.categoryId,
+        product.price,
+        product.cost,
+        product.stock,
+        product.emoji,
+        at,
+        at,
+      )
+    }
+  })()
+}
+
+interface PlannedLine {
+  product: ProductSeed
+  qty: number
+}
+
+/**
+ * Generates seven closed demo shifts with three orders each. The data is
+ * deterministic so screenshots and tests stay stable between resets.
+ */
+function insertDemoHistory(db: DB): void {
+  const existing = db.prepare('SELECT COUNT(*) AS c FROM orders').get() as { c: number }
+  if (existing.c > 0) return
+
+  const owner = db.prepare("SELECT id, name FROM users WHERE role = 'owner' LIMIT 1").get() as
+    | { id: string; name: string }
+    | undefined
+  const kasir = db.prepare("SELECT id, name FROM users WHERE role = 'kasir' LIMIT 1").get() as
+    | { id: string; name: string }
+    | undefined
+  if (!owner || !kasir) return
+
+  const methods: Array<'cash' | 'card' | 'qris'> = ['cash', 'qris', 'card']
+  const insertShift = db.prepare(
+    `INSERT INTO shifts
+      (id, code, cashier_id, cashier_name, business_date, opened_at, closed_at, opening_cash,
+       counted_cash, expected_cash, difference, note, status, closed_by, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'closed', ?, ?)`,
+  )
+  const updateShift = db.prepare(
+    `UPDATE shifts SET counted_cash = ?, expected_cash = ?, difference = ?, note = ? WHERE id = ?`,
+  )
+  const insertSnapshot = db.prepare(    `INSERT INTO shift_snapshots
+      (shift_id, order_count, gross_sales, cash_sales, card_sales, qris_sales, refunds, cash_refunds, cash_in, cash_out, computed_at)
+     VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?)`,
+  )
+  const insertOrder = db.prepare(
+    `INSERT INTO orders
+      (id, client_id, number, shift_id, cashier_id, cashier, business_date, created_at, status, method,
+       subtotal, discount_pct, discount, tax_pct, tax, service_pct, service, rounding, total, tendered, change, refunded_total)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+  )
+  const insertLine = db.prepare(
+    `INSERT INTO order_lines (id, order_id, product_id, name, emoji, unit_price, qty, note, line_total)
+     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+  )
+  const insertMovement = db.prepare(
+    `INSERT INTO cash_movements (id, shift_id, at, type, amount, reason, actor_id, actor_name)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+  const insertStock = db.prepare(
+    `INSERT INTO stock_movements (id, product_id, at, type, qty_delta, reference_type, reference_id, note, actor_id, actor_name)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+  const sold = new Map<string, number>()
+  const now = new Date()
+
+  db.transaction(() => {
+    for (let offset = 7; offset >= 1; offset -= 1) {
+      const day = new Date(now)
+      day.setHours(0, 0, 0, 0)
+      day.setDate(day.getDate() - offset)
+      const dateKey = businessDate(day)
+      const openAt = new Date(day)
+      openAt.setHours(8, 0, 0, 0)
+      const closeAt = new Date(day)
+      closeAt.setHours(21, 0, 0, 0)
+      const shiftId = randomUUID()
+      const cashIn = offset % 2 === 0 ? 100_000 : 0
+      const cashOut = offset % 3 === 1 ? 25_000 : 0
+
+      let cashSales = 0
+      let cardSales = 0
+      let qrisSales = 0
+      let gross = 0
+      let orderCount = 0
+
+      // Shift row must exist before orders because orders.shift_id is a FK.
+      insertShift.run(
+        shiftId,
+        shiftCodeFor(dateKey, 1),
+        kasir.id,
+        kasir.name,
+        dateKey,
+        openAt.toISOString(),
+        closeAt.toISOString(),
+        500_000,
+        0,
+        0,
+        0,
+        null,
+        kasir.name,
+        closeAt.toISOString(),
+      )
+
+      for (let index = 0; index < 3; index += 1) {
+        const firstIndex = (offset * 3 + index * 5) % seedProducts.length
+        let secondIndex = (offset * 7 + index * 3 + 4) % seedProducts.length
+        if (secondIndex === firstIndex) secondIndex = (secondIndex + 1) % seedProducts.length
+        const lines: PlannedLine[] = [
+          { product: seedProducts[firstIndex], qty: 1 },
+          { product: seedProducts[secondIndex], qty: index === 1 ? 2 : 1 },
+        ]
+        const method = methods[(offset + index) % methods.length]
+        const discountPct = index === 2 ? 5 : 0
+        const totals = calcTotals(
+          lines.map((line) => ({ price: line.product.price, qty: line.qty })),
+          discountPct,
+          defaultSettings.taxPct,
+          defaultSettings.servicePct,
+          true,
+        )
+        const tendered =
+          method === 'cash'
+            ? Math.ceil(totals.total / 50_000) * 50_000
+            : totals.total
+        const createdAt = new Date(day)
+        createdAt.setHours(11 + index * 3, 15, 0, 0)
+
+        const orderId = randomUUID()
+        insertOrder.run(
+          orderId,
+          randomUUID(),
+          orderNumberFor(dateKey, index + 1),
+          shiftId,
+          kasir.id,
+          kasir.name,
+          dateKey,
+          createdAt.toISOString(),
+          method,
+          totals.subtotal,
+          discountPct,
+          totals.discount,
+          defaultSettings.taxPct,
+          totals.tax,
+          defaultSettings.servicePct,
+          totals.service,
+          totals.rounding,
+          totals.total,
+          tendered,
+          tendered - totals.total,
+        )
+        for (const line of lines) {
+          insertLine.run(
+            randomUUID(),
+            orderId,
+            line.product.id,
+            line.product.name,
+            line.product.emoji,
+            line.product.price,
+            line.qty,
+            line.product.price * line.qty,
+          )
+          sold.set(line.product.id, (sold.get(line.product.id) ?? 0) + line.qty)
+        }
+        gross += totals.total
+        orderCount += 1
+        if (method === 'cash') cashSales += totals.total
+        if (method === 'card') cardSales += totals.total
+        if (method === 'qris') qrisSales += totals.total
+      }
+
+      const expected = 500_000 + cashSales + cashIn - cashOut
+      const variance = offset === 2 ? -5_000 : 0
+      updateShift.run(
+        expected + variance,
+        expected,
+        variance,
+        variance === 0 ? null : 'Selisih kecil saat hitung ulang',
+        shiftId,
+      )
+      insertSnapshot.run(
+        shiftId,
+        orderCount,
+        gross,
+        cashSales,
+        cardSales,
+        qrisSales,
+        cashIn,
+        cashOut,
+        closeAt.toISOString(),
+      )
+      if (cashIn > 0) {
+        insertMovement.run(
+          randomUUID(),
+          shiftId,
+          new Date(openAt.getTime() + 60 * 60 * 1000).toISOString(),
+          'in',
+          cashIn,
+          'Tambah modal receh',
+          kasir.id,
+          kasir.name,
+        )
+      }
+      if (cashOut > 0) {
+        insertMovement.run(
+          randomUUID(),
+          shiftId,
+          new Date(openAt.getTime() + 3 * 60 * 60 * 1000).toISOString(),
+          'out',
+          cashOut,
+          'Beli es batu & gas',
+          kasir.id,
+          kasir.name,
+        )
+      }
+    }
+
+    for (const product of seedProducts) {
+      const quantity = sold.get(product.id) ?? 0
+      insertStock.run(
+        randomUUID(),
+        product.id,
+        new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+        'initial',
+        product.stock + quantity,
+        'seed',
+        null,
+        'Stok awal demo',
+        owner.id,
+        owner.name,
+      )
+      if (quantity > 0) {
+        insertStock.run(
+          randomUUID(),
+          product.id,
+          now.toISOString(),
+          'sale',
+          -quantity,
+          'seed',
+          null,
+          'Penjualan demo',
+          null,
+          'Sistem',
+        )
+      }
+    }
+
+    const auditInsert = db.prepare(
+      `INSERT INTO audit_log (id, at, actor_id, actor_name, role, category, action, summary)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    const auditRows: Array<[string, string, string, string, string, string, string]> = [
+      [
+        new Date(now.getTime() - 26 * 60 * 60 * 1000).toISOString(),
+        owner.id,
+        owner.name,
+        'owner',
+        'product',
+        'Harga produk diubah',
+        'Beef Steak Lokal: Rp 62.000 → Rp 65.000',
+      ],
+      [
+        new Date(now.getTime() - 18 * 60 * 60 * 1000).toISOString(),
+        owner.id,
+        owner.name,
+        'owner',
+        'settings',
+        'Pengaturan disimpan',
+        'Pajak 11% · biaya layanan 5%',
+      ],
+      [
+        new Date(now.getTime() - 9 * 60 * 60 * 1000).toISOString(),
+        kasir.id,
+        kasir.name,
+        'kasir',
+        'auth',
+        'Login kasir',
+        'Masuk sebagai Rina (kasir)',
+      ],
+      [
+        new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString(),
+        kasir.id,
+        kasir.name,
+        'kasir',
+        'shift',
+        'Tutup kasir',
+        'Shift demo ditutup dengan selisih Rp -5.000',
+      ],
+    ]
+    for (const row of auditRows) {
+      auditInsert.run(
+        randomUUID(),
+        row[0],
+        row[1],
+        row[2],
+        row[3],
+        row[4],
+        row[5],
+        row[6],
+      )
+    }
+  })()
+}
+
+export async function ensureSeeded(db: DB): Promise<void> {
+  const users = db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }
+  if (users.c === 0) {
+    const at = nowIso()
+    const insert = db.prepare(
+      `INSERT INTO users (id, username, name, role, pin_hash, active, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 1, ?, ?)`,
+    )
+    const [ownerHash, kasirHash] = await Promise.all([hashPin('1234'), hashPin('1111')])
+    insert.run('u-owner', 'owner', 'Pak Hendra', 'owner', ownerHash, at, at)
+    insert.run('u-rina', 'rina', 'Rina', 'kasir', kasirHash, at, at)
+  }
+
+  insertSettings(db)
+  insertCategories(db)
+  insertProducts(db)
+  insertDemoHistory(db)
+}
+
+export function resetDemoData(db: DB): void {
+  db.transaction(() => {
+    for (const table of [
+      'order_lines',
+      'refunds',
+      'orders',
+      'stock_movements',
+      'cash_movements',
+      'shift_snapshots',
+      'shifts',
+      'approvals',
+      'audit_log',
+      'product_images',
+      'products',
+      'categories',
+      'settings',
+    ]) {
+      db.prepare(`DELETE FROM ${table}`).run()
+    }
+    insertSettings(db)
+    insertCategories(db)
+    insertProducts(db)
+    insertDemoHistory(db)
+  })()
+}
+
+const invokedDirectly =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+
+if (invokedDirectly) {
+  const db = openDatabase()
+  await ensureSeeded(db)
+  const counts = {
+    users: (db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }).c,
+    products: (db.prepare('SELECT COUNT(*) AS c FROM products').get() as { c: number }).c,
+    orders: (db.prepare('SELECT COUNT(*) AS c FROM orders').get() as { c: number }).c,
+    shifts: (db.prepare('SELECT COUNT(*) AS c FROM shifts').get() as { c: number }).c,
+  }
+  console.log('Seed demo selesai:', counts)
+  db.close()
+}
