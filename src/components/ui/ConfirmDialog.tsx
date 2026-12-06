@@ -34,10 +34,10 @@ export function ConfirmDialog({
         >
           <AlertTriangle className="size-6" />
         </span>
-        <h2 className="mt-4 text-lg font-bold tracking-tight text-slate-900">
+        <h2 className="mt-4 text-lg font-bold tracking-tight text-ink">
           {title}
         </h2>
-        <div className="mt-1 text-sm leading-relaxed text-slate-500">
+        <div className="mt-1 text-sm leading-relaxed text-muted">
           {description}
         </div>
       </div>

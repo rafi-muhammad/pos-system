@@ -66,7 +66,7 @@ export function CashDrawer({
                   ? option.id === 'in'
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
                     : 'border-amber-300 bg-amber-50 text-amber-700'
-                  : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50',
+                  : 'border-line bg-surface text-muted hover:bg-paper',
               )}
             >
               <option.icon className="size-4" />
@@ -114,8 +114,8 @@ export function CashDrawer({
         </Button>
       </div>
 
-      <div className="border-t border-slate-100">
-        <p className="px-5 pt-4 pb-1 text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
+      <div className="border-t border-line">
+        <p className="px-5 pt-4 pb-1 text-[11px] font-bold tracking-[0.14em] text-muted uppercase">
           Riwayat shift ini
         </p>
         {movements.length === 0 ? (
@@ -125,7 +125,7 @@ export function CashDrawer({
             className="py-8"
           />
         ) : (
-          <ul className="divide-y divide-slate-100 px-5 pb-2">
+          <ul className="divide-y divide-line px-5 pb-2">
             {movements.map((movement) => (
               <li key={movement.id} className="flex items-center gap-3 py-2.5">
                 <span
@@ -143,16 +143,16 @@ export function CashDrawer({
                   )}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12px] font-semibold text-slate-700">
+                  <p className="truncate text-[13px] font-semibold text-ink/80">
                     {movement.reason}
                   </p>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-[11px] text-muted">
                     {formatDateTime(movement.at)} · {movement.actorName}
                   </p>
                 </div>
                 <span
                   className={cn(
-                    'shrink-0 text-[12px] font-extrabold tabular-nums',
+                    'shrink-0 text-[13px] font-semibold tabular-nums',
                     movement.type === 'in'
                       ? 'text-emerald-600'
                       : 'text-amber-600',

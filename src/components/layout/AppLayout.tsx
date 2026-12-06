@@ -10,7 +10,7 @@ export function AppLayout() {
   const location = useLocation()
 
   return (
-    <div className="min-h-svh bg-slate-50">
+    <div className="min-h-svh bg-paper">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((value) => !value)}
@@ -22,9 +22,9 @@ export function AppLayout() {
             type="button"
             aria-label="Tutup menu"
             onClick={() => setMobileOpen(false)}
-            className="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] animate-fade-in"
+            className="absolute inset-0 bg-ink/45 backdrop-blur-[2px] animate-fade-in"
           />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[80vw] flex-col border-r border-slate-200 bg-white shadow-drawer animate-slide-in-left">
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[80vw] flex-col border-r border-line bg-surface shadow-drawer animate-slide-in-left">
             <SidebarContent
               collapsed={false}
               onNavigate={() => setMobileOpen(false)}
@@ -44,7 +44,7 @@ export function AppLayout() {
           <Outlet />
         </main>
         {location.pathname !== '/kasir' && (
-          <footer className="px-4 pb-6 text-center text-[11px] text-slate-400 sm:px-6 lg:px-8">
+          <footer className="px-4 pb-6 text-center text-[12px] text-muted sm:px-6 lg:px-8">
             Warung Nusantara POS · demo lokal · akses sesuai peran pengguna
           </footer>
         )}

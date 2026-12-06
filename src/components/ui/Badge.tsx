@@ -4,7 +4,7 @@ import { cn } from '../../lib/cn'
 type Variant = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
 
 const variants: Record<Variant, string> = {
-  neutral: 'bg-slate-100 text-slate-600 ring-slate-200/60',
+  neutral: 'bg-paper text-muted ring-line/60',
   primary: 'bg-primary-50 text-primary-700 ring-primary-200/70',
   success: 'bg-emerald-50 text-emerald-700 ring-emerald-200/70',
   warning: 'bg-amber-50 text-amber-700 ring-amber-200/70',
@@ -13,24 +13,21 @@ const variants: Record<Variant, string> = {
 
 export function Badge({
   variant = 'neutral',
-  dot = false,
   className,
   children,
 }: {
   variant?: Variant
-  dot?: boolean
   className?: string
   children: ReactNode
 }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ring-1 ring-inset',
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-bold tracking-wide ring-1 ring-inset',
         variants[variant],
         className,
       )}
     >
-      {dot && <span className="size-1.5 rounded-full bg-current" />}
       {children}
     </span>
   )

@@ -7,18 +7,18 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
     <div
       className={
         strong
-          ? 'flex justify-between gap-3 text-[13px] font-extrabold text-slate-900'
+          ? 'flex justify-between gap-3 text-[14px] font-semibold text-ink'
           : 'flex justify-between gap-3'
       }
     >
-      <span className={strong ? '' : 'text-slate-500'}>{label}</span>
+      <span className={strong ? '' : 'text-muted'}>{label}</span>
       <span className="text-right font-medium tabular-nums">{value}</span>
     </div>
   )
 }
 
 function Divider() {
-  return <div className="my-2.5 border-t border-dashed border-slate-300" />
+  return <div className="my-2.5 border-t border-dashed border-line" />
 }
 
 export function ShiftReport({
@@ -37,23 +37,23 @@ export function ShiftReport({
   return (
     <div
       id="shift-print"
-      className="mx-auto w-full max-w-[330px] rounded-2xl bg-white px-5 py-6 font-mono text-[11px] leading-relaxed text-slate-800"
+      className="mx-auto w-full max-w-[330px] rounded-2xl bg-surface px-5 py-6 font-mono text-[12px] leading-relaxed text-ink"
     >
       <div className="text-center">
-        <p className="text-sm font-extrabold tracking-wide text-slate-900 uppercase">
+        <p className="text-sm font-semibold tracking-wide text-ink uppercase">
           {settings.storeName}
         </p>
-        <p className="text-[10px] text-slate-500">{settings.address}</p>
-        <p className="text-[10px] text-slate-500">Telp {settings.phone}</p>
+        <p className="text-[11px] text-muted">{settings.address}</p>
+        <p className="text-[11px] text-muted">Telp {settings.phone}</p>
       </div>
 
       <Divider />
 
       <div className="text-center">
-        <p className="text-[12px] font-extrabold tracking-widest text-slate-900 uppercase">
+        <p className="text-[13px] font-semibold tracking-widest text-ink uppercase">
           Laporan Tutup Kasir
         </p>
-        <p className="text-[10px] text-slate-500">Z-Report · {shift.code}</p>
+        <p className="text-[11px] text-muted">Z-Report · {shift.code}</p>
       </div>
 
       <Divider />
@@ -102,25 +102,25 @@ export function ShiftReport({
       />
 
       {shift.note && (
-        <p className="mt-2 rounded border border-slate-200 px-2 py-1 text-[10px] text-slate-600">
+        <p className="mt-2 rounded border border-line px-2 py-1 text-[11px] text-muted">
           Catatan: {shift.note}
         </p>
       )}
 
       <Divider />
 
-      <div className="mt-6 grid grid-cols-2 gap-4 text-center text-[9px] text-slate-500">
+      <div className="mt-6 grid grid-cols-2 gap-4 text-center text-[10px] text-muted">
         <div>
-          <div className="mx-auto mb-1 h-10 border-b border-slate-300" />
+          <div className="mx-auto mb-1 h-10 border-b border-line" />
           Kasir
         </div>
         <div>
-          <div className="mx-auto mb-1 h-10 border-b border-slate-300" />
+          <div className="mx-auto mb-1 h-10 border-b border-line" />
           Owner
         </div>
       </div>
 
-      <p className="mt-4 text-center text-[9px] text-slate-400">
+      <p className="mt-4 text-center text-[10px] text-muted">
         Dicetak {formatDateTime(new Date())} · Warung POS
       </p>
     </div>

@@ -195,10 +195,10 @@ export function OrdersPage() {
               <item.icon className="size-4 sm:size-5" />
             </span>
             <div className="min-w-0 w-full">
-              <p className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">
+              <p className="text-[11px] font-semibold text-muted sm:text-[12px]">
                 {item.label}
               </p>
-              <p className="truncate text-[15px] font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-lg">
+              <p className="truncate text-[16px] font-semibold tracking-tight text-ink tabular-nums sm:text-lg">
                 {item.value}
               </p>
             </div>
@@ -207,7 +207,7 @@ export function OrdersPage() {
       </div>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center">
           <div className="flex-1">
             <Input
               icon={Search}
@@ -249,7 +249,7 @@ export function OrdersPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left">
-            <thead className="bg-slate-50/80 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <thead className="bg-paper/80 text-[11px] font-bold tracking-wider text-muted uppercase">
               <tr>
                 <th className="px-5 py-3">No. Transaksi</th>
                 <th className="px-4 py-3">Kasir</th>
@@ -260,7 +260,7 @@ export function OrdersPage() {
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {filtered.map((order) => {
                 const style = methodStyles[order.method]
                 const itemCount = order.lines.reduce(
@@ -279,21 +279,21 @@ export function OrdersPage() {
                     }}
                     tabIndex={0}
                     role="button"
-                    className="cursor-pointer transition hover:bg-slate-50/70 focus:bg-slate-50 focus:outline-none"
+                    className="cursor-pointer transition hover:bg-paper/70 focus:bg-paper focus:outline-none"
                   >
                     <td className="px-5 py-3">
-                      <p className="text-[13px] font-bold text-slate-800">
+                      <p className="text-[14px] font-bold text-ink">
                         {order.number}
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[12px] text-muted">
                         {formatDate(order.createdAt)} ·{' '}
                         {formatTime(order.createdAt)}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-[13px] font-medium text-slate-600">
+                    <td className="px-4 py-3 text-[14px] font-medium text-muted">
                       {order.cashier}
                     </td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600 tabular-nums">
+                    <td className="px-4 py-3 text-[14px] text-muted tabular-nums">
                       {itemCount} item
                     </td>
                     <td className="px-4 py-3">
@@ -302,18 +302,17 @@ export function OrdersPage() {
                         {paymentLabels[order.method]}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-[13px] font-extrabold text-slate-900 tabular-nums">
+                    <td className="px-4 py-3 text-[14px] font-semibold text-ink tabular-nums">
                       {formatIDR(order.total)}
                     </td>
                     <td className="px-4 py-3">
                       <Badge
                         variant={order.status === 'paid' ? 'success' : 'danger'}
-                        dot
                       >
                         {order.status === 'paid' ? 'Lunas' : 'Refund'}
                       </Badge>
                     </td>
-                    <td className="px-5 py-3 text-right text-xs font-semibold text-slate-400">
+                    <td className="px-5 py-3 text-right text-xs font-semibold text-muted">
                       Detail
                     </td>
                   </tr>
@@ -331,7 +330,7 @@ export function OrdersPage() {
           )}
         </div>
 
-        <div className="flex flex-col gap-1 border-t border-slate-100 px-5 py-3 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1 border-t border-line px-5 py-3 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <span>
             Menampilkan {filtered.length} dari {scopedOrders.length} transaksi
             {!seesAll && ' (shift Anda)'}

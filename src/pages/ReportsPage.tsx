@@ -164,17 +164,17 @@ export function ReportsPage() {
             <span className={`grid size-9 place-items-center rounded-xl ${item.color}`}>
               <item.icon className="size-4.5" />
             </span>
-            <p className="mt-2.5 text-[11px] font-semibold text-slate-400">
+            <p className="mt-2.5 text-[12px] font-semibold text-muted">
               {item.label}
             </p>
-            <p className="truncate text-lg font-extrabold tracking-tight text-slate-900 tabular-nums">
+            <p className="truncate text-lg font-semibold tracking-tight text-ink tabular-nums">
               {item.value}
             </p>
           </Card>
         ))}
       </div>
 
-      <div className="flex w-full gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:w-fit">
+      <div className="flex w-full gap-1 rounded-xl border border-line bg-surface p-1 shadow-sm sm:w-fit">
         {(
           [
             { id: 'shift', label: 'Shift & Kas', icon: ReceiptText },
@@ -186,10 +186,10 @@ export function ReportsPage() {
             type="button"
             onClick={() => setTab(item.id)}
             className={cn(
-              'flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-bold transition sm:flex-none',
+              'flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-bold transition sm:flex-none',
               tab === item.id
                 ? 'bg-primary-500 text-white shadow-sm'
-                : 'text-slate-500 hover:bg-slate-50',
+                : 'text-muted hover:bg-paper',
             )}
           >
             <item.icon className="size-4" />
@@ -207,7 +207,7 @@ export function ReportsPage() {
         />
       ) : (
         <Card className="overflow-hidden">
-          <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center">
             <div className="flex-1">
               <Input
                 icon={Search}
@@ -243,7 +243,7 @@ export function ReportsPage() {
               description="Coba ubah kata kunci atau filter kategori."
             />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-line">
               {filteredAudit.map((entry) => {
                 const style = categoryStyles[entry.category]
                 return (
@@ -251,7 +251,7 @@ export function ReportsPage() {
                     key={entry.id}
                     className="flex items-start gap-3 px-5 py-3.5"
                   >
-                    <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-[11px] font-extrabold text-slate-500">
+                    <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-paper text-[12px] font-semibold text-muted">
                       {entry.actorName
                         .split(' ')
                         .slice(0, 2)
@@ -261,18 +261,18 @@ export function ReportsPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="text-[13px] font-bold text-slate-800">
+                        <p className="text-[14px] font-bold text-ink">
                           {entry.action}
                         </p>
                         <Badge variant={style.variant}>{style.label}</Badge>
-                        <span className="text-[10px] font-semibold text-slate-400">
+                        <span className="text-[11px] font-semibold text-muted">
                           {entry.role === 'owner' ? 'Owner' : entry.role === 'kasir' ? 'Kasir' : 'Sistem'}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">
+                      <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
                         {entry.summary}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-slate-400">
+                      <p className="mt-0.5 text-[11px] text-muted">
                         {entry.actorName} · {formatDateTime(entry.at)}
                       </p>
                     </div>
@@ -282,7 +282,7 @@ export function ReportsPage() {
             </ul>
           )}
 
-          <div className="border-t border-slate-100 px-5 py-3 text-[11px] text-slate-400">
+          <div className="border-t border-line px-5 py-3 text-[12px] text-muted">
             Menampilkan {filteredAudit.length} dari {state.audit.length}{' '}
             aktivitas · maksimal 500 entri terbaru
           </div>
@@ -310,7 +310,7 @@ export function ReportsPage() {
         }
       >
         {selected && (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+          <div className="rounded-2xl border border-line bg-paper p-3">
             <ShiftReport
               shift={selected}
               settings={state.settings}

@@ -29,7 +29,7 @@ export function ProductGrid({
 }) {
   if (products.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60">
+      <div className="rounded-2xl border border-dashed border-line bg-surface/60">
         <EmptyState
           icon={<PackageSearch className="size-6" />}
           title="Menu tidak ditemukan"
@@ -53,7 +53,7 @@ export function ProductGrid({
             onClick={() => onAdd(product)}
             disabled={isOut}
             className={cn(
-              'group relative flex flex-col rounded-2xl border border-slate-200/80 bg-white p-2.5 text-left shadow-card transition-all duration-150',
+              'group relative flex flex-col rounded-2xl border border-line/80 bg-surface p-2.5 text-left shadow-card transition-all duration-150',
               isOut
                 ? 'cursor-not-allowed opacity-55'
                 : 'hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-lg hover:shadow-primary-500/10 active:translate-y-0',
@@ -77,30 +77,30 @@ export function ProductGrid({
               />
 
               {inCart > 0 && !isOut && (
-                <span className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-primary-500 text-[11px] font-extrabold text-white shadow-md shadow-primary-500/40 animate-pop">
+                <span className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-primary-500 text-[12px] font-semibold text-white shadow-md shadow-primary-500/40 animate-pop">
                   {inCart}
                 </span>
               )}
 
               {isOut && (
-                <span className="absolute inset-x-0 bottom-0 bg-slate-900/75 py-1 text-center text-[10px] font-bold tracking-widest text-white uppercase">
+                <span className="absolute inset-x-0 bottom-0 bg-ink/75 py-1 text-center text-[11px] font-bold tracking-widest text-white uppercase">
                   Habis
                 </span>
               )}
             </div>
 
-            <p className="mt-2.5 line-clamp-2 min-h-[2.5em] text-[13px] leading-snug font-bold text-slate-800">
+            <p className="mt-2.5 line-clamp-2 min-h-[2.5em] text-[14px] leading-snug font-bold text-ink">
               {product.name}
             </p>
 
             <div className="mt-auto flex items-end justify-between gap-2 pt-1.5">
-              <span className="text-sm font-extrabold tracking-tight text-slate-900 tabular-nums">
+              <span className="text-base font-semibold tracking-tight text-ink tabular-nums">
                 {formatIDR(product.price)}
               </span>
               <span
                 className={cn(
-                  'pb-0.5 text-[10px] font-semibold',
-                  isLow ? 'text-amber-600' : 'text-slate-400',
+                  'pb-0.5 text-[11px] font-semibold',
+                  isLow ? 'text-amber-600' : 'text-muted',
                 )}
               >
                 {isOut ? 'Stok habis' : `Stok ${formatNumber(product.stock)}`}

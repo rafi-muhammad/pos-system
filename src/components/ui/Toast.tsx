@@ -72,7 +72,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <div
               key={toast.id}
-              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xl animate-slide-up"
+              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-line/80 bg-surface p-3.5 shadow-xl animate-slide-up"
               role="status"
             >
               <span
@@ -84,9 +84,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <Icon className="size-5" />
               </span>
               <div className="min-w-0 flex-1 pt-0.5">
-                <p className="text-sm font-bold text-slate-900">{toast.title}</p>
+                <p className="text-sm font-bold text-ink">{toast.title}</p>
                 {toast.description && (
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted">
                     {toast.description}
                   </p>
                 )}

@@ -235,8 +235,8 @@ export function DashboardPage() {
               <span
                 className={
                   data.trend >= 0
-                    ? 'inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-600'
-                    : 'inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-1 text-[10px] font-bold text-red-600'
+                    ? 'inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-600'
+                    : 'inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-1 text-[11px] font-bold text-red-600'
                 }
               >
                 {data.trend >= 0 ? (
@@ -248,13 +248,13 @@ export function DashboardPage() {
               </span>
             )}
           </div>
-          <p className="mt-3 text-[11px] font-semibold text-slate-400">
+          <p className="mt-3 text-[12px] font-semibold text-muted">
             Penjualan hari ini
           </p>
-          <p className="mt-0.5 truncate text-[22px] font-extrabold tracking-tight text-slate-900 tabular-nums">
+          <p className="mt-0.5 truncate text-[24px] font-semibold tracking-tight text-ink tabular-nums">
             {formatIDR(data.todayRevenue)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[12px] text-muted">
             {data.trend === null
               ? 'Belum ada data kemarin'
               : 'Dibanding kemarin'}
@@ -265,13 +265,13 @@ export function DashboardPage() {
           <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
             <ReceiptText className="size-5" />
           </span>
-          <p className="mt-3 text-[11px] font-semibold text-slate-400">
+          <p className="mt-3 text-[12px] font-semibold text-muted">
             Transaksi hari ini
           </p>
-          <p className="mt-0.5 text-[22px] font-extrabold tracking-tight text-slate-900 tabular-nums">
+          <p className="mt-0.5 text-[24px] font-semibold tracking-tight text-ink tabular-nums">
             {formatNumber(data.todayCount)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[12px] text-muted">
             {data.weekOrders.length} transaksi dalam 7 hari
           </p>
         </Card>
@@ -280,26 +280,26 @@ export function DashboardPage() {
           <span className="grid size-10 place-items-center rounded-xl bg-sky-50 text-sky-600">
             <TrendingUp className="size-5" />
           </span>
-          <p className="mt-3 text-[11px] font-semibold text-slate-400">
+          <p className="mt-3 text-[12px] font-semibold text-muted">
             Rata-rata basket
           </p>
-          <p className="mt-0.5 truncate text-[22px] font-extrabold tracking-tight text-slate-900 tabular-nums">
+          <p className="mt-0.5 truncate text-[24px] font-semibold tracking-tight text-ink tabular-nums">
             {formatIDR(data.avgBasket)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">Per transaksi</p>
+          <p className="mt-1 text-[12px] text-muted">Per transaksi</p>
         </Card>
 
         <Card className="p-4">
           <span className="grid size-10 place-items-center rounded-xl bg-violet-50 text-violet-600">
             <ShoppingBag className="size-5" />
           </span>
-          <p className="mt-3 text-[11px] font-semibold text-slate-400">
+          <p className="mt-3 text-[12px] font-semibold text-muted">
             Item terjual
           </p>
-          <p className="mt-0.5 text-[22px] font-extrabold tracking-tight text-slate-900 tabular-nums">
+          <p className="mt-0.5 text-[24px] font-semibold tracking-tight text-ink tabular-nums">
             {formatNumber(data.itemsToday)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[12px] text-muted">
             Total item hari ini
           </p>
         </Card>
@@ -312,10 +312,10 @@ export function DashboardPage() {
             description="Omzet harian dari transaksi lunas"
             action={
               <div className="text-right">
-                <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">
                   Total
                 </p>
-                <p className="text-sm font-extrabold text-slate-900 tabular-nums">
+                <p className="text-sm font-semibold text-ink tabular-nums">
                   {formatIDR(data.weekTotal)}
                 </p>
               </div>
@@ -341,7 +341,7 @@ export function DashboardPage() {
                           height: `${Math.max((day.total / maxDay) * 100, 3)}%`,
                         }}
                       >
-                        <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 rounded-md bg-slate-900 px-2 py-1 text-[10px] font-bold whitespace-nowrap text-white opacity-0 transition group-hover:opacity-100">
+                        <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 rounded-md bg-ink px-2 py-1 text-[11px] font-bold whitespace-nowrap text-white opacity-0 transition group-hover:opacity-100">
                           {formatIDR(day.total)}
                         </span>
                       </div>
@@ -350,13 +350,13 @@ export function DashboardPage() {
                       <p
                         className={
                           isToday
-                            ? 'text-[10px] font-bold text-primary-600'
-                            : 'text-[10px] font-semibold text-slate-400'
+                            ? 'text-[11px] font-bold text-primary-600'
+                            : 'text-[11px] font-semibold text-muted'
                         }
                       >
                         {day.label}
                       </p>
-                      <p className="text-[10px] text-slate-300 tabular-nums">
+                      <p className="text-[11px] text-muted/60 tabular-nums">
                         {day.dayNumber}
                       </p>
                     </div>
@@ -365,7 +365,7 @@ export function DashboardPage() {
               })}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-3 text-[12px] text-muted">
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-sm bg-primary-500" />
                 Hari ini
@@ -401,19 +401,19 @@ export function DashboardPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="text-[13px] font-bold text-slate-800">
+                        <p className="text-[14px] font-bold text-ink">
                           {paymentLabels[item.method]}
                         </p>
-                        <p className="text-[13px] font-extrabold text-slate-900 tabular-nums">
+                        <p className="text-[14px] font-semibold text-ink tabular-nums">
                           {formatIDR(item.total)}
                         </p>
                       </div>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[12px] text-muted">
                         {item.count} transaksi · {percent}%
                       </p>
                     </div>
                   </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper">
                     <div
                       className={`h-full rounded-full ${style.bar}`}
                       style={{ width: `${percent}%` }}
@@ -433,11 +433,11 @@ export function DashboardPage() {
             description="Berdasarkan jumlah item terjual 7 hari terakhir"
           />
           {data.topProducts.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-slate-400">
+            <p className="px-5 py-10 text-center text-sm text-muted">
               Belum ada penjualan minggu ini.
             </p>
           ) : (
-            <ul className="divide-y divide-slate-100 px-5">
+            <ul className="divide-y divide-line px-5">
               {data.topProducts.map((product, index) => (
                 <li
                   key={product.productId}
@@ -446,8 +446,8 @@ export function DashboardPage() {
                   <span
                     className={
                       index === 0
-                        ? 'grid size-7 shrink-0 place-items-center rounded-lg bg-primary-500 text-[11px] font-extrabold text-white'
-                        : 'grid size-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-[11px] font-extrabold text-slate-500'
+                        ? 'grid size-7 shrink-0 place-items-center rounded-lg bg-primary-500 text-[12px] font-semibold text-white'
+                        : 'grid size-7 shrink-0 place-items-center rounded-lg bg-paper text-[12px] font-semibold text-muted'
                     }
                   >
                     {index + 1}
@@ -459,14 +459,14 @@ export function DashboardPage() {
                     className="size-9 shrink-0 rounded-lg bg-orange-50 text-base"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-bold text-slate-800">
+                    <p className="truncate text-[14px] font-bold text-ink">
                       {product.name}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[12px] text-muted">
                       {product.qty} terjual
                     </p>
                   </div>
-                  <span className="shrink-0 text-[13px] font-bold text-slate-800 tabular-nums">
+                  <span className="shrink-0 text-[14px] font-bold text-ink tabular-nums">
                     {formatIDR(product.revenue)}
                   </span>
                 </li>
@@ -483,7 +483,7 @@ export function DashboardPage() {
               <button
                 type="button"
                 onClick={() => navigate('/produk')}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-600 hover:text-primary-700"
+                className="inline-flex items-center gap-1 text-[12px] font-bold text-primary-600 hover:text-primary-700"
               >
                 Kelola
                 <ArrowUpRight className="size-3.5" />
@@ -495,15 +495,15 @@ export function DashboardPage() {
               <span className="grid size-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-500">
                 <ShoppingBag className="size-5" />
               </span>
-              <p className="mt-3 text-sm font-semibold text-slate-700">
+              <p className="mt-3 text-sm font-semibold text-ink/80">
                 Semua stok aman
               </p>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-muted">
                 Tidak ada produk yang perlu restock.
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-slate-100 px-5">
+            <ul className="divide-y divide-line px-5">
               {data.lowStock.map((product) => (
                 <li
                   key={product.id}
@@ -513,19 +513,18 @@ export function DashboardPage() {
                     imageId={product.imageId}
                     emoji={product.emoji}
                     alt={product.name}
-                    className="size-9 shrink-0 rounded-lg bg-slate-50 text-base"
+                    className="size-9 shrink-0 rounded-lg bg-paper text-base"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-bold text-slate-800">
+                    <p className="truncate text-[14px] font-bold text-ink">
                       {product.name}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[12px] text-muted">
                       {formatCompact(product.price)}
                     </p>
                   </div>
                   <Badge
                     variant={product.stock === 0 ? 'danger' : 'warning'}
-                    dot
                   >
                     {product.stock === 0
                       ? 'Habis'
@@ -535,8 +534,8 @@ export function DashboardPage() {
               ))}
             </ul>
           )}
-          <div className="border-t border-slate-100 px-5 py-3">
-            <p className="flex items-center gap-1.5 text-[11px] text-slate-400">
+          <div className="border-t border-line px-5 py-3">
+            <p className="flex items-center gap-1.5 text-[12px] text-muted">
               <PackageMinus className="size-3.5" />
               Segera lakukan restock agar menu tetap tersedia.
             </p>
@@ -556,7 +555,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => navigate('/transaksi')}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-600 hover:text-primary-700"
+              className="inline-flex items-center gap-1 text-[12px] font-bold text-primary-600 hover:text-primary-700"
             >
               Lihat semua
               <ArrowUpRight className="size-3.5" />
@@ -565,7 +564,7 @@ export function DashboardPage() {
         />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left">
-            <thead className="bg-slate-50/80 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <thead className="bg-paper/80 text-[11px] font-bold tracking-wider text-muted uppercase">
               <tr>
                 <th className="px-5 py-2.5">No. Transaksi</th>
                 <th className="px-4 py-2.5">Waktu</th>
@@ -574,33 +573,33 @@ export function DashboardPage() {
                 <th className="px-5 py-2.5 text-right">Total</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {scopedOrders.slice(0, 5).map((order) => {
                 const style = methodStyles[order.method]
                 return (
                   <tr
                     key={order.id}
-                    className="transition hover:bg-slate-50/70"
+                    className="transition hover:bg-paper/70"
                   >
-                    <td className="px-5 py-3 text-[13px] font-bold text-slate-800">
+                    <td className="px-5 py-3 text-[14px] font-bold text-ink">
                       {order.number}
                     </td>
-                    <td className="px-4 py-3 text-[12px] text-slate-500">
+                    <td className="px-4 py-3 text-[13px] text-muted">
                       {formatDate(order.createdAt)} ·{' '}
                       {formatTime(order.createdAt)}
                     </td>
-                    <td className="px-4 py-3 text-[12px] text-slate-500">
+                    <td className="px-4 py-3 text-[13px] text-muted">
                       {order.cashier}
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-bold ${style.chip}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-bold ${style.chip}`}
                       >
                         <style.icon className="size-3" />
                         {paymentLabels[order.method]}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-right text-[13px] font-extrabold text-slate-900 tabular-nums">
+                    <td className="px-5 py-3 text-right text-[14px] font-semibold text-ink tabular-nums">
                       {formatIDR(order.total)}
                     </td>
                   </tr>

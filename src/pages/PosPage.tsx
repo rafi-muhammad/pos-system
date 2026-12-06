@@ -135,10 +135,10 @@ export function PosPage() {
               <span className="grid size-14 place-items-center rounded-2xl bg-amber-50 text-amber-500">
                 <LockKeyhole className="size-7" />
               </span>
-              <h2 className="mt-4 text-xl font-extrabold tracking-tight text-slate-900">
+              <h2 className="mt-4 text-xl font-bold tracking-tight text-ink">
                 Shift belum dibuka
               </h2>
-              <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-slate-500">
+              <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted">
                 Hai {user?.name ?? 'Kasir'}, buka kasir dengan mencatat modal
                 awal terlebih dahulu. Setelah shift aktif, pesanan dan
                 pembayaran bisa diproses seperti biasa.
@@ -162,11 +162,11 @@ export function PosPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-              <p className="text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
+            <div className="rounded-2xl border border-line bg-paper/70 p-4">
+              <p className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">
                 Sebelum mulai
               </p>
-              <ul className="mt-2.5 space-y-2.5 text-[12px] leading-relaxed text-slate-600">
+              <ul className="mt-2.5 space-y-2.5 text-[13px] leading-relaxed text-muted">
                 {[
                   'Hitung uang modal awal di laci kasir.',
                   'Catat nominal saat membuka shift.',
@@ -174,7 +174,7 @@ export function PosPage() {
                   'Tutup shift & cetak laporan Z di akhir.',
                 ].map((item, index) => (
                   <li key={item} className="flex gap-2.5">
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-white text-[10px] font-extrabold text-primary-600 ring-1 ring-primary-100">
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-semibold text-primary-600 ring-1 ring-primary-100">
                       {index + 1}
                     </span>
                     {item}
@@ -221,7 +221,7 @@ export function PosPage() {
                     <button
                       type="button"
                       onClick={() => setSearch('')}
-                      className="grid size-6 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                      className="grid size-6 place-items-center rounded-md text-muted hover:bg-paper hover:text-muted"
                       aria-label="Hapus pencarian"
                     >
                       <X className="size-3.5" />
@@ -231,7 +231,7 @@ export function PosPage() {
               />
             </div>
             <div className="hidden shrink-0 items-center gap-2 sm:flex">
-              <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-[11px] font-bold text-primary-700">
+              <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-[12px] font-bold text-primary-700">
                 <Sparkles className="size-3.5" />
                 {products.filter((product) => product.active).length} menu aktif
               </span>
@@ -243,20 +243,20 @@ export function PosPage() {
               type="button"
               onClick={() => setCategory('all')}
               className={cn(
-                'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition',
+                'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition',
                 category === 'all'
                   ? 'border-primary-500 bg-primary-500 text-white shadow-sm shadow-primary-500/30'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-primary-200 hover:text-primary-700',
+                  : 'border-line bg-surface text-muted hover:border-primary-200 hover:text-primary-700',
               )}
             >
               <span>🍽️</span>
               Semua
               <span
                 className={cn(
-                  'rounded-full px-1.5 text-[10px] font-bold',
+                  'rounded-full px-1.5 text-[11px] font-bold',
                   category === 'all'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-100 text-slate-500',
+                    ? 'bg-surface/20 text-white'
+                    : 'bg-paper text-muted',
                 )}
               >
                 {products.filter((product) => product.active).length}
@@ -271,10 +271,10 @@ export function PosPage() {
                   type="button"
                   onClick={() => setCategory(item.id)}
                   className={cn(
-                    'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition',
+                    'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition',
                     active
                       ? 'border-primary-500 bg-primary-500 text-white shadow-sm shadow-primary-500/30'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-primary-200 hover:text-primary-700',
+                      : 'border-line bg-surface text-muted hover:border-primary-200 hover:text-primary-700',
                   )}
                 >
                   <CategoryThumb
@@ -282,17 +282,17 @@ export function PosPage() {
                     icon={item.icon}
                     alt={item.name}
                     className={cn(
-                      'size-5 rounded-full text-[13px]',
-                      active ? 'bg-white/20' : 'bg-slate-100',
+                      'size-5 rounded-full text-[14px]',
+                      active ? 'bg-surface/20' : 'bg-paper',
                     )}
                   />
                   {item.name}
                   <span
                     className={cn(
-                      'rounded-full px-1.5 text-[10px] font-bold',
+                      'rounded-full px-1.5 text-[11px] font-bold',
                       active
-                        ? 'bg-white/20 text-white'
-                        : 'bg-slate-100 text-slate-500',
+                        ? 'bg-surface/20 text-white'
+                        : 'bg-paper text-muted',
                     )}
                   >
                     {categoryCounts[item.id] ?? 0}
@@ -319,17 +319,17 @@ export function PosPage() {
       </div>
 
       {cart.lines.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-8px_30px_-20px_rgba(15,23,42,0.5)] backdrop-blur xl:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-8px_30px_-20px_rgba(15,23,42,0.5)] backdrop-blur xl:hidden">
           <div className="mx-auto flex max-w-xl items-center gap-3">
             <div className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-600">
               <ShoppingBasket className="size-5" />
-              <span className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-primary-500 px-1 text-[10px] font-extrabold text-white">
+              <span className="absolute -top-1.5 -right-1.5 grid min-w-5 place-items-center rounded-full bg-primary-500 px-1 text-[11px] font-semibold text-white">
                 {count}
               </span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] text-slate-500">{count} item</p>
-              <p className="text-base font-extrabold text-slate-900 tabular-nums">
+              <p className="text-[12px] text-muted">{count} item</p>
+              <p className="text-base font-semibold text-ink tabular-nums">
                 {formatIDR(totals.total)}
               </p>
             </div>

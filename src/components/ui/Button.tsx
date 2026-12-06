@@ -20,21 +20,21 @@ const variants: Record<Variant, string> = {
   primary:
     'bg-primary-500 text-white shadow-sm shadow-primary-500/30 hover:bg-primary-600 hover:shadow-md hover:shadow-primary-500/30',
   secondary:
-    'border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50',
-  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+    'border border-line bg-surface text-ink/80 shadow-sm hover:border-line hover:bg-paper',
+  ghost: 'text-muted hover:bg-paper hover:text-ink',
   soft: 'bg-primary-50 text-primary-700 hover:bg-primary-100',
   danger:
     'bg-red-600 text-white shadow-sm shadow-red-600/25 hover:bg-red-700',
   dangerOutline:
-    'border border-red-200 bg-white text-red-600 shadow-sm hover:border-red-300 hover:bg-red-50',
-  dangerGhost: 'text-slate-400 hover:bg-red-50 hover:text-red-600',
-  dark: 'bg-slate-900 text-white shadow-sm hover:bg-slate-800',
+    'border border-red-200 bg-surface text-red-600 shadow-sm hover:border-red-300 hover:bg-red-50',
+  dangerGhost: 'text-muted hover:bg-red-50 hover:text-red-600',
+  dark: 'bg-ink text-white shadow-sm hover:bg-ink',
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'h-9 px-3 text-[13px]',
+  sm: 'h-9 px-3 text-[14px]',
   md: 'h-10 px-4 text-sm',
-  lg: 'h-12 rounded-2xl px-5 text-[15px]',
+  lg: 'h-12 rounded-2xl px-5 text-[16px]',
   icon: 'size-10',
 }
 

@@ -16,9 +16,9 @@ import { Receipt } from '../pos/Receipt'
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-1.5 text-[13px]">
-      <span className="text-slate-500">{label}</span>
-      <span className="font-semibold text-slate-800">{value}</span>
+    <div className="flex items-center justify-between gap-3 py-1.5 text-[14px]">
+      <span className="text-muted">{label}</span>
+      <span className="font-semibold text-ink">{value}</span>
     </div>
   )
 }
@@ -113,7 +113,6 @@ export function OrderDetailDrawer({
             <div className="flex flex-wrap items-center gap-2">
               <Badge
                 variant={order.status === 'paid' ? 'success' : 'danger'}
-                dot
               >
                 {order.status === 'paid' ? 'Lunas' : 'Refund'}
               </Badge>
@@ -123,7 +122,7 @@ export function OrderDetailDrawer({
               </Badge>
             </div>
 
-            <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200 px-4 py-2">
+            <div className="divide-y divide-line rounded-2xl border border-line px-4 py-2">
               <DetailRow label="Kasir" value={order.cashier} />
               <DetailRow
                 label="Metode"
@@ -153,8 +152,8 @@ export function OrderDetailDrawer({
                 />
               )}
               <div className="flex items-center justify-between gap-3 py-2.5">
-                <span className="text-sm font-bold text-slate-900">Total</span>
-                <span className="text-lg font-extrabold text-primary-600 tabular-nums">
+                <span className="text-sm font-bold text-ink">Total</span>
+                <span className="text-lg font-semibold text-primary-600 tabular-nums">
                   {formatIDR(order.total)}
                 </span>
               </div>
@@ -173,14 +172,14 @@ export function OrderDetailDrawer({
             </div>
 
             <div>
-              <p className="mb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+              <p className="mb-2 text-[12px] font-bold tracking-wider text-muted uppercase">
                 Item pesanan
               </p>
               <ul className="space-y-2">
                 {order.lines.map((line, index) => (
                   <li
                     key={`${line.productId}-${index}`}
-                    className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-white p-2.5"
+                    className="flex items-start gap-3 rounded-xl border border-line/80 bg-surface p-2.5"
                   >
                     <ProductThumb
                       imageId={line.imageId}
@@ -189,15 +188,15 @@ export function OrderDetailDrawer({
                       className="size-9 shrink-0 rounded-lg text-base"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-bold text-slate-800">
+                      <p className="text-[14px] font-bold text-ink">
                         {line.name}
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[12px] text-muted">
                         {line.qty} × {formatIDR(line.price)}
                         {line.note ? ` · ${line.note}` : ''}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[13px] font-bold text-slate-800 tabular-nums">
+                    <span className="shrink-0 text-[14px] font-bold text-ink tabular-nums">
                       {formatIDR(line.price * line.qty)}
                     </span>
                   </li>
@@ -206,10 +205,10 @@ export function OrderDetailDrawer({
             </div>
 
             <div>
-              <p className="mb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+              <p className="mb-2 text-[12px] font-bold tracking-wider text-muted uppercase">
                 Pratinjau struk
               </p>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+              <div className="rounded-2xl border border-line bg-paper p-3">
                 <Receipt order={order} settings={state.settings} />
               </div>
             </div>
@@ -226,7 +225,7 @@ export function OrderDetailDrawer({
           description={
             <>
               Dana sebesar{' '}
-              <strong className="text-slate-700">
+              <strong className="text-ink/80">
                 {formatIDR(order.total)}
               </strong>{' '}
               akan dikembalikan dan stok produk dipulihkan. Tindakan ini tidak

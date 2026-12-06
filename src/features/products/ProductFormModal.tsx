@@ -220,7 +220,7 @@ export function ProductFormModal({
             event.preventDefault()
             handleFile(event.dataTransfer.files[0])
           }}
-          className="flex items-center gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-3"
+          className="flex items-center gap-4 rounded-2xl border border-dashed border-line bg-paper/60 p-3"
         >
           <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-orange-50 to-amber-100 text-4xl">
             {preview ? (
@@ -244,11 +244,11 @@ export function ProductFormModal({
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold text-slate-800">
+            <p className="text-[14px] font-semibold text-ink">
               Foto produk{' '}
-              <span className="font-medium text-slate-400">(opsional)</span>
+              <span className="font-medium text-muted">(opsional)</span>
             </p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
               Tarik & lepas gambar, atau pilih file. JPG/PNG/WebP maks. 5 MB —
               server mengompres otomatis.
             </p>
@@ -277,7 +277,7 @@ export function ProductFormModal({
               )}
             </div>
             {imageError && (
-              <p className="mt-1.5 text-[11px] font-semibold text-red-600">
+              <p className="mt-1.5 text-[12px] font-semibold text-red-600">
                 {imageError}
               </p>
             )}
@@ -390,12 +390,12 @@ export function ProductFormModal({
           </Field>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <div className="flex items-center justify-between rounded-xl border border-line bg-paper px-4 py-3">
           <div>
-            <p className="text-[13px] font-semibold text-slate-800">
+            <p className="text-[14px] font-semibold text-ink">
               Tampilkan di kasir
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               Produk nonaktif tidak muncul di halaman kasir.
             </p>
           </div>
@@ -411,7 +411,7 @@ export function ProductFormModal({
             'flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs',
             price > 0
               ? 'bg-primary-50 text-primary-800'
-              : 'bg-slate-50 text-slate-500',
+              : 'bg-paper text-muted',
           )}
         >
           <span className="flex items-center gap-1.5 font-semibold">

@@ -5,18 +5,40 @@
     "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
 
-  /* Primary — orange */
-  --color-primary-50: #fff7ed;
-  --color-primary-100: #ffedd5;
-  --color-primary-200: #fed7aa;
-  --color-primary-300: #fdba74;
-  --color-primary-400: #fb923c;
-  --color-primary-500: #f97316;
-  --color-primary-600: #ea580c;
-  --color-primary-700: #c2410c;
-  --color-primary-800: #9a3412;
-  --color-primary-900: #7c2d12;
-  --color-primary-950: #431407;
+  /* Skala teks naik satu tingkat, line-height ikut menyesuaikan */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.6875rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 2.0625rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+
+  /* Primary — oranye logo */
+  --color-primary-50: #fff4ed;
+  --color-primary-100: #ffe5d5;
+  --color-primary-200: #ffc8a8;
+  --color-primary-300: #fda477;
+  --color-primary-400: #f88348;
+  --color-primary-500: #f26a21;
+  --color-primary-600: #d95412;
+  --color-primary-700: #b4410d;
+  --color-primary-800: #91350d;
+  --color-primary-900: #762d0d;
+  --color-primary-950: #401505;
+
+  --color-ink: #1b1916;
+  --color-paper: #f6f5f2;
+  --color-surface: #ffffff;
+  --color-line: #dedbd4;
+  --color-muted: #6b665d;
 
   --shadow-card:
     0 1px 2px 0 rgb(15 23 42 / 0.04), 0 12px 32px -18px rgb(15 23 42 / 0.2);
@@ -86,9 +108,15 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-800 antialiased;
+    @apply bg-paper text-ink antialiased;
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   ::selection {
@@ -108,7 +136,7 @@
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-color: #dedbd4 transparent;
   }
 
   *::-webkit-scrollbar {

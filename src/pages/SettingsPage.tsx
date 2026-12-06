@@ -356,7 +356,7 @@ export function SettingsPage() {
                 </Field>
               </div>
 
-              <div className="flex items-start gap-2 rounded-xl bg-primary-50 px-4 py-3 text-[11px] leading-relaxed text-primary-800">
+              <div className="flex items-start gap-2 rounded-xl bg-primary-50 px-4 py-3 text-[12px] leading-relaxed text-primary-800">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0" />
                 <p>
                   Perubahan pajak dan biaya layanan berlaku untuk transaksi
@@ -366,7 +366,7 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row sm:justify-end">
+            <div className="flex flex-col-reverse gap-2 border-t border-line bg-paper/60 px-5 py-4 sm:flex-row sm:justify-end">
               <Button variant="secondary" onClick={() => setDraft({ ...state.settings })}>
                 Batalkan Perubahan
               </Button>
@@ -388,18 +388,18 @@ export function SettingsPage() {
                 </Button>
               }
             />
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-line">
               {state.users.map((entry) => (
                 <li
                   key={entry.id}
                   className="flex items-center gap-3 px-5 py-4"
                 >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-[11px] font-extrabold text-slate-500">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-paper text-[12px] font-semibold text-muted">
                     {initials(entry.name)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="truncate text-[13px] font-bold text-slate-800">
+                      <p className="truncate text-[14px] font-bold text-ink">
                         {entry.name}
                       </p>
                       <Badge
@@ -414,7 +414,7 @@ export function SettingsPage() {
                         <Badge variant="success">Anda</Badge>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[12px] text-muted">
                       @{entry.username}
                     </p>
                   </div>
@@ -448,7 +448,7 @@ export function SettingsPage() {
                 </li>
               ))}
             </ul>
-            <div className="flex items-start gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-[11px] leading-relaxed text-slate-500">
+            <div className="flex items-start gap-2 border-t border-line bg-paper/60 px-5 py-3 text-[12px] leading-relaxed text-muted">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-500" />
               <p>
                 PIN disimpan sebagai hash Argon2id di server. Akun yang sudah
@@ -464,7 +464,7 @@ export function SettingsPage() {
               description="Kembalikan seluruh data demo ke kondisi awal."
             />
             <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-md text-xs leading-relaxed text-slate-500">
+              <p className="max-w-md text-xs leading-relaxed text-muted">
                 Semua produk, riwayat transaksi, dan pengaturan yang kamu buat
                 akan dihapus dan diganti data contoh.
               </p>
@@ -479,7 +479,7 @@ export function SettingsPage() {
             </div>
           </Card>
 
-          <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[11px] leading-relaxed text-slate-500 shadow-card">
+          <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-surface px-4 py-3 text-[12px] leading-relaxed text-muted shadow-card">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-500" />
             <p>
               Aplikasi ini berjalan lokal dengan database SQLite di server.
@@ -496,7 +496,7 @@ export function SettingsPage() {
           />
           <div className="px-4 py-4">
             {previewOrder ? (
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+              <div className="rounded-2xl border border-line bg-paper p-3">
                 <Receipt order={previewOrder} settings={draft} />
               </div>
             ) : (
@@ -581,8 +581,8 @@ export function SettingsPage() {
 
             {editingUser && (
               <Field label="Status akun">
-                <div className="flex h-11 items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 shadow-sm">
-                  <span className="text-sm font-semibold text-slate-700">
+                <div className="flex h-11 items-center justify-between rounded-xl border border-line bg-surface px-3.5 shadow-sm">
+                  <span className="text-sm font-semibold text-ink/80">
                     {userDraft.active ? 'Aktif' : 'Nonaktif'}
                   </span>
                   <Switch
@@ -649,7 +649,7 @@ export function SettingsPage() {
           </div>
 
           {userError && (
-            <p className="rounded-xl bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-600">
+            <p className="rounded-xl bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">
               {userError}
             </p>
           )}

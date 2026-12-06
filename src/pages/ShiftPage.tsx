@@ -55,11 +55,11 @@ function StatCard({
       <span className={`grid size-9 place-items-center rounded-xl ${tone}`}>
         <Icon className="size-4.5" />
       </span>
-      <p className="mt-2.5 text-[11px] font-semibold text-slate-400">{label}</p>
-      <p className="truncate text-lg font-extrabold tracking-tight text-slate-900 tabular-nums">
+      <p className="mt-2.5 text-[12px] font-semibold text-muted">{label}</p>
+      <p className="truncate text-lg font-semibold tracking-tight text-ink tabular-nums">
         {value}
       </p>
-      {hint && <p className="mt-0.5 text-[10px] text-slate-400">{hint}</p>}
+      {hint && <p className="mt-0.5 text-[11px] text-muted">{hint}</p>}
     </Card>
   )
 }
@@ -165,33 +165,33 @@ export function ShiftPage() {
           <div className="space-y-4">
             <Card className="overflow-hidden">
               <div className="bg-gradient-to-br from-slate-900 to-slate-800 px-5 py-4 text-white">
-                <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-white/60 uppercase">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-white/60 uppercase">
                   <LockKeyhole className="size-3.5" />
                   Status kasir
                 </p>
-                <p className="mt-1.5 text-lg font-extrabold">
+                <p className="mt-1.5 text-lg font-semibold">
                   Belum ada shift aktif
                 </p>
-                <p className="mt-1 text-[11px] text-white/60">
+                <p className="mt-1 text-[12px] text-white/60">
                   Pembayaran di halaman kasir dikunci sampai shift dibuka.
                 </p>
               </div>
-              <div className="space-y-2.5 px-5 py-4 text-[12px]">
+              <div className="space-y-2.5 px-5 py-4 text-[13px]">
                 <div className="flex justify-between gap-3">
-                  <span className="text-slate-500">Kasir</span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="text-muted">Kasir</span>
+                  <span className="font-semibold text-ink">
                     {user?.name}
                   </span>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <span className="text-slate-500">Tanggal</span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="text-muted">Tanggal</span>
+                  <span className="font-semibold text-ink">
                     {formatDate(new Date())}
                   </span>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <span className="text-slate-500">Shift berikutnya</span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="text-muted">Shift berikutnya</span>
+                  <span className="font-semibold text-ink">
                     {`S-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}${String(new Date().getDate()).padStart(2, '0')}-XX`}
                   </span>
                 </div>
@@ -200,15 +200,15 @@ export function ShiftPage() {
 
             {history[0] && (
               <Card className="p-4">
-                <p className="text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">
+                <p className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">
                   Shift terakhir
                 </p>
                 <div className="mt-2 flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[13px] font-bold text-slate-800">
+                    <p className="text-[14px] font-bold text-ink">
                       {history[0].code}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[12px] text-muted">
                       {formatDate(history[0].openedAt)} ·{' '}
                       {shiftDuration(history[0].openedAt, history[0].closedAt)}
                     </p>
@@ -231,14 +231,14 @@ export function ShiftPage() {
         {history.length > 0 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-bold text-slate-900">
+              <h2 className="text-[16px] font-bold text-ink">
                 Riwayat shift
               </h2>
               {isOwner && (
                 <button
                   type="button"
                   onClick={() => navigate('/laporan')}
-                  className="text-[11px] font-bold text-primary-600 hover:text-primary-700"
+                  className="text-[12px] font-bold text-primary-600 hover:text-primary-700"
                 >
                   Lihat semua
                 </button>
@@ -270,7 +270,7 @@ export function ShiftPage() {
           }
         >
           {historyShift && (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+            <div className="rounded-2xl border border-line bg-paper p-3">
               <ShiftReport
                 shift={historyShift}
                 settings={state.settings}
@@ -298,7 +298,7 @@ export function ShiftPage() {
           }
         >
           {reportShift && (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+            <div className="rounded-2xl border border-line bg-paper p-3">
               <ShiftReport
                 shift={reportShift}
                 settings={state.settings}
@@ -334,27 +334,27 @@ export function ShiftPage() {
       <Card className="overflow-hidden border-0 bg-gradient-to-br from-slate-900 via-slate-900 to-primary-900 text-white">
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] text-white/50 uppercase">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.16em] text-white/50 uppercase">
               <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
               Shift berjalan
             </p>
-            <p className="mt-1.5 text-2xl font-extrabold tracking-tight">
+            <p className="mt-1.5 text-2xl font-semibold tracking-tight">
               {openShift.code}
             </p>
-            <p className="mt-1 text-[12px] text-white/60">
+            <p className="mt-1 text-[13px] text-white/60">
               {openShift.cashierName} · dibuka{' '}
               {formatTime(openShift.openedAt)} ·{' '}
               {shiftDuration(openShift.openedAt)}
             </p>
           </div>
-          <div className="rounded-2xl bg-white/10 px-5 py-4 backdrop-blur">
-            <p className="text-[10px] font-bold tracking-wide text-white/50 uppercase">
+          <div className="rounded-2xl bg-surface/10 px-5 py-4 backdrop-blur">
+            <p className="text-[11px] font-bold tracking-wide text-white/50 uppercase">
               Kas seharusnya
             </p>
-            <p className="mt-0.5 text-2xl font-extrabold tabular-nums">
+            <p className="mt-0.5 text-2xl font-semibold tabular-nums">
               {formatIDR(expected)}
             </p>
-            <p className="mt-0.5 text-[10px] text-white/50">
+            <p className="mt-0.5 text-[11px] text-white/50">
               {movements.length} pergerakan kas
             </p>
           </div>
@@ -422,12 +422,12 @@ export function ShiftPage() {
               title="Ringkasan shift"
               description="Perhitungan kas sebelum tutup"
               action={
-                <span className="grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-500">
+                <span className="grid size-10 place-items-center rounded-xl bg-paper text-muted">
                   <CircleDollarSign className="size-5" />
                 </span>
               }
             />
-            <div className="space-y-1.5 px-5 py-4 text-[12px]">
+            <div className="space-y-1.5 px-5 py-4 text-[13px]">
               {[
                 ['Penjualan tunai', totals?.cashSales ?? 0],
                 ['Penjualan kartu', totals?.cardSales ?? 0],
@@ -437,28 +437,28 @@ export function ShiftPage() {
                 ['Kas keluar', -(totals?.cashOut ?? 0)],
               ].map(([label, value]) => (
                 <div key={String(label)} className="flex justify-between gap-3">
-                  <span className="text-slate-500">{label}</span>
-                  <span className="font-semibold text-slate-700 tabular-nums">
+                  <span className="text-muted">{label}</span>
+                  <span className="font-semibold text-ink/80 tabular-nums">
                     {formatIDR(Number(value))}
                   </span>
                 </div>
               ))}
-              <div className="mt-2 flex justify-between gap-3 border-t border-dashed border-slate-300 pt-2">
-                <span className="font-bold text-slate-700">
+              <div className="mt-2 flex justify-between gap-3 border-t border-dashed border-line pt-2">
+                <span className="font-bold text-ink/80">
                   Kas seharusnya
                 </span>
-                <span className="font-extrabold text-slate-900 tabular-nums">
+                <span className="font-semibold text-ink tabular-nums">
                   {formatIDR(expected)}
                 </span>
               </div>
-              <div className="flex justify-between gap-3 text-[11px]">
-                <span className="text-slate-400">Total omzet shift</span>
-                <span className="font-semibold text-slate-600 tabular-nums">
+              <div className="flex justify-between gap-3 text-[12px]">
+                <span className="text-muted">Total omzet shift</span>
+                <span className="font-semibold text-muted tabular-nums">
                   {formatIDR(totals?.grossSales ?? 0)}
                 </span>
               </div>
             </div>
-            <div className="border-t border-slate-100 px-5 py-4">
+            <div className="border-t border-line px-5 py-4">
               <Button
                 variant="dark"
                 className="w-full"
@@ -467,14 +467,14 @@ export function ShiftPage() {
                 <ReceiptText className="size-4" />
                 Tutup & Cetak Z
               </Button>
-              <p className="mt-2 flex items-center justify-center gap-1.5 text-[10px] text-slate-400">
+              <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-muted">
                 <Clock3 className="size-3" />
                 Shift berjalan {shiftDuration(openShift.openedAt)}
               </p>
             </div>
           </Card>
 
-          <div className="flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[11px] leading-relaxed text-slate-500 shadow-card">
+          <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-surface px-4 py-3 text-[12px] leading-relaxed text-muted shadow-card">
             <LockKeyhole className="mt-0.5 size-4 shrink-0 text-emerald-500" />
             <p>
               Setiap pergerakan kas dan penutupan shift tercatat di laporan
@@ -487,14 +487,14 @@ export function ShiftPage() {
       {history.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-bold text-slate-900">
+            <h2 className="text-[16px] font-bold text-ink">
               Riwayat shift
             </h2>
             {isOwner && (
               <button
                 type="button"
                 onClick={() => navigate('/laporan')}
-                className="text-[11px] font-bold text-primary-600 hover:text-primary-700"
+                className="text-[12px] font-bold text-primary-600 hover:text-primary-700"
               >
                 Lihat semua
               </button>
@@ -535,7 +535,7 @@ export function ShiftPage() {
         }
       >
         {reportShift && (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+          <div className="rounded-2xl border border-line bg-paper p-3">
             <ShiftReport
               shift={reportShift}
               settings={state.settings}
@@ -563,7 +563,7 @@ export function ShiftPage() {
         }
       >
         {historyShift && (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+          <div className="rounded-2xl border border-line bg-paper p-3">
             <ShiftReport
               shift={historyShift}
               settings={state.settings}

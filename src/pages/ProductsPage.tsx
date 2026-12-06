@@ -139,7 +139,7 @@ export function ProductsPage() {
               </Button>
             </>
           ) : (
-            <Badge variant="warning" dot>
+            <Badge variant="warning">
               Hanya baca
             </Badge>
           )
@@ -183,10 +183,10 @@ export function ProductsPage() {
               <item.icon className="size-4 sm:size-5" />
             </span>
             <div className="min-w-0 w-full">
-              <p className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">
+              <p className="text-[11px] font-semibold text-muted sm:text-[12px]">
                 {item.label}
               </p>
-              <p className="truncate text-[15px] font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-lg">
+              <p className="truncate text-[16px] font-semibold tracking-tight text-ink tabular-nums sm:text-lg">
                 {item.value}
               </p>
             </div>
@@ -195,7 +195,7 @@ export function ProductsPage() {
       </div>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center">
           <div className="flex-1">
             <Input
               icon={Search}
@@ -242,7 +242,7 @@ export function ProductsPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left">
-            <thead className="bg-slate-50/80 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+            <thead className="bg-paper/80 text-[11px] font-bold tracking-wider text-muted uppercase">
               <tr>
                 <th className="px-5 py-3">Produk</th>
                 <th className="px-4 py-3">Kategori</th>
@@ -252,7 +252,7 @@ export function ProductsPage() {
                 <th className="px-5 py-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {filtered.map((product) => {
                 const categoryInfo = categories.find(
                   (item) => item.id === product.categoryId,
@@ -260,7 +260,7 @@ export function ProductsPage() {
                 return (
                   <tr
                     key={product.id}
-                    className="transition hover:bg-slate-50/70"
+                    className="transition hover:bg-paper/70"
                   >
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
@@ -271,45 +271,45 @@ export function ProductsPage() {
                           className="size-10 shrink-0 rounded-xl text-lg"
                         />
                         <div className="min-w-0">
-                          <p className="truncate text-[13px] font-bold text-slate-800">
+                          <p className="truncate text-[14px] font-bold text-ink">
                             {product.name}
                           </p>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[12px] text-muted">
                             {product.sku}
                           </p>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 text-[12px] font-semibold text-muted">
                         <CategoryThumb
                           imageId={categoryInfo?.imageId}
                           icon={categoryInfo?.icon ?? '🍽️'}
                           alt={categoryInfo?.name}
-                          className="size-4 rounded text-[11px]"
+                          className="size-4 rounded text-[12px]"
                         />
                         {categoryInfo?.name ?? 'Tanpa kategori'}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-[13px] font-bold text-slate-800 tabular-nums">
+                      <p className="text-[14px] font-bold text-ink tabular-nums">
                         {formatIDR(product.price)}
                       </p>
-                      <p className="text-[11px] text-slate-400 tabular-nums">
+                      <p className="text-[12px] text-muted tabular-nums">
                         Modal {formatIDR(product.cost)}
                       </p>
                     </td>
                     <td className="px-4 py-3">
                       {product.stock === 0 ? (
-                        <Badge variant="danger" dot>
+                        <Badge variant="danger">
                           Habis
                         </Badge>
                       ) : product.stock <= 5 ? (
-                        <Badge variant="warning" dot>
+                        <Badge variant="warning">
                           {product.stock} tersisa
                         </Badge>
                       ) : (
-                        <span className="text-[13px] font-semibold text-slate-600 tabular-nums">
+                        <span className="text-[14px] font-semibold text-muted tabular-nums">
                           {formatNumber(product.stock)} pcs
                         </span>
                       )}
@@ -317,7 +317,6 @@ export function ProductsPage() {
                     <td className="px-4 py-3">
                       <Badge
                         variant={product.active ? 'success' : 'neutral'}
-                        dot
                       >
                         {product.active ? 'Aktif' : 'Nonaktif'}
                       </Badge>
@@ -328,7 +327,7 @@ export function ProductsPage() {
                           <button
                             type="button"
                             onClick={() => openEdit(product)}
-                            className="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-primary-50 hover:text-primary-600"
+                            className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-primary-50 hover:text-primary-600"
                             aria-label={`Ubah ${product.name}`}
                           >
                             <Pencil className="size-4" />
@@ -336,14 +335,14 @@ export function ProductsPage() {
                           <button
                             type="button"
                             onClick={() => setDeleting(product)}
-                            className="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-500"
+                            className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-red-50 hover:text-red-500"
                             aria-label={`Hapus ${product.name}`}
                           >
                             <Trash2 className="size-4" />
                           </button>
                         </div>
                       ) : (
-                        <p className="text-right text-[11px] font-semibold text-slate-400">
+                        <p className="text-right text-[12px] font-semibold text-muted">
                           Owner only
                         </p>
                       )}
@@ -371,7 +370,7 @@ export function ProductsPage() {
           )}
         </div>
 
-        <div className="flex flex-col gap-1 border-t border-slate-100 px-5 py-3 text-[11px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1 border-t border-line px-5 py-3 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
           <span>
             Menampilkan {filtered.length} dari {products.length} produk
           </span>
@@ -401,7 +400,7 @@ export function ProductsPage() {
         title="Hapus produk ini?"
         description={
           <>
-            <strong className="text-slate-700">{deleting?.name}</strong> akan
+            <strong className="text-ink/80">{deleting?.name}</strong> akan
             dihapus dari katalog dan keranjang aktif. Riwayat transaksi tetap
             tersimpan.
           </>

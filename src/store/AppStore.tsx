@@ -659,11 +659,13 @@ export function AppGate({ children }: { children: ReactNode }) {
   const { state } = useApp()
   if (!state.ready) {
     return (
-      <div className="grid min-h-svh place-items-center bg-slate-50">
-        <div className="flex flex-col items-center gap-3 text-slate-500">
-          <span className="grid size-12 place-items-center rounded-2xl bg-white text-2xl shadow-card">
-            🍽️
-          </span>
+      <div className="grid min-h-svh place-items-center bg-paper">
+        <div className="flex flex-col items-center gap-3 text-muted">
+          <img
+            src="/logo.png"
+            alt=""
+            className="size-12 rounded-2xl shadow-card"
+          />
           <p className="text-sm font-semibold">Menyambungkan ke server kasir…</p>
         </div>
       </div>

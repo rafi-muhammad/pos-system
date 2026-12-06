@@ -21,12 +21,12 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className={cn(
         'relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 disabled:opacity-50',
-        checked ? 'bg-primary-500' : 'bg-slate-200',
+        checked ? 'bg-primary-500' : 'bg-line',
       )}
     >
       <span
         className={cn(
-          'inline-block size-4.5 rounded-full bg-white shadow transition-transform',
+          'inline-block size-4.5 rounded-full bg-surface shadow transition-transform',
           checked ? 'translate-x-[21px]' : 'translate-x-[3px]',
         )}
       />

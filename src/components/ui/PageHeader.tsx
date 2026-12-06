@@ -23,15 +23,15 @@ export function PageHeader({
     >
       <div className="min-w-0">
         {eyebrow && (
-          <p className="text-[11px] font-bold tracking-[0.16em] text-primary-600 uppercase">
+          <p className="text-[12px] font-bold tracking-[0.16em] text-primary-600 uppercase">
             {eyebrow}
           </p>
         )}
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[30px]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">{description}</p>
+          <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>
         )}
       </div>
       {actions && (
