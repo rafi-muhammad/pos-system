@@ -104,34 +104,41 @@ export function LoginPage() {
   return (
     <div className="grid min-h-svh bg-paper lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
-      <section className="relative hidden overflow-hidden bg-primary-600 p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
+      <section className="relative hidden overflow-hidden bg-ink p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
+        <img
+          src="/login-hero.jpg"
+          alt="Suasana ruang makan Warung Nusantara"
+          className="absolute inset-0 size-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/65 to-ink/35" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/20 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink/60 to-transparent" />
+
         <div className="relative flex items-center gap-3">
-          <div className="grid size-12 place-items-center rounded-2xl bg-surface p-1.5">
+          <div className="grid size-12 place-items-center rounded-2xl bg-white/95 p-1.5 shadow-lg shadow-black/20">
             <img src="/logo.png" alt="" className="size-full rounded-lg" />
           </div>
           <div>
-            <p className="text-[16px] leading-tight font-[650] tracking-tight">
+            <p className="text-[16px] leading-tight font-[650] tracking-tight drop-shadow-sm">
               {state.settings.storeName}
             </p>
             <p className="text-[12px] text-white/70">POS Kasir · Demo</p>
           </div>
         </div>
 
-        <div className="relative max-w-md">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-surface/15 px-3 py-1 text-[12px] font-bold tracking-wide uppercase backdrop-blur">
-            <ShieldCheck className="size-3.5" />
+        <div className="relative max-w-lg">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[12px] font-bold tracking-wide uppercase backdrop-blur-md">
+            <ShieldCheck className="size-3.5 text-primary-300" />
             Akses berbasis peran
           </p>
-          <h1 className="mt-5 text-4xl leading-[1.1] font-bold tracking-tight xl:text-5xl">
-            Satu aplikasi,
+          <h1 className="mt-6 text-4xl leading-[1.05] font-bold tracking-tight text-white xl:text-[3.25rem]">
+            Satu layar untuk
             <br />
-            kendali penuh
-            <br />
-            di tangan owner.
+            seluruh meja.
           </h1>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/80">
-            Kasir fokus melayani transaksi. Owner memegang data produk, harga,
-            laporan, dan persetujuan tindakan sensitif.
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/75">
+            Dari pesanan pertama sampai tutup buku—kasir melayani, owner
+            memegang kendali.
           </p>
 
           <div className="mt-8 grid gap-2.5 sm:grid-cols-2">
@@ -149,19 +156,23 @@ export function LoginPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-white/15 bg-surface/10 p-4 backdrop-blur-sm"
+                className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.08] p-4 backdrop-blur-md"
               >
-                <item.icon className="size-5 text-white/90" />
-                <p className="mt-2 text-sm font-bold">{item.title}</p>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-white/70">
-                  {item.body}
-                </p>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-primary-200">
+                  <item.icon className="size-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-bold">{item.title}</p>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-white/65">
+                    {item.body}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
         </div>
 
-        <p className="relative text-[12px] text-white/60">
+        <p className="relative text-[12px] text-white/55">
           © {new Date().getFullYear()} {state.settings.storeName} · Data demo
           tersimpan di browser
         </p>

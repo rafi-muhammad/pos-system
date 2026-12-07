@@ -87,7 +87,7 @@ function NavSection({
               'group flex items-center gap-3 rounded-xl py-2.5 text-sm font-semibold transition-all duration-150',
               collapsed ? 'justify-center px-0' : 'px-3',
               isActive
-                ? 'bg-primary-500 text-white shadow-md shadow-primary-500/30'
+                ? 'bg-espresso/90 text-white shadow-sm shadow-black/10'
                 : 'text-muted hover:bg-paper/80 hover:text-ink',
             )
           }
@@ -171,7 +171,7 @@ export function SidebarContent({
           onClick={onNavigate}
           title={collapsed ? 'Shift & Kas' : undefined}
           className={cn(
-            'flex items-center gap-2.5 rounded-2xl bg-ink p-2.5 text-white transition hover:bg-ink',
+            'flex items-center gap-2.5 rounded-2xl bg-espresso/90 p-2.5 text-white transition hover:bg-espresso',
             collapsed && 'justify-center',
           )}
         >
@@ -183,7 +183,7 @@ export function SidebarContent({
               <p className="truncate text-[14px] leading-tight font-bold">
                 {user?.name ?? 'Pengguna'}
               </p>
-              <p className="flex items-center gap-1.5 text-[12px] text-muted">
+              <p className="flex items-center gap-1.5 text-[12px] text-white/60">
                 <span
                   className={cn(
                     'size-1.5 rounded-full',
