@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { config } from '../config.js'
 import type { DB } from './database.js'
 import { nowIso, openDatabase } from './database.js'
 import { calcTotals, businessDate, orderNumberFor, shiftCodeFor } from '../lib/money.js'
@@ -426,6 +427,7 @@ function insertDemoHistory(db: DB): void {
 }
 
 export async function ensureSeeded(db: DB): Promise<void> {
+  const existingOrders = db.prepare('SELECT COUNT(*) AS c FROM orders').get() as { c: number }
   const users = db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }
   if (users.c === 0) {
     const at = nowIso()
@@ -442,6 +444,251 @@ export async function ensureSeeded(db: DB): Promise<void> {
   insertCategories(db)
   insertProducts(db)
   insertDemoHistory(db)
+  if (existingOrders.c === 0) addDemoChartData(db)
+}
+
+export function addDemoChartData(db: DB, now = new Date()): number {
+  const owner = db
+    .prepare("SELECT id, name FROM users WHERE role = 'owner' AND active = 1 LIMIT 1")
+    .get() as { id: string; name: string } | undefined
+  const kasir = db
+    .prepare("SELECT id, name FROM users WHERE role = 'kasir' AND active = 1 LIMIT 1")
+    .get() as { id: string; name: string } | undefined
+  if (!owner || !kasir) {
+    throw new Error('Akun owner dan kasir aktif dibutuhkan untuk membuat data demo grafik.')
+  }
+
+  const settings = db
+    .prepare('SELECT tax_pct, service_pct FROM settings WHERE id = 1')
+    .get() as { tax_pct: number; service_pct: number } | undefined
+  if (!settings) throw new Error('Pengaturan toko belum tersedia untuk data demo grafik.')
+
+  const products = db
+    .prepare(
+      `SELECT id, name, emoji, price, stock
+       FROM products
+       WHERE active = 1 AND deleted_at IS NULL AND stock > 0
+       ORDER BY stock DESC, name COLLATE NOCASE`,
+    )
+    .all() as Array<{
+    id: string
+    name: string
+    emoji: string
+    price: number
+    stock: number
+  }>
+  if (products.length < 2) {
+    throw new Error('Minimal dua produk aktif dengan stok tersedia dibutuhkan untuk data demo grafik.')
+  }
+
+  const insertShift = db.prepare(
+    `INSERT INTO shifts
+      (id, code, cashier_id, cashier_name, business_date, opened_at, closed_at, opening_cash,
+       counted_cash, expected_cash, difference, note, status, closed_by, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 'closed', ?, ?)`,
+  )
+  const insertSnapshot = db.prepare(
+    `INSERT INTO shift_snapshots
+      (shift_id, order_count, gross_sales, cash_sales, card_sales, qris_sales, refunds, cash_refunds,
+       cash_in, cash_out, computed_at)
+     VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, 0, ?)`,
+  )
+  const updateShiftCash = db.prepare(
+    'UPDATE shifts SET counted_cash = ?, expected_cash = ? WHERE id = ?',
+  )
+  const insertOrder = db.prepare(
+    `INSERT INTO orders
+      (id, client_id, number, shift_id, cashier_id, cashier, business_date, created_at, status, method,
+       subtotal, discount_pct, discount, tax_pct, tax, service_pct, service, rounding, total, tendered,
+       change, refunded_total)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+  )
+  const insertLine = db.prepare(
+    `INSERT INTO order_lines (id, order_id, product_id, name, emoji, unit_price, qty, note, line_total)
+     VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?)`,
+  )
+  const insertStock = db.prepare(
+    `INSERT INTO stock_movements
+      (id, product_id, at, type, qty_delta, reference_type, reference_id, note, actor_id, actor_name)
+     VALUES (?, ?, ?, 'sale', -1, 'demo_chart', ?, ?, ?, ?)`,
+  )
+  const updateStock = db.prepare('UPDATE products SET stock = stock - 1 WHERE id = ? AND stock > 0')
+  const orderExists = db.prepare('SELECT 1 FROM orders WHERE client_id = ?')
+  const orderNumberExists = db.prepare('SELECT 1 FROM orders WHERE number = ?')
+  const shiftCodeExists = db.prepare('SELECT 1 FROM shifts WHERE code = ?')
+  const sold = new Map<string, number>()
+  const methods: Array<'cash' | 'card' | 'qris'> = ['cash', 'qris', 'card']
+  const dayStart = new Date(now)
+  dayStart.setHours(0, 0, 0, 0)
+  let inserted = 0
+
+  db.transaction(() => {
+    for (let daysAgo = 6; daysAgo >= 0; daysAgo -= 1) {
+      const day = new Date(dayStart)
+      day.setDate(day.getDate() - daysAgo)
+      const dateKey = businessDate(day, config.timeZone)
+      const clientIds = [1, 2, 3].map((index) => `demo-chart-${dateKey}-${index}`)
+      if (clientIds.some((clientId) => orderExists.get(clientId))) continue
+
+      const shiftId = `demo-chart-shift-${dateKey}`
+      let shiftSequence = 900
+      let shiftCode = shiftCodeFor(dateKey, shiftSequence)
+      while (shiftCodeExists.get(shiftCode)) {
+        shiftSequence += 1
+        shiftCode = shiftCodeFor(dateKey, shiftSequence)
+      }
+
+      const openedAt = new Date(day)
+      openedAt.setHours(daysAgo === 0 ? Math.min(8, now.getHours()) : 8, 0, 0, 0)
+      const todayElapsed = Math.max(0, now.getTime() - openedAt.getTime())
+      const orderTimes = [0, 1, 2].map((index) => {
+        if (daysAgo > 0) {
+          const at = new Date(day)
+          at.setHours(11 + index * 3, 15, 0, 0)
+          return at
+        }
+        return new Date(openedAt.getTime() + (todayElapsed * (index + 1)) / 4)
+      })
+      const closedAt =
+        daysAgo === 0
+          ? new Date(Math.min(now.getTime(), orderTimes[2].getTime() + 60_000))
+          : new Date(day)
+      if (daysAgo > 0) closedAt.setHours(21, 0, 0, 0)
+
+      insertShift.run(
+        shiftId,
+        shiftCode,
+        kasir.id,
+        kasir.name,
+        dateKey,
+        openedAt.toISOString(),
+        closedAt.toISOString(),
+        500_000,
+        500_000,
+        500_000,
+        'Transaksi contoh untuk pratinjau grafik',
+        kasir.name,
+        closedAt.toISOString(),
+      )
+
+      let cashSales = 0
+      let cardSales = 0
+      let qrisSales = 0
+      let grossSales = 0
+      let productCursor = daysAgo * 5
+
+      for (let index = 0; index < clientIds.length; index += 1) {
+        const orderId = randomUUID()
+        const lines: Array<(typeof products)[number]> = []
+        for (let lineIndex = 0; lineIndex < 2; lineIndex += 1) {
+          let selected: (typeof products)[number] | undefined
+          for (let attempt = 0; attempt < products.length; attempt += 1) {
+            const candidate = products[(productCursor + attempt) % products.length]
+            const reserved = sold.get(candidate.id) ?? 0
+            if (
+              candidate.id !== lines[0]?.id &&
+              candidate.stock - reserved > 0
+            ) {
+              selected = candidate
+              productCursor = (productCursor + attempt + 1) % products.length
+              break
+            }
+          }
+          if (!selected) {
+            throw new Error('Stok produk tidak cukup untuk membuat data demo grafik.')
+          }
+          sold.set(selected.id, (sold.get(selected.id) ?? 0) + 1)
+          lines.push(selected)
+        }
+
+        const method = methods[(daysAgo + index) % methods.length]
+        const discountPct = index === 2 ? 5 : 0
+        const totals = calcTotals(
+          lines.map((line) => ({ price: line.price, qty: 1 })),
+          discountPct,
+          settings.tax_pct,
+          settings.service_pct,
+          true,
+        )
+        const tendered =
+          method === 'cash' ? Math.ceil(totals.total / 50_000) * 50_000 : totals.total
+        let orderSequence = 900 + index
+        let orderNumber = orderNumberFor(dateKey, orderSequence)
+        while (orderNumberExists.get(orderNumber)) {
+          orderSequence += 1
+          orderNumber = orderNumberFor(dateKey, orderSequence)
+        }
+
+        insertOrder.run(
+          orderId,
+          clientIds[index],
+          orderNumber,
+          shiftId,
+          kasir.id,
+          kasir.name,
+          dateKey,
+          orderTimes[index].toISOString(),
+          method,
+          totals.subtotal,
+          discountPct,
+          totals.discount,
+          settings.tax_pct,
+          totals.tax,
+          settings.service_pct,
+          totals.service,
+          totals.rounding,
+          totals.total,
+          tendered,
+          tendered - totals.total,
+        )
+
+        for (const product of lines) {
+          insertLine.run(
+            randomUUID(),
+            orderId,
+            product.id,
+            product.name,
+            product.emoji,
+            product.price,
+            product.price,
+          )
+          const result = updateStock.run(product.id)
+          if (result.changes !== 1) {
+            throw new Error(`Stok produk ${product.name} berubah saat membuat data demo grafik.`)
+          }
+          insertStock.run(
+            randomUUID(),
+            product.id,
+            orderTimes[index].toISOString(),
+            orderId,
+            'Penjualan contoh untuk pratinjau grafik',
+            kasir.id,
+            kasir.name,
+          )
+        }
+
+        grossSales += totals.total
+        if (method === 'cash') cashSales += totals.total
+        if (method === 'card') cardSales += totals.total
+        if (method === 'qris') qrisSales += totals.total
+        inserted += 1
+      }
+
+      const expectedCash = 500_000 + cashSales
+      updateShiftCash.run(expectedCash, expectedCash, shiftId)
+      insertSnapshot.run(
+        shiftId,
+        clientIds.length,
+        grossSales,
+        cashSales,
+        cardSales,
+        qrisSales,
+        closedAt.toISOString(),
+      )
+    }
+  })()
+
+  return inserted
 }
 
 export function resetDemoData(db: DB): void {
@@ -467,6 +714,7 @@ export function resetDemoData(db: DB): void {
     insertCategories(db)
     insertProducts(db)
     insertDemoHistory(db)
+    addDemoChartData(db)
   })()
 }
 
@@ -477,11 +725,15 @@ const invokedDirectly =
 if (invokedDirectly) {
   const db = openDatabase()
   await ensureSeeded(db)
+  const chartOrders = process.argv.includes('--chart-data')
+    ? addDemoChartData(db)
+    : 0
   const counts = {
     users: (db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }).c,
     products: (db.prepare('SELECT COUNT(*) AS c FROM products').get() as { c: number }).c,
     orders: (db.prepare('SELECT COUNT(*) AS c FROM orders').get() as { c: number }).c,
     shifts: (db.prepare('SELECT COUNT(*) AS c FROM shifts').get() as { c: number }).c,
+    chartOrders,
   }
   console.log('Seed demo selesai:', counts)
   db.close()

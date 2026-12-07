@@ -88,6 +88,7 @@ Script lain:
 npm run typecheck   # cek TypeScript frontend
 npm run lint        # oxlint
 npm --prefix server run db:seed   # seed demo (idempoten)
+npm --prefix server run db:seed:charts # tambah 3 transaksi contoh per hari selama 7 hari terakhir, tanpa reset
 ```
 
 ## Konfigurasi server
