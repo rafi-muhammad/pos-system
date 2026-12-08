@@ -45,7 +45,7 @@ export function AppLayout() {
         </main>
         {location.pathname !== '/kasir' && (
           <footer className="px-4 pb-6 text-center text-[12px] text-muted sm:px-6 lg:px-8">
-            Warung Nusantara POS · demo lokal · akses sesuai peran pengguna
+            Warung Nusantara POS · akses sesuai peran pengguna
           </footer>
         )}
       </div>

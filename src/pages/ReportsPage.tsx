@@ -1,7 +1,11 @@
 import {
   Activity,
+  CircleDollarSign,
   ClipboardList,
   Download,
+  Loader2,
+  Package,
+  Percent,
   Printer,
   ReceiptText,
   Search,
@@ -9,7 +13,7 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -19,13 +23,37 @@ import { Input, Select } from '../components/ui/Input'
 import { PageHeader } from '../components/ui/PageHeader'
 import { ShiftReport } from '../features/shift/ShiftReport'
 import { ShiftTable } from '../features/shift/ShiftTable'
+import {
+  ProfitCategoryDonut,
+  ProfitProductBars,
+  ProfitTrendChart,
+} from '../features/reports/ProfitCharts'
+import { api, errorMessage } from '../lib/api'
 import { cn } from '../lib/cn'
-import { formatDate, formatDateTime, formatIDR } from '../lib/format'
+import {
+  formatDate,
+  formatDateTime,
+  formatIDR,
+  formatNumber,
+} from '../lib/format'
 import { computeShiftTotals } from '../lib/shift'
 import { useApp } from '../store/AppStore'
-import type { AuditCategory, Shift } from '../types'
+import type { AuditCategory, ProfitReport, Shift } from '../types'
 
-type Tab = 'shift' | 'audit'
+type Tab = 'shift' | 'profit' | 'audit'
+type ProfitView = 'product' | 'category'
+
+function localDateKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+function currentMonthRange() {
+  const today = new Date()
+  return {
+    from: localDateKey(new Date(today.getFullYear(), today.getMonth(), 1)),
+    to: localDateKey(today),
+  }
+}
 
 const categoryStyles: Record<
   AuditCategory,
@@ -45,6 +73,42 @@ export function ReportsPage() {
   const [selected, setSelected] = useState<Shift | null>(null)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<AuditCategory | 'all'>('all')
+  const [profitFrom, setProfitFrom] = useState(() => currentMonthRange().from)
+  const [profitTo, setProfitTo] = useState(() => currentMonthRange().to)
+  const [profit, setProfit] = useState<ProfitReport | null>(null)
+  const [profitLoading, setProfitLoading] = useState(false)
+  const [profitError, setProfitError] = useState('')
+  const [profitView, setProfitView] = useState<ProfitView>('product')
+
+  const rangeInvalid =
+    !profitFrom || !profitTo || profitFrom > profitTo
+
+  useEffect(() => {
+    if (tab !== 'profit') return
+    if (rangeInvalid) {
+      setProfit(null)
+      setProfitError('Tanggal awal tidak boleh melewati tanggal akhir.')
+      return
+    }
+
+    let active = true
+    setProfitLoading(true)
+    setProfitError('')
+    void api
+      .profitReport(profitFrom, profitTo)
+      .then((result) => {
+        if (active) setProfit(result)
+      })
+      .catch((caught: unknown) => {
+        if (active) setProfitError(errorMessage(caught))
+      })
+      .finally(() => {
+        if (active) setProfitLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [tab, profitFrom, profitTo, rangeInvalid])
 
   const shiftStats = useMemo(() => {
     const closed = state.shifts.filter((shift) => shift.status === 'closed')
@@ -110,14 +174,87 @@ export function ReportsPage() {
     URL.revokeObjectURL(url)
   }
 
+  const exportProfit = () => {
+    if (!profit) return
+    const header = [
+      'Produk',
+      'Kategori',
+      'Terjual',
+      'Omzet',
+      'HPP',
+      'Laba kotor',
+      'Margin %',
+    ]
+    const rows = profit.products.map((row) => [
+      row.name,
+      row.categoryName,
+      row.qty,
+      row.revenue,
+      row.cogs,
+      row.profit,
+      row.marginPct,
+    ])
+    const csv = [header, ...rows]
+      .map((row) =>
+        row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(','),
+      )
+      .join('\r\n')
+    const blob = new Blob([`\uFEFF${csv}`], {
+      type: 'text/csv;charset=utf-8;',
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `laba-${profit.from}-${profit.to}.csv`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const profitTable = useMemo(() => {
+    if (!profit) return []
+    if (profitView === 'product') {
+      return profit.products.map((row) => ({
+        key: `${row.productId ?? row.name}-${row.categoryId ?? ''}`,
+        label: row.name,
+        sub: row.categoryName,
+        emoji: row.emoji,
+        qty: row.qty,
+        revenue: row.revenue,
+        cogs: row.cogs,
+        profit: row.profit,
+        marginPct: row.marginPct,
+      }))
+    }
+    return profit.categories.map((row) => ({
+      key: row.categoryId ?? row.categoryName,
+      label: row.categoryName,
+      sub: null,
+      emoji: null,
+      qty: row.qty,
+      revenue: row.revenue,
+      cogs: row.cogs,
+      profit: row.profit,
+      marginPct: row.marginPct,
+    }))
+  }, [profit, profitView])
+
   return (
     <div className="space-y-5">
       <PageHeader
         eyebrow="Owner"
         title="Laporan"
-        description="Rekap shift kasir dan jejak aktivitas sensitif di seluruh aplikasi."
+        description="Rekap shift, laba kotor, dan jejak aktivitas sensitif di seluruh aplikasi."
         actions={
-          tab === 'audit' ? (
+          tab === 'profit' ? (
+            <Button
+              variant="secondary"
+              onClick={exportProfit}
+              disabled={!profit || profitLoading || rangeInvalid}
+            >
+              <Download className="size-4" />
+              Ekspor CSV
+            </Button>
+          ) : tab === 'audit' ? (
             <Button
               variant="secondary"
               onClick={exportAudit}
@@ -131,35 +268,63 @@ export function ReportsPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {[
-          {
-            label: 'Shift selesai',
-            value: String(shiftStats.count),
-            icon: ClipboardList,
-            color: 'bg-primary-50 text-primary-600',
-          },
-          {
-            label: 'Total penjualan',
-            value: formatIDR(shiftStats.sales),
-            icon: TrendingUp,
-            color: 'bg-emerald-50 text-emerald-600',
-          },
-          {
-            label: 'Kas tercatat',
-            value: formatIDR(shiftStats.cash),
-            icon: Wallet,
-            color: 'bg-sky-50 text-sky-600',
-          },
-          {
-            label: 'Total selisih',
-            value: formatIDR(shiftStats.variance),
-            icon: ShieldCheck,
-            color:
-              shiftStats.variance === 0
-                ? 'bg-emerald-50 text-emerald-600'
-                : 'bg-amber-50 text-amber-600',
-          },
-        ].map((item) => (
+        {(tab === 'profit'
+          ? [
+              {
+                label: 'Omzet menu',
+                value: profit ? formatIDR(profit.summary.revenue) : '—',
+                icon: TrendingUp,
+                color: 'bg-primary-50 text-primary-600',
+              },
+              {
+                label: 'HPP',
+                value: profit ? formatIDR(profit.summary.cogs) : '—',
+                icon: Package,
+                color: 'bg-amber-50 text-amber-600',
+              },
+              {
+                label: 'Laba kotor',
+                value: profit ? formatIDR(profit.summary.profit) : '—',
+                icon: CircleDollarSign,
+                color: 'bg-emerald-50 text-emerald-600',
+              },
+              {
+                label: 'Margin kotor',
+                value: profit ? `${profit.summary.marginPct}%` : '—',
+                icon: Percent,
+                color: 'bg-sky-50 text-sky-600',
+              },
+            ]
+          : [
+              {
+                label: 'Shift selesai',
+                value: String(shiftStats.count),
+                icon: ClipboardList,
+                color: 'bg-primary-50 text-primary-600',
+              },
+              {
+                label: 'Total penjualan',
+                value: formatIDR(shiftStats.sales),
+                icon: TrendingUp,
+                color: 'bg-emerald-50 text-emerald-600',
+              },
+              {
+                label: 'Kas tercatat',
+                value: formatIDR(shiftStats.cash),
+                icon: Wallet,
+                color: 'bg-sky-50 text-sky-600',
+              },
+              {
+                label: 'Total selisih',
+                value: formatIDR(shiftStats.variance),
+                icon: ShieldCheck,
+                color:
+                  shiftStats.variance === 0
+                    ? 'bg-emerald-50 text-emerald-600'
+                    : 'bg-amber-50 text-amber-600',
+              },
+            ]
+        ).map((item) => (
           <Card key={item.label} className="p-4">
             <span className={`grid size-9 place-items-center rounded-xl ${item.color}`}>
               <item.icon className="size-4.5" />
@@ -178,6 +343,7 @@ export function ReportsPage() {
         {(
           [
             { id: 'shift', label: 'Shift & Kas', icon: ReceiptText },
+            { id: 'profit', label: 'Laba', icon: CircleDollarSign },
             { id: 'audit', label: 'Aktivitas', icon: Activity },
           ] as const
         ).map((item) => (
@@ -205,6 +371,210 @@ export function ReportsPage() {
           movements={state.cashMovements}
           onSelect={setSelected}
         />
+      ) : tab === 'profit' ? (
+        <Card className="overflow-hidden">
+          <div className="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div>
+                <label
+                  htmlFor="profit-from"
+                  className="mb-1.5 block text-[12px] font-semibold text-muted"
+                >
+                  Dari tanggal
+                </label>
+                <Input
+                  id="profit-from"
+                  type="date"
+                  value={profitFrom}
+                  max={profitTo || undefined}
+                  onChange={(event) => setProfitFrom(event.target.value)}
+                  className="sm:w-44"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="profit-to"
+                  className="mb-1.5 block text-[12px] font-semibold text-muted"
+                >
+                  Sampai tanggal
+                </label>
+                <Input
+                  id="profit-to"
+                  type="date"
+                  value={profitTo}
+                  min={profitFrom || undefined}
+                  onChange={(event) => setProfitTo(event.target.value)}
+                  className="sm:w-44"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-1 rounded-xl border border-line bg-paper p-1 sm:w-fit">
+              {(
+                [
+                  { id: 'product', label: 'Per produk' },
+                  { id: 'category', label: 'Per kategori' },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setProfitView(item.id)}
+                  className={cn(
+                    'flex-1 rounded-lg px-3 py-1.5 text-[13px] font-bold transition sm:flex-none',
+                    profitView === item.id
+                      ? 'bg-surface text-ink shadow-sm'
+                      : 'text-muted hover:text-ink',
+                  )}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {!profitLoading &&
+            !profitError &&
+            profit &&
+            profit.products.length > 0 && (
+              <div className="grid gap-3 border-b border-line bg-paper/40 p-4 lg:grid-cols-2">
+                <div className="lg:col-span-2">
+                  <ProfitTrendChart
+                    key={`${profit.from}-${profit.to}`}
+                    daily={profit.daily}
+                  />
+                </div>
+                <ProfitCategoryDonut categories={profit.categories} />
+                <ProfitProductBars products={profit.products} />
+              </div>
+            )}
+
+          {profitLoading ? (
+            <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted">
+              <Loader2 className="size-4 animate-spin" />
+              Menghitung laba…
+            </div>
+          ) : profitError ? (
+            <p className="m-4 rounded-xl bg-red-50 px-3.5 py-3 text-sm text-red-600">
+              {profitError}
+            </p>
+          ) : !profit || profit.products.length === 0 ? (
+            <EmptyState
+              icon={<CircleDollarSign className="size-6" />}
+              title="Belum ada penjualan"
+              description="Tidak ada transaksi lunas pada rentang tanggal ini. Coba pilih rentang lain."
+            />
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[680px] text-left text-[13px]">
+                  <thead>
+                    <tr className="border-b border-line bg-paper/70 text-[11px] font-bold uppercase tracking-wide text-muted">
+                      <th className="px-4 py-2.5">
+                        {profitView === 'product' ? 'Produk' : 'Kategori'}
+                      </th>
+                      <th className="px-3 py-2.5 text-right">Terjual</th>
+                      <th className="px-3 py-2.5 text-right">Omzet</th>
+                      <th className="px-3 py-2.5 text-right">HPP</th>
+                      <th className="px-3 py-2.5 text-right">Laba kotor</th>
+                      <th className="px-4 py-2.5 text-right">Margin</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {profitTable.map((row) => {
+                      return (
+                        <tr key={row.key}>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-2">
+                              {row.emoji && (
+                                <span className="text-base">{row.emoji}</span>
+                              )}
+                              <div className="min-w-0">
+                                <p className="truncate font-semibold text-ink">
+                                  {row.label}
+                                </p>
+                                {row.sub && (
+                                  <p className="truncate text-[11px] text-muted">
+                                    {row.sub}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-3 py-3 text-right text-muted tabular-nums">
+                            {formatNumber(row.qty)}
+                          </td>
+                          <td className="px-3 py-3 text-right font-semibold text-ink tabular-nums">
+                            {formatIDR(row.revenue)}
+                          </td>
+                          <td className="px-3 py-3 text-right text-muted tabular-nums">
+                            {formatIDR(row.cogs)}
+                          </td>
+                          <td className="px-3 py-3 text-right font-semibold tabular-nums">
+                            <span
+                              className={
+                                row.profit >= 0 ? 'text-emerald-600' : 'text-red-500'
+                              }
+                            >
+                              {formatIDR(row.profit)}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right tabular-nums">
+                            <Badge
+                              variant={
+                                row.marginPct >= 30
+                                  ? 'success'
+                                  : row.marginPct >= 10
+                                    ? 'warning'
+                                    : 'danger'
+                              }
+                            >
+                              {row.marginPct}%
+                            </Badge>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                  <tfoot>
+                    <tr className="border-t border-line bg-paper/70 text-[13px] font-bold text-ink">
+                      <td className="px-4 py-3">Total</td>
+                      <td className="px-3 py-3 text-right tabular-nums">
+                        {formatNumber(profit.summary.items)}
+                      </td>
+                      <td className="px-3 py-3 text-right tabular-nums">
+                        {formatIDR(profit.summary.revenue)}
+                      </td>
+                      <td className="px-3 py-3 text-right tabular-nums">
+                        {formatIDR(profit.summary.cogs)}
+                      </td>
+                      <td className="px-3 py-3 text-right tabular-nums text-emerald-600">
+                        {formatIDR(profit.summary.profit)}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-nums">
+                        {profit.summary.marginPct}%
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <div className="flex flex-col gap-1 border-t border-line px-5 py-3 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between">
+                <span>
+                  {formatDate(`${profit.from}T00:00:00`)} –{' '}
+                  {formatDate(`${profit.to}T00:00:00`)} ·{' '}
+                  {formatNumber(profit.summary.transactions)} transaksi lunas
+                </span>
+                <span>
+                  HPP memakai harga modal saat transaksi ·{' '}
+                  {profit.summary.refunds.count > 0
+                    ? `${profit.summary.refunds.count} refund tidak dihitung sebagai omzet`
+                    : 'tanpa refund'}
+                </span>
+              </div>
+            </>
+          )}
+        </Card>
       ) : (
         <Card className="overflow-hidden">
           <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center">

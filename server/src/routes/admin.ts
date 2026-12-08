@@ -6,6 +6,7 @@ import { forbidden } from '../lib/errors.js'
 import { requireOwner } from '../lib/guard.js'
 import { clearCategoryImageFiles, clearProductImageFiles } from '../lib/storage.js'
 import { resetDemoData } from '../db/seed-demo.js'
+import { seedProductPhotos } from '../db/seed-images.js'
 
 export async function adminRoutes(app: FastifyInstance, db: DB): Promise<void> {
   app.post('/admin/reset', async (request) => {
@@ -16,6 +17,7 @@ export async function adminRoutes(app: FastifyInstance, db: DB): Promise<void> {
 
     resetDemoData(db)
     await Promise.all([clearProductImageFiles(), clearCategoryImageFiles()])
+    await seedProductPhotos(db)
     writeAudit(db, {
       actor: { id: auth.id, name: auth.name, role: auth.role },
       category: 'settings',

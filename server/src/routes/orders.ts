@@ -245,8 +245,8 @@ export async function orderRoutes(app: FastifyInstance, db: DB): Promise<void> {
       for (const { line, product } of pricedLines) {
         db.prepare(
           `INSERT INTO order_lines
-            (id, order_id, product_id, name, emoji, unit_price, qty, note, line_total)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            (id, order_id, product_id, name, emoji, unit_price, unit_cost, qty, note, line_total)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         ).run(
           uuid(),
           orderId,
@@ -254,6 +254,7 @@ export async function orderRoutes(app: FastifyInstance, db: DB): Promise<void> {
           product.name,
           product.emoji,
           product.price,
+          product.cost,
           line.qty,
           line.note ?? null,
           product.price * line.qty,

@@ -13,7 +13,6 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { errorMessage } from '../lib/api'
 import { cn } from '../lib/cn'
-import { roleLabels } from '../lib/permissions'
 import {
   selectCurrentUser,
   selectOpenShift,
@@ -95,9 +94,9 @@ export function LoginPage() {
     setPin((value) => (value.length >= 6 ? value : `${value}${key}`))
   }
 
-  const fillDemo = (demoUser: string, demoPin: string) => {
-    setUsername(demoUser)
-    setPin(demoPin)
+  const fillAccount = (accountUser: string, accountPin: string) => {
+    setUsername(accountUser)
+    setPin(accountPin)
     setError('')
   }
 
@@ -122,7 +121,7 @@ export function LoginPage() {
             <p className="text-[16px] leading-tight font-[650] tracking-tight drop-shadow-sm">
               {state.settings.storeName}
             </p>
-            <p className="text-[12px] text-white/70">POS Kasir · Demo</p>
+            <p className="text-[12px] text-white/70">POS Kasir</p>
           </div>
         </div>
 
@@ -173,8 +172,7 @@ export function LoginPage() {
         </div>
 
         <p className="relative text-[12px] text-white/55">
-          © {new Date().getFullYear()} {state.settings.storeName} · Data demo
-          tersimpan di browser
+          © {new Date().getFullYear()} {state.settings.storeName}
         </p>
       </section>
 
@@ -303,12 +301,12 @@ export function LoginPage() {
 
           <div className="mt-6 rounded-2xl border border-line bg-surface p-3.5 shadow-card">
             <p className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">
-              Akun demo
+              Akun pengguna
             </p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => fillDemo('owner', '1234')}
+                onClick={() => fillAccount('owner', '1234')}
                 className="rounded-xl border border-line bg-paper/60 p-2.5 text-left transition hover:border-primary-200 hover:bg-primary-50/50"
               >
                 <p className="text-[13px] font-bold text-ink">Owner</p>
@@ -316,7 +314,7 @@ export function LoginPage() {
               </button>
               <button
                 type="button"
-                onClick={() => fillDemo('rina', '1111')}
+                onClick={() => fillAccount('rina', '1111')}
                 className="rounded-xl border border-line bg-paper/60 p-2.5 text-left transition hover:border-primary-200 hover:bg-primary-50/50"
               >
                 <p className="text-[13px] font-bold text-ink">Kasir</p>
@@ -328,12 +326,6 @@ export function LoginPage() {
               halaman Pengaturan.
             </p>
           </div>
-
-          <p className="mt-5 text-center text-[11px] leading-relaxed text-muted">
-            Enkripsi & validasi sesungguhnya perlu dilakukan di backend.{' '}
-            {roleLabels.owner} dan {roleLabels.kasir} pada demo ini hanya
-            membatasi antarmuka.
-          </p>
         </div>
       </section>
     </div>

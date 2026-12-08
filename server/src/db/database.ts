@@ -252,6 +252,28 @@ const migrations: Array<{ version: number; sql: string }> = [
       CREATE INDEX ix_category_images_category ON category_images(category_id);
     `,
   },
+  {
+    version: 4,
+    sql: `
+      ALTER TABLE order_lines ADD COLUMN unit_cost INTEGER NOT NULL DEFAULT 0 CHECK (unit_cost >= 0);
+      UPDATE order_lines
+      SET unit_cost = COALESCE(
+        (SELECT products.cost FROM products WHERE products.id = order_lines.product_id),
+        0
+      );
+    `,
+  },
+  {
+    version: 5,
+    sql: `
+      UPDATE stock_movements SET note = 'Stok awal' WHERE note = 'Stok awal demo';
+      UPDATE stock_movements SET note = 'Penjualan'
+        WHERE note IN ('Penjualan demo', 'Penjualan contoh untuk pratinjau grafik');
+      UPDATE audit_log
+        SET summary = 'Shift ditutup dengan selisih Rp -5.000'
+        WHERE summary = 'Shift demo ditutup dengan selisih Rp -5.000';
+    `,
+  },
 ]
 
 export function openDatabase(): DB {

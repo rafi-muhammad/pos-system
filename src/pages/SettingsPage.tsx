@@ -233,7 +233,7 @@ export function SettingsPage() {
     try {
       await resetDemo()
       toast({
-        title: 'Data demo direset',
+        title: 'Data direset',
         description: 'Produk, transaksi, dan pengaturan kembali ke awal.',
         variant: 'info',
       })
@@ -461,12 +461,12 @@ export function SettingsPage() {
           <Card className="border-red-200/80">
             <CardHeader
               title="Zona berbahaya"
-              description="Kembalikan seluruh data demo ke kondisi awal."
+              description="Kembalikan seluruh data ke kondisi awal."
             />
             <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-md text-xs leading-relaxed text-muted">
                 Semua produk, riwayat transaksi, dan pengaturan yang kamu buat
-                akan dihapus dan diganti data contoh.
+                akan dihapus dan diganti data awal.
               </p>
               <Button
                 variant="dangerOutline"
@@ -474,7 +474,7 @@ export function SettingsPage() {
                 className="shrink-0"
               >
                 <RotateCcw className="size-4" />
-                Reset Data Demo
+                Reset Data
               </Button>
             </div>
           </Card>
@@ -682,8 +682,8 @@ export function SettingsPage() {
         open={resetOpen}
         onClose={() => setResetOpen(false)}
         onConfirm={() => void handleReset()}
-        title="Reset semua data demo?"
-        description="Produk, transaksi, dan pengaturan akan dikembalikan ke data contoh. Tindakan ini tidak dapat dibatalkan."
+        title="Reset semua data?"
+        description="Produk, transaksi, dan pengaturan akan dikembalikan ke data awal. Tindakan ini tidak dapat dibatalkan."
         confirmLabel="Ya, Reset Data"
       />
     </div>

@@ -5,8 +5,11 @@ import type {
   Order,
   PaymentMethod,
   Product,
+  ProfitReport,
   Settings,
   Shift,
+  StockInput,
+  StockMovement,
   User,
 } from '../types'
 
@@ -198,6 +201,17 @@ export const api = {
       method: 'DELETE',
     }),
 
+  recordStock: (id: string, input: StockInput) =>
+    request<{ product: Product; movement: StockMovement }>(
+      `/products/${encodeURIComponent(id)}/stock`,
+      { method: 'POST', body: JSON.stringify(input) },
+    ),
+
+  listStockMovements: (id: string, limit = 50) =>
+    request<{ movements: StockMovement[] }>(
+      `/products/${encodeURIComponent(id)}/stock-movements?limit=${limit}`,
+    ),
+
   uploadProductImage: (id: string, file: File) => {
     const form = new FormData()
     form.append('file', file)
@@ -289,6 +303,11 @@ export const api = {
     request<{ ok: true }>(`/users/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     }),
+
+  profitReport: (from: string, to: string) =>
+    request<ProfitReport>(
+      `/reports/profit?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+    ),
 
   resetDemo: () =>
     request<{ ok: true }>('/admin/reset', { method: 'POST' }),

@@ -7,7 +7,7 @@ import { badRequest, conflict, notFound } from '../lib/errors.js'
 import { requireAuth, requirePermission } from '../lib/guard.js'
 import { uuid } from '../lib/ids.js'
 import { rowToProduct } from '../lib/serializers.js'
-import type { ProductRow } from '../lib/rows.js'
+import type { ProductRow, StockMovementRow } from '../lib/rows.js'
 import {
   deleteImageFiles,
   processProductImage,
@@ -28,6 +28,38 @@ const productSchema = z
   .strict()
 
 const productPatchSchema = productSchema.partial().strict()
+
+const stockSchema = z.discriminatedUnion('type', [
+  z
+    .object({
+      type: z.literal('restock'),
+      qty: z.number().int().min(1).max(1_000_000),
+      unitCost: z.number().int().min(0).max(1_000_000_000).optional(),
+      supplier: z.string().trim().max(120).optional(),
+      note: z.string().trim().max(300).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('opname'),
+      countedStock: z.number().int().min(0).max(1_000_000),
+      note: z.string().trim().min(1).max(300),
+    })
+    .strict(),
+])
+
+function movementToJson(row: StockMovementRow) {
+  return {
+    id: row.id,
+    at: row.at,
+    type: row.type,
+    qtyDelta: row.qty_delta,
+    note: row.note ?? undefined,
+    actorName: row.actor_name,
+    referenceType: row.reference_type ?? undefined,
+    referenceId: row.reference_id ?? undefined,
+  }
+}
 
 function productWithImage(db: DB, id: string): ProductRow {
   const row = db
@@ -86,6 +118,23 @@ export async function productRoutes(app: FastifyInstance, db: DB): Promise<void>
       )
       .all() as ProductRow[]
     return { products: rows.map(rowToProduct) }
+  })
+
+  app.get('/products/:id/stock-movements', async (request) => {
+    requireAuth(request)
+    const { id } = request.params as { id: string }
+    productWithImage(db, id)
+    const query = request.query as { limit?: string }
+    const limit = Math.min(Math.max(Number(query.limit ?? 50), 1), 200)
+    const rows = db
+      .prepare(
+        `SELECT * FROM stock_movements
+         WHERE product_id = ?
+         ORDER BY at DESC, rowid DESC
+         LIMIT ?`,
+      )
+      .all(id, limit) as StockMovementRow[]
+    return { movements: rows.map(movementToJson) }
   })
 
   app.post('/products', async (request, reply) => {
@@ -207,6 +256,132 @@ export async function productRoutes(app: FastifyInstance, db: DB): Promise<void>
     })()
 
     return { product: rowToProduct(productWithImage(db, id)) }
+  })
+
+  app.post('/products/:id/stock', async (request, reply) => {
+    const auth = requirePermission(request, 'product:write')
+    const { id } = request.params as { id: string }
+    productWithImage(db, id)
+    const body = stockSchema.parse(request.body)
+    const at = nowIso()
+
+    const result = db.transaction(() => {
+      const fresh = productWithImage(db, id)
+      const movementId = uuid()
+      let movement: StockMovementRow
+
+      if (body.type === 'restock') {
+        const nextStock = fresh.stock + body.qty
+        const nextCost =
+          body.unitCost === undefined
+            ? fresh.cost
+            : Math.round(
+                (fresh.stock * fresh.cost + body.qty * body.unitCost) /
+                  nextStock,
+              )
+        db.prepare(
+          'UPDATE products SET stock = ?, cost = ?, updated_at = ? WHERE id = ?',
+        ).run(nextStock, nextCost, at, id)
+
+        const note =
+          [body.supplier ? `Supplier: ${body.supplier}` : '', body.note ?? '']
+            .filter(Boolean)
+            .join(' · ') || null
+        movement = {
+          id: movementId,
+          product_id: id,
+          at,
+          type: 'restock',
+          qty_delta: body.qty,
+          reference_type: 'restock',
+          reference_id: movementId,
+          note,
+          actor_id: auth.id,
+          actor_name: auth.name,
+        }
+        db.prepare(
+          `INSERT INTO stock_movements
+            (id, product_id, at, type, qty_delta, reference_type, reference_id, note, actor_id, actor_name)
+           VALUES (?, ?, ?, 'restock', ?, 'restock', ?, ?, ?, ?)`,
+        ).run(
+          movement.id,
+          id,
+          at,
+          body.qty,
+          movementId,
+          note,
+          auth.id,
+          auth.name,
+        )
+        writeAudit(db, {
+          actor: { id: auth.id, name: auth.name, role: auth.role },
+          category: 'product',
+          action: 'Stok masuk',
+          summary: `${fresh.name} · +${body.qty} · stok ${fresh.stock} → ${nextStock}`,
+          entityType: 'product',
+          entityId: id,
+          metadata: {
+            qty: body.qty,
+            unitCost: body.unitCost ?? null,
+            nextCost,
+            supplier: body.supplier ?? null,
+          },
+          requestId: request.id,
+        })
+      } else {
+        const delta = body.countedStock - fresh.stock
+        if (delta === 0) {
+          throw badRequest('Stok fisik sudah sama dengan stok sistem.')
+        }
+        db.prepare(
+          'UPDATE products SET stock = ?, updated_at = ? WHERE id = ?',
+        ).run(body.countedStock, at, id)
+        movement = {
+          id: movementId,
+          product_id: id,
+          at,
+          type: 'adjustment',
+          qty_delta: delta,
+          reference_type: 'opname',
+          reference_id: movementId,
+          note: body.note,
+          actor_id: auth.id,
+          actor_name: auth.name,
+        }
+        db.prepare(
+          `INSERT INTO stock_movements
+            (id, product_id, at, type, qty_delta, reference_type, reference_id, note, actor_id, actor_name)
+           VALUES (?, ?, ?, 'adjustment', ?, 'opname', ?, ?, ?, ?)`,
+        ).run(
+          movement.id,
+          id,
+          at,
+          delta,
+          movementId,
+          body.note,
+          auth.id,
+          auth.name,
+        )
+        writeAudit(db, {
+          actor: { id: auth.id, name: auth.name, role: auth.role },
+          category: 'product',
+          action: 'Stok opname',
+          summary: `${fresh.name} · ${fresh.stock} → ${body.countedStock} (${delta > 0 ? '+' : ''}${delta})`,
+          entityType: 'product',
+          entityId: id,
+          metadata: { countedStock: body.countedStock, delta, note: body.note },
+          requestId: request.id,
+        })
+      }
+
+      return {
+        product: rowToProduct(productWithImage(db, id)),
+        movement: movementToJson(movement),
+      }
+    })()
+
+    reply.code(201)
+    return result
   })
 
   app.delete('/products/:id', async (request) => {

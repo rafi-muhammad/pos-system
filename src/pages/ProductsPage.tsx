@@ -22,6 +22,7 @@ import { CategoryThumb } from '../components/ui/CategoryThumb'
 import { useToast } from '../components/ui/Toast'
 import { ProductFormModal } from '../features/products/ProductFormModal'
 import { CategoryManagerModal } from '../features/products/CategoryManagerModal'
+import { StockManagerModal } from '../features/products/StockManagerModal'
 import { errorMessage } from '../lib/api'
 import { formatIDR, formatNumber } from '../lib/format'
 import { can } from '../lib/permissions'
@@ -44,6 +45,7 @@ export function ProductsPage() {
   const [categoryOpen, setCategoryOpen] = useState(false)
   const [editing, setEditing] = useState<Product | null>(null)
   const [deleting, setDeleting] = useState<Product | null>(null)
+  const [stockProduct, setStockProduct] = useState<Product | null>(null)
 
   const products = state.products
   const categories = state.categories
@@ -326,6 +328,15 @@ export function ProductsPage() {
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
+                            onClick={() => setStockProduct(product)}
+                            className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-emerald-50 hover:text-emerald-600"
+                            aria-label={`Kelola stok ${product.name}`}
+                            title="Stok masuk / opname"
+                          >
+                            <Boxes className="size-4" />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => openEdit(product)}
                             className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-primary-50 hover:text-primary-600"
                             aria-label={`Ubah ${product.name}`}
@@ -391,6 +402,12 @@ export function ProductsPage() {
         open={formOpen}
         onClose={() => setFormOpen(false)}
         product={editing}
+      />
+
+      <StockManagerModal
+        open={Boolean(stockProduct)}
+        onClose={() => setStockProduct(null)}
+        product={stockProduct}
       />
 
       <ConfirmDialog

@@ -90,6 +90,93 @@ export interface Settings {
   cashierDiscountLimitPct: number
 }
 
+/* ------------------------------------------------------------------ */
+/* Stok                                                                */
+/* ------------------------------------------------------------------ */
+
+export type StockMovementType =
+  | 'initial'
+  | 'sale'
+  | 'refund'
+  | 'restock'
+  | 'adjustment'
+
+export interface StockMovement {
+  id: string
+  at: string
+  type: StockMovementType
+  qtyDelta: number
+  note?: string
+  actorName: string
+  referenceType?: string
+  referenceId?: string
+}
+
+export type StockInput =
+  | {
+      type: 'restock'
+      qty: number
+      unitCost?: number
+      supplier?: string
+      note?: string
+    }
+  | {
+      type: 'opname'
+      countedStock: number
+      note: string
+    }
+
+/* ------------------------------------------------------------------ */
+/* Laporan laba                                                        */
+/* ------------------------------------------------------------------ */
+
+export interface ProfitProductRow {
+  productId: string | null
+  name: string
+  emoji: string
+  categoryId: string | null
+  categoryName: string
+  qty: number
+  revenue: number
+  cogs: number
+  profit: number
+  marginPct: number
+}
+
+export interface ProfitCategoryRow {
+  categoryId: string | null
+  categoryName: string
+  qty: number
+  revenue: number
+  cogs: number
+  profit: number
+  marginPct: number
+}
+
+export interface ProfitDailyRow {
+  date: string
+  revenue: number
+  cogs: number
+  profit: number
+}
+
+export interface ProfitReport {
+  from: string
+  to: string
+  summary: {
+    revenue: number
+    cogs: number
+    profit: number
+    marginPct: number
+    transactions: number
+    items: number
+    refunds: { count: number; total: number }
+  }
+  products: ProfitProductRow[]
+  categories: ProfitCategoryRow[]
+  daily: ProfitDailyRow[]
+}
+
 export interface CartState {
   lines: CartLine[]
   discountPct: number

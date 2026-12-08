@@ -6,6 +6,7 @@ import type { DB } from './database.js'
 import { nowIso, openDatabase } from './database.js'
 import { calcTotals, businessDate, orderNumberFor, shiftCodeFor } from '../lib/money.js'
 import { hashPin } from '../lib/pin.js'
+import { seedProductPhotos } from './seed-images.js'
 
 export const categories = [
   { id: 'coffee', name: 'Kopi', icon: '☕' },
@@ -174,8 +175,9 @@ function insertDemoHistory(db: DB): void {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
   )
   const insertLine = db.prepare(
-    `INSERT INTO order_lines (id, order_id, product_id, name, emoji, unit_price, qty, note, line_total)
-     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+    `INSERT INTO order_lines
+      (id, order_id, product_id, name, emoji, unit_price, unit_cost, qty, note, line_total)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
   )
   const insertMovement = db.prepare(
     `INSERT INTO cash_movements (id, shift_id, at, type, amount, reason, actor_id, actor_name)
@@ -281,6 +283,7 @@ function insertDemoHistory(db: DB): void {
             line.product.name,
             line.product.emoji,
             line.product.price,
+            line.product.cost,
             line.qty,
             line.product.price * line.qty,
           )
@@ -349,7 +352,7 @@ function insertDemoHistory(db: DB): void {
         product.stock + quantity,
         'seed',
         null,
-        'Stok awal demo',
+        'Stok awal',
         owner.id,
         owner.name,
       )
@@ -362,7 +365,7 @@ function insertDemoHistory(db: DB): void {
           -quantity,
           'seed',
           null,
-          'Penjualan demo',
+          'Penjualan',
           null,
           'Sistem',
         )
@@ -408,7 +411,7 @@ function insertDemoHistory(db: DB): void {
         'kasir',
         'shift',
         'Tutup kasir',
-        'Shift demo ditutup dengan selisih Rp -5.000',
+        'Shift ditutup dengan selisih Rp -5.000',
       ],
     ]
     for (const row of auditRows) {
@@ -443,6 +446,7 @@ export async function ensureSeeded(db: DB): Promise<void> {
   insertSettings(db)
   insertCategories(db)
   insertProducts(db)
+  await seedProductPhotos(db)
   insertDemoHistory(db)
   if (existingOrders.c === 0) addDemoChartData(db)
 }
@@ -465,7 +469,7 @@ export function addDemoChartData(db: DB, now = new Date()): number {
 
   const products = db
     .prepare(
-      `SELECT id, name, emoji, price, stock
+      `SELECT id, name, emoji, price, cost, stock
        FROM products
        WHERE active = 1 AND deleted_at IS NULL AND stock > 0
        ORDER BY stock DESC, name COLLATE NOCASE`,
@@ -475,6 +479,7 @@ export function addDemoChartData(db: DB, now = new Date()): number {
     name: string
     emoji: string
     price: number
+    cost: number
     stock: number
   }>
   if (products.length < 2) {
@@ -504,8 +509,9 @@ export function addDemoChartData(db: DB, now = new Date()): number {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
   )
   const insertLine = db.prepare(
-    `INSERT INTO order_lines (id, order_id, product_id, name, emoji, unit_price, qty, note, line_total)
-     VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?)`,
+    `INSERT INTO order_lines
+      (id, order_id, product_id, name, emoji, unit_price, unit_cost, qty, note, line_total)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, NULL, ?)`,
   )
   const insertStock = db.prepare(
     `INSERT INTO stock_movements
@@ -566,7 +572,7 @@ export function addDemoChartData(db: DB, now = new Date()): number {
         500_000,
         500_000,
         500_000,
-        'Transaksi contoh untuk pratinjau grafik',
+        'Transaksi penjualan',
         kasir.name,
         closedAt.toISOString(),
       )
@@ -650,6 +656,7 @@ export function addDemoChartData(db: DB, now = new Date()): number {
             product.name,
             product.emoji,
             product.price,
+            product.cost,
             product.price,
           )
           const result = updateStock.run(product.id)
@@ -661,7 +668,7 @@ export function addDemoChartData(db: DB, now = new Date()): number {
             product.id,
             orderTimes[index].toISOString(),
             orderId,
-            'Penjualan contoh untuk pratinjau grafik',
+            'Penjualan',
             kasir.id,
             kasir.name,
           )
@@ -731,6 +738,7 @@ if (invokedDirectly) {
   const counts = {
     users: (db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }).c,
     products: (db.prepare('SELECT COUNT(*) AS c FROM products').get() as { c: number }).c,
+    productPhotos: (db.prepare('SELECT COUNT(*) AS c FROM product_images').get() as { c: number }).c,
     orders: (db.prepare('SELECT COUNT(*) AS c FROM orders').get() as { c: number }).c,
     shifts: (db.prepare('SELECT COUNT(*) AS c FROM shifts').get() as { c: number }).c,
     chartOrders,

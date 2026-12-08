@@ -88,6 +88,14 @@ interface AppContextValue {
   logout: () => Promise<void>
   saveProduct: (input: ProductInput & { id?: string }, options?: SaveProductOptions) => Promise<Product>
   deleteProduct: (id: string) => Promise<void>
+  receiveStock: (
+    id: string,
+    input: { qty: number; unitCost?: number; supplier?: string; note?: string },
+  ) => Promise<Product>
+  adjustStock: (
+    id: string,
+    input: { countedStock: number; note: string },
+  ) => Promise<Product>
   saveCategory: (input: CategoryInput & { id?: string }, options?: SaveCategoryOptions) => Promise<Category>
   deleteCategory: (id: string) => Promise<void>
   moveCategory: (id: string, direction: 'up' | 'down') => Promise<void>
@@ -427,6 +435,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [refresh],
   )
 
+  const receiveStock = useCallback(
+    async (
+      id: string,
+      input: { qty: number; unitCost?: number; supplier?: string; note?: string },
+    ) => {
+      const result = await api.recordStock(id, { type: 'restock', ...input })
+      await refresh()
+      return result.product
+    },
+    [refresh],
+  )
+
+  const adjustStock = useCallback(
+    async (id: string, input: { countedStock: number; note: string }) => {
+      const result = await api.recordStock(id, { type: 'opname', ...input })
+      await refresh()
+      return result.product
+    },
+    [refresh],
+  )
+
   const saveCategory = useCallback(
     async (input: CategoryInput & { id?: string }, options?: SaveCategoryOptions) => {
       let category: Category
@@ -602,6 +631,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       logout,
       saveProduct,
       deleteProduct,
+      receiveStock,
+      adjustStock,
       saveCategory,
       deleteCategory,
       moveCategory,
@@ -626,6 +657,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       logout,
       saveProduct,
       deleteProduct,
+      receiveStock,
+      adjustStock,
       saveCategory,
       deleteCategory,
       moveCategory,

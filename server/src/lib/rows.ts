@@ -92,9 +92,23 @@ export interface OrderLineRow {
   name: string
   emoji: string
   unit_price: number
+  unit_cost: number
   qty: number
   note: string | null
   line_total: number
+}
+
+export interface StockMovementRow {
+  id: string
+  product_id: string
+  at: string
+  type: 'initial' | 'sale' | 'refund' | 'restock' | 'adjustment'
+  qty_delta: number
+  reference_type: string | null
+  reference_id: string | null
+  note: string | null
+  actor_id: string | null
+  actor_name: string
 }
 
 export interface ShiftRow {
