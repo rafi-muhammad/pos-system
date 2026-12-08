@@ -286,7 +286,6 @@ export function ProductsPage() {
                       <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 text-[12px] font-semibold text-muted">
                         <CategoryThumb
                           imageId={categoryInfo?.imageId}
-                          icon={categoryInfo?.icon ?? '🍽️'}
                           alt={categoryInfo?.name}
                           className="size-4 rounded text-[12px]"
                         />
@@ -388,7 +387,7 @@ export function ProductsPage() {
           <span>
             {canWrite
               ? 'Harga dan stok dapat diubah kapan saja'
-              : 'Mode baca — hubungi owner untuk perubahan data'}
+              : 'Mode baca - hubungi owner untuk perubahan data'}
           </span>
         </div>
       </Card>

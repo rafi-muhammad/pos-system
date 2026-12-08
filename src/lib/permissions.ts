@@ -3,7 +3,7 @@ import type { Role } from '../types'
 /**
  * Permission matrix. These checks are enforced in the UI *and* in the store
  * reducer. A browser-only app cannot stop a determined user from editing
- * localStorage — the real enforcement must live in the backend.
+ * localStorage - the real enforcement must live in the backend.
  */
 export type Permission =
   | 'dashboard:view'

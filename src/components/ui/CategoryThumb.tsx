@@ -2,23 +2,19 @@ import { useState } from 'react'
 import { imageUrl } from '../../lib/api'
 import { cn } from '../../lib/cn'
 
-/** Category avatar/thumbnail with an emoji fallback when no photo is uploaded. */
+/** Category image thumbnail. Renders nothing when the category has no photo. */
 export function CategoryThumb({
   imageId,
-  icon,
   alt,
   className,
-  emojiClassName,
 }: {
   imageId?: string
-  icon: string
   alt?: string
   className?: string
-  emojiClassName?: string
 }) {
   const [failed, setFailed] = useState<string | null>(null)
   const src = imageUrl(imageId, 'thumb')
-  const showImage = Boolean(src) && failed !== imageId
+  if (!src || failed === imageId) return null
 
   return (
     <span
@@ -27,17 +23,13 @@ export function CategoryThumb({
         className,
       )}
     >
-      {showImage ? (
-        <img
-          src={src ?? undefined}
-          alt={alt ?? ''}
-          loading="lazy"
-          onError={() => setFailed(imageId ?? null)}
-          className="size-full object-cover"
-        />
-      ) : (
-        <span className={cn('drop-shadow-sm', emojiClassName)}>{icon}</span>
-      )}
+      <img
+        src={src}
+        alt={alt ?? ''}
+        loading="lazy"
+        onError={() => setFailed(imageId ?? null)}
+        className="size-full object-cover"
+      />
     </span>
   )
 }

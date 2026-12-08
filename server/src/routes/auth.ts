@@ -100,7 +100,7 @@ export async function authRoutes(app: FastifyInstance, db: DB): Promise<void> {
           category: 'auth',
           action: 'Login gagal',
           summary: locked
-            ? `PIN salah ${MAX_FAILED}× — akun ${user.name} dikunci ${LOCK_MINUTES} menit`
+            ? `PIN salah ${MAX_FAILED}× - akun ${user.name} dikunci ${LOCK_MINUTES} menit`
             : `PIN salah untuk ${user.name} (percobaan ${attempts}/${MAX_FAILED})`,
           entityType: 'user',
           entityId: user.id,

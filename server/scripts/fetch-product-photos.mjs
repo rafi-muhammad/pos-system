@@ -179,7 +179,7 @@ for (const [id, name, query, pick, match] of catalog) {
   if (!force) {
     try {
       await fs.access(destination)
-      console.log(`⌁ ${id} ${name} — sudah ada, dilewati`)
+      console.log(`⌁ ${id} ${name} - sudah ada, dilewati`)
       continue
     } catch {
       // belum ada

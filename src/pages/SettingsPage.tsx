@@ -453,7 +453,7 @@ export function SettingsPage() {
               <p>
                 PIN disimpan sebagai hash Argon2id di server. Akun yang sudah
                 memiliki riwayat transaksi atau shift tidak bisa dihapus
-                permanen — nonaktifkan saja agar riwayat tetap utuh.
+                permanen - nonaktifkan saja agar riwayat tetap utuh.
               </p>
             </div>
           </Card>
@@ -674,7 +674,7 @@ export function SettingsPage() {
         onClose={() => setDeletingUser(null)}
         onConfirm={() => void handleDeleteUser()}
         title={`Hapus akun ${deletingUser?.name ?? ''}?`}
-        description="Akun akan dihapus permanen bila belum punya riwayat. Jika sudah pernah bertransaksi atau membuka shift, akun tidak bisa dihapus — nonaktifkan lewat menu ubah."
+        description="Akun akan dihapus permanen bila belum punya riwayat. Jika sudah pernah bertransaksi atau membuka shift, akun tidak bisa dihapus - nonaktifkan lewat menu ubah."
         confirmLabel="Hapus pengguna"
       />
 

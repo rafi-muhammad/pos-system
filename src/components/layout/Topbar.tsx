@@ -65,7 +65,6 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
             onClick={() => navigate('/shift')}
             className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[12px] font-bold text-emerald-700 transition hover:bg-emerald-100 sm:inline-flex"
           >
-            <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
             {openShift.cashierName} · {shiftDuration(openShift.openedAt)}
           </button>
         ) : (

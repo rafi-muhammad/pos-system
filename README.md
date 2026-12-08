@@ -15,24 +15,24 @@ PIN di-hash dengan **Argon2id** (plus `PIN_PEPPER`) saat pertama kali server dij
 
 ## Fitur
 
-- **Autentikasi & RBAC di server** — sesi opaque ber-hash di cookie `pos_session` (HttpOnly, SameSite=Lax). Hak akses diperiksa ulang di setiap endpoint, bukan hanya di UI. Login terkunci 5 menit setelah 5 PIN salah.
-- **Login berbasis peran** — route owner (`/laporan`, `/pengaturan`) dijaga; menu disaring sesuai izin yang dikirim server.
-- **Dashboard** — omzet, transaksi, rata-rata basket, item terjual, grafik 7 hari, metode pembayaran, menu terlaris, stok menipis. Kasir hanya melihat transaksi miliknya; owner melihat semuanya.
-- **Kasir** — grid menu dengan foto/emoji & stok, keranjang + catatan, diskon, service, pajak, pembulatan, pembayaran Tunai/Kartu/QRIS, struk 80mm.
+- **Autentikasi & RBAC di server** - sesi opaque ber-hash di cookie `pos_session` (HttpOnly, SameSite=Lax). Hak akses diperiksa ulang di setiap endpoint, bukan hanya di UI. Login terkunci 5 menit setelah 5 PIN salah.
+- **Login berbasis peran** - route owner (`/laporan`, `/pengaturan`) dijaga; menu disaring sesuai izin yang dikirim server.
+- **Dashboard** - omzet, transaksi, rata-rata basket, item terjual, grafik 7 hari, metode pembayaran, menu terlaris, stok menipis. Kasir hanya melihat transaksi miliknya; owner melihat semuanya.
+- **Kasir** - grid menu dengan foto/emoji & stok, keranjang + catatan, diskon, service, pajak, pembulatan, pembayaran Tunai/Kartu/QRIS, struk 80mm.
   - **Gerbang shift**: pembayaran ditolak server sampai shift dibuka.
   - Diskon di atas batas kasir (default 10%) memerlukan **token persetujuan owner** (PIN owner), sekali pakai, kedaluwarsa 120 detik, dan terikat pada nominal diskon.
   - Total, stok, dan nomor transaksi dihitung server; klien tidak bisa memanipulasi harga.
   - Idempotensi transaksi lewat `clientId`, aman untuk retry.
   - Shortcut: `/` fokus pencarian, `F2` buka pembayaran.
-- **Shift & Kas** — modal awal, kas masuk/keluar dengan alasan, kas seharusnya vs dihitung, catatan wajib jika selisih, laporan **Z-Report** siap cetak, riwayat shift (kasir hanya melihat shift miliknya). Hanya satu shift terbuka pada satu waktu (dijamin partial unique index).
+- **Shift & Kas** - modal awal, kas masuk/keluar dengan alasan, kas seharusnya vs dihitung, catatan wajib jika selisih, laporan **Z-Report** siap cetak, riwayat shift (kasir hanya melihat shift miliknya). Hanya satu shift terbuka pada satu waktu (dijamin partial unique index).
   - Saat shift ditutup, server menyimpan **snapshot** total agar laporan lama tidak berubah.
-- **Produk** — CRUD owner, filter kategori/stok, margin otomatis, **upload foto** (drag & drop / pilih file, maks. 5 MB). Server memvalidasi tipe file, memutar sesuai EXIF, lalu menyimpan dua varian WebP: full (maks. 1200px) dan thumbnail 320px. Bila produk punya foto, foto dipakai sebagai visual menu di seluruh halaman (kasir, keranjang, daftar produk, dashboard, detail transaksi); emoji hanya cadangan. Katalog contoh sudah dilengkapi foto menu asli berlisensi Creative Commons (lihat `server/assets/product-photos/CREDITS.md`). Kasir mendapat mode baca.
-- **Stok (owner)** — tombol **Kelola stok** pada tiap produk membuka tiga tab: **stok masuk** (jumlah, harga beli per unit, supplier, catatan; harga modal diperbarui dengan rata-rata tertimbang), **opname** (stok fisik vs sistem, alasan wajib bila ada selisih), dan **riwayat** pergerakan stok (stok awal, penjualan, refund, stok masuk, penyesuaian). Setiap perubahan menulis `stock_movements` dan audit log.
-- **Kategori** — owner-only dengan izin terpisah `category:write`. Tambah/ubah nama, emoji, dan **foto kategori** (opsional), aktif/nonaktif, atur urutan dengan tombol naik/turun. Foto kategori tampil di chip kasir, filter produk, dan modal kelola; emoji menjadi cadangan bila belum ada foto. Kategori yang masih dipakai produk tidak bisa dihapus (`409`), tetapi bisa dinonaktifkan agar hilang dari filter kasir; kategori kosong boleh dihapus permanen. Minimal satu kategori harus tetap aktif.
-- **Transaksi** — filter tanggal/metode, pencarian, detail + struk, ekspor CSV (owner), refund. Refund kasir memerlukan PIN owner; stok otomatis dipulihkan.
-- **Laporan (owner)** — tiga tab: **Shift & Kas**, **Laba**, dan **Aktivitas** (audit trail login, produk, transaksi, shift, pengaturan, keamanan/approval) dengan pencarian, filter kategori, dan ekspor CSV.
+- **Produk** - CRUD owner, filter kategori/stok, margin otomatis, **upload foto** (drag & drop / pilih file, maks. 5 MB). Server memvalidasi tipe file, memutar sesuai EXIF, lalu menyimpan dua varian WebP: full (maks. 1200px) dan thumbnail 320px. Bila produk punya foto, foto dipakai sebagai visual menu di seluruh halaman (kasir, keranjang, daftar produk, dashboard, detail transaksi); emoji hanya cadangan. Katalog contoh sudah dilengkapi foto menu asli berlisensi Creative Commons (lihat `server/assets/product-photos/CREDITS.md`). Kasir mendapat mode baca.
+- **Stok (owner)** - tombol **Kelola stok** pada tiap produk membuka tiga tab: **stok masuk** (jumlah, harga beli per unit, supplier, catatan; harga modal diperbarui dengan rata-rata tertimbang), **opname** (stok fisik vs sistem, alasan wajib bila ada selisih), dan **riwayat** pergerakan stok (stok awal, penjualan, refund, stok masuk, penyesuaian). Setiap perubahan menulis `stock_movements` dan audit log.
+- **Kategori** - owner-only dengan izin terpisah `category:write`. Tambah/ubah nama dan **foto kategori** (opsional), aktif/nonaktif, atur urutan dengan tombol naik/turun. Foto kategori tampil di chip kasir, filter produk, dan modal kelola. Kategori yang masih dipakai produk tidak bisa dihapus (`409`), tetapi bisa dinonaktifkan agar hilang dari filter kasir; kategori kosong boleh dihapus permanen. Minimal satu kategori harus tetap aktif.
+- **Transaksi** - filter tanggal/metode, pencarian, detail + struk, ekspor CSV (owner), refund. Refund kasir memerlukan PIN owner; stok otomatis dipulihkan.
+- **Laporan (owner)** - tiga tab: **Shift & Kas**, **Laba**, dan **Aktivitas** (audit trail login, produk, transaksi, shift, pengaturan, keamanan/approval) dengan pencarian, filter kategori, dan ekspor CSV.
   - **Laba** menghitung omzet menu, HPP, laba kotor, dan margin per produk maupun per kategori pada rentang tanggal, dilengkapi grafik tren omzet vs laba kotor harian, komposisi omzet per kategori, dan kontribusi laba tiap menu. Omzet memakai harga baris setelah diskon proporsional dan tidak memasukkan pajak/service; HPP memakai snapshot `order_lines.unit_cost` saat transaksi terjadi, sehingga perubahan harga modal tidak mengubah laporan lama. Transaksi yang direfund tidak dihitung sebagai omzet; HPP tetap dihitung bila barang tidak dikembalikan ke stok.
-- **Pengaturan (owner)** — profil toko, pajak, service, batas diskon kasir, serta **kelola pengguna**: tambah akun kasir/owner dengan PIN awal, ubah nama/username/peran/status, atur ulang PIN, nonaktifkan, atau hapus akun. Akun yang sudah punya riwayat transaksi/shift tidak bisa dihapus permanen (`409 USER_IN_USE`) dan harus dinonaktifkan. Pratinjau struk dan reset data demo juga ada di sini.
+- **Pengaturan (owner)** - profil toko, pajak, service, batas diskon kasir, serta **kelola pengguna**: tambah akun kasir/owner dengan PIN awal, ubah nama/username/peran/status, atur ulang PIN, nonaktifkan, atau hapus akun. Akun yang sudah punya riwayat transaksi/shift tidak bisa dihapus permanen (`409 USER_IN_USE`) dan harus dinonaktifkan. Pratinjau struk dan reset data demo juga ada di sini.
 
 ## Teknologi
 
@@ -153,11 +153,11 @@ src/
 Semua endpoint di bawah `/api/v1` (kecuali health check):
 
 - `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-pin`
-- `POST /approvals` — PIN owner → token sekali pakai
-- `GET /bootstrap` — data awal sesuai peran
+- `POST /approvals` - PIN owner → token sekali pakai
+- `GET /bootstrap` - data awal sesuai peran
 - `GET /products`, `POST /products`, `PATCH /products/:id`, `DELETE /products/:id`
-- `POST /products/:id/stock` — stok masuk / opname (owner, `product:write`)
-- `GET /products/:id/stock-movements` — riwayat pergerakan stok
+- `POST /products/:id/stock` - stok masuk / opname (owner, `product:write`)
+- `GET /products/:id/stock-movements` - riwayat pergerakan stok
 - `POST /products/:id/image`, `DELETE /products/:id/image`, `GET /images/:id`
 - `GET /categories`, `POST /categories`, `PATCH /categories/:id`, `DELETE /categories/:id`, `POST /categories/:id/move`
 - `POST /categories/:id/image`, `DELETE /categories/:id/image`
@@ -165,7 +165,7 @@ Semua endpoint di bawah `/api/v1` (kecuali health check):
 - `GET /orders`, `GET /orders/:id`, `POST /orders`, `POST /orders/:id/refunds`
 - `PUT /settings`, `GET /users`, `POST /users`, `PATCH /users/:id`, `DELETE /users/:id`
 - `GET /reports/audit`, `GET /reports/audit.csv`, `GET /reports/orders.csv`, `GET /reports/dashboard`
-- `GET /reports/profit`, `GET /reports/profit.csv` — laporan laba kotor per produk/kategori (`from`, `to` format `YYYY-MM-DD`)
+- `GET /reports/profit`, `GET /reports/profit.csv` - laporan laba kotor per produk/kategori (`from`, `to` format `YYYY-MM-DD`)
 - `POST /admin/reset` (owner, `ALLOW_RESET=1`)
 - `GET /healthz`, `GET /readyz`
 

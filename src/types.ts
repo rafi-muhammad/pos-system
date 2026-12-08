@@ -3,7 +3,6 @@ export type CategoryId = string
 export interface Category {
   id: CategoryId
   name: string
-  icon: string
   sortOrder: number
   active: boolean
   /** Server image id; load with `imageUrl(imageId, variant)`. */

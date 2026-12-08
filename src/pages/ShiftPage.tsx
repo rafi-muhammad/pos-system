@@ -331,7 +331,7 @@ export function ShiftPage() {
         }
       />
 
-      <Card className="overflow-hidden border-0 bg-gradient-to-br from-slate-900 via-slate-900 to-primary-900 text-white">
+      <Card className="overflow-hidden border-0 bg-espresso! text-white">
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
             <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.16em] text-white/50 uppercase">

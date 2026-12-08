@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 import { cn } from '../../lib/cn'
 import { formatCompact, formatIDR } from '../../lib/format'
+import { useApp } from '../../store/AppStore'
 import type {
   ProfitCategoryRow,
   ProfitDailyRow,
   ProfitProductRow,
 } from '../../types'
+import { ProductAvatar } from './ProductSpotlight'
 
 const SHORT_DATE = new Intl.DateTimeFormat('id-ID', {
   day: 'numeric',
@@ -431,9 +433,12 @@ export function ProfitCategoryDonut({
 
 export function ProfitProductBars({
   products,
+  onProductClick,
 }: {
   products: ProfitProductRow[]
+  onProductClick?: (row: ProfitProductRow) => void
 }) {
+  const { state } = useApp()
   const rows = useMemo(
     () =>
       [...products]
@@ -459,38 +464,75 @@ export function ProfitProductBars({
       <ul className="space-y-3">
         {rows.map((row, index) => {
           const width = (Math.abs(row.profit) / max) * 100
+          const product = row.productId
+            ? state.products.find((item) => item.id === row.productId)
+            : undefined
+          const photo = row.productId ? (
+            <ProductAvatar
+              imageId={product?.imageId}
+              alt={row.name}
+              className="size-11 rounded-xl ring-1 ring-line"
+            />
+          ) : null
           return (
             <li key={`${row.productId ?? row.name}-${index}`}>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <span className="w-4 shrink-0 text-[11px] font-bold text-muted tabular-nums">
                   {index + 1}
                 </span>
-                <span className="shrink-0 text-sm">{row.emoji}</span>
-                <p className="min-w-0 flex-1 truncate text-[12px] font-semibold text-ink">
-                  {row.name}
-                </p>
-                <span
-                  className={cn(
-                    'shrink-0 text-[12px] font-bold tabular-nums',
-                    row.profit >= 0 ? 'text-emerald-600' : 'text-red-500',
-                  )}
-                >
-                  {formatIDR(row.profit)}
-                </span>
-              </div>
-              <div className="mt-1.5 ml-6 flex items-center gap-2">
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper">
-                  <div
-                    className={cn(
-                      'h-full rounded-full',
-                      row.profit >= 0 ? 'bg-emerald-400' : 'bg-red-400',
+
+                {row.productId && onProductClick ? (
+                  <button
+                    type="button"
+                    onClick={() => onProductClick(row)}
+                    className="shrink-0 overflow-hidden rounded-xl transition hover:opacity-80"
+                    aria-label={`Lihat detail ${row.name}`}
+                  >
+                    {photo}
+                  </button>
+                ) : (
+                  photo
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    {row.productId && onProductClick ? (
+                      <button
+                        type="button"
+                        onClick={() => onProductClick(row)}
+                        className="min-w-0 flex-1 truncate text-left text-[12px] font-semibold text-ink transition hover:opacity-80"
+                      >
+                        {row.name}
+                      </button>
+                    ) : (
+                      <p className="min-w-0 flex-1 truncate text-[12px] font-semibold text-ink">
+                        {row.name}
+                      </p>
                     )}
-                    style={{ width: `${Math.max(width, 4)}%` }}
-                  />
+                    <span
+                      className={cn(
+                        'shrink-0 text-[12px] font-bold tabular-nums',
+                        row.profit >= 0 ? 'text-emerald-600' : 'text-red-500',
+                      )}
+                    >
+                      {formatIDR(row.profit)}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper">
+                      <div
+                        className={cn(
+                          'h-full rounded-full',
+                          row.profit >= 0 ? 'bg-emerald-400' : 'bg-red-400',
+                        )}
+                        style={{ width: `${Math.max(width, 4)}%` }}
+                      />
+                    </div>
+                    <span className="w-12 shrink-0 text-right text-[10px] font-semibold text-muted tabular-nums">
+                      {row.marginPct}%
+                    </span>
+                  </div>
                 </div>
-                <span className="w-12 shrink-0 text-right text-[10px] font-semibold text-muted tabular-nums">
-                  {row.marginPct}%
-                </span>
               </div>
             </li>
           )

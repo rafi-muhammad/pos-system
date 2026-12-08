@@ -96,7 +96,7 @@ export function ShiftTable({
                           : 'text-red-600',
                     )}
                   >
-                    {difference === 0 ? '—' : formatIDR(difference)}
+                    {difference === 0 ? '-' : formatIDR(difference)}
                   </td>
                   <td className="px-4 py-3">
                     <Badge

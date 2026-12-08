@@ -28,6 +28,11 @@ import {
   ProfitProductBars,
   ProfitTrendChart,
 } from '../features/reports/ProfitCharts'
+import {
+  ProductAvatar,
+  ProductDetailModal,
+  type ProductProfitInsight,
+} from '../features/reports/ProductSpotlight'
 import { api, errorMessage } from '../lib/api'
 import { cn } from '../lib/cn'
 import {
@@ -79,6 +84,8 @@ export function ReportsPage() {
   const [profitLoading, setProfitLoading] = useState(false)
   const [profitError, setProfitError] = useState('')
   const [profitView, setProfitView] = useState<ProfitView>('product')
+  const [productDetail, setProductDetail] =
+    useState<ProductProfitInsight | null>(null)
 
   const rangeInvalid =
     !profitFrom || !profitTo || profitFrom > profitTo
@@ -215,9 +222,10 @@ export function ReportsPage() {
     if (profitView === 'product') {
       return profit.products.map((row) => ({
         key: `${row.productId ?? row.name}-${row.categoryId ?? ''}`,
+        productId: row.productId,
+        name: row.name,
         label: row.name,
         sub: row.categoryName,
-        emoji: row.emoji,
         qty: row.qty,
         revenue: row.revenue,
         cogs: row.cogs,
@@ -227,9 +235,10 @@ export function ReportsPage() {
     }
     return profit.categories.map((row) => ({
       key: row.categoryId ?? row.categoryName,
+      productId: null,
+      name: row.categoryName,
       label: row.categoryName,
       sub: null,
-      emoji: null,
       qty: row.qty,
       revenue: row.revenue,
       cogs: row.cogs,
@@ -272,25 +281,25 @@ export function ReportsPage() {
           ? [
               {
                 label: 'Omzet menu',
-                value: profit ? formatIDR(profit.summary.revenue) : '—',
+                value: profit ? formatIDR(profit.summary.revenue) : '-',
                 icon: TrendingUp,
                 color: 'bg-primary-50 text-primary-600',
               },
               {
                 label: 'HPP',
-                value: profit ? formatIDR(profit.summary.cogs) : '—',
+                value: profit ? formatIDR(profit.summary.cogs) : '-',
                 icon: Package,
                 color: 'bg-amber-50 text-amber-600',
               },
               {
                 label: 'Laba kotor',
-                value: profit ? formatIDR(profit.summary.profit) : '—',
+                value: profit ? formatIDR(profit.summary.profit) : '-',
                 icon: CircleDollarSign,
                 color: 'bg-emerald-50 text-emerald-600',
               },
               {
                 label: 'Margin kotor',
-                value: profit ? `${profit.summary.marginPct}%` : '—',
+                value: profit ? `${profit.summary.marginPct}%` : '-',
                 icon: Percent,
                 color: 'bg-sky-50 text-sky-600',
               },
@@ -445,7 +454,21 @@ export function ReportsPage() {
                   />
                 </div>
                 <ProfitCategoryDonut categories={profit.categories} />
-                <ProfitProductBars products={profit.products} />
+                <ProfitProductBars
+                  products={profit.products}
+                  onProductClick={(row) => {
+                    if (!row.productId) return
+                    setProductDetail({
+                      productId: row.productId,
+                      name: row.name,
+                      qty: row.qty,
+                      revenue: row.revenue,
+                      cogs: row.cogs,
+                      profit: row.profit,
+                      marginPct: row.marginPct,
+                    })
+                  }}
+                />
               </div>
             )}
 
@@ -482,24 +505,58 @@ export function ReportsPage() {
                   </thead>
                   <tbody className="divide-y divide-line">
                     {profitTable.map((row) => {
+                      const product = row.productId
+                        ? state.products.find((item) => item.id === row.productId)
+                        : undefined
+                      const action = row.productId
+                        ? () =>
+                            setProductDetail({
+                              productId: row.productId!,
+                              name: row.name,
+                              qty: row.qty,
+                              revenue: row.revenue,
+                              cogs: row.cogs,
+                              profit: row.profit,
+                              marginPct: row.marginPct,
+                            })
+                        : undefined
+                      const content = (
+                        <>
+                          {row.productId && (
+                            <ProductAvatar
+                              imageId={product?.imageId}
+                              alt={row.name}
+                              className="size-8 rounded-lg ring-1 ring-line"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-ink">
+                              {row.label}
+                            </p>
+                            {row.sub && (
+                              <p className="truncate text-[11px] text-muted">
+                                {row.sub}
+                              </p>
+                            )}
+                          </div>
+                        </>
+                      )
                       return (
                         <tr key={row.key}>
                           <td className="px-4 py-3">
-                            <div className="flex items-center gap-2">
-                              {row.emoji && (
-                                <span className="text-base">{row.emoji}</span>
-                              )}
-                              <div className="min-w-0">
-                                <p className="truncate font-semibold text-ink">
-                                  {row.label}
-                                </p>
-                                {row.sub && (
-                                  <p className="truncate text-[11px] text-muted">
-                                    {row.sub}
-                                  </p>
-                                )}
+                            {action ? (
+                              <button
+                                type="button"
+                                onClick={action}
+                                className="flex min-w-0 items-center gap-2 text-left transition hover:opacity-80"
+                              >
+                                {content}
+                              </button>
+                            ) : (
+                              <div className="flex min-w-0 items-center gap-2">
+                                {content}
                               </div>
-                            </div>
+                            )}
                           </td>
                           <td className="px-3 py-3 text-right text-muted tabular-nums">
                             {formatNumber(row.qty)}
@@ -690,6 +747,11 @@ export function ReportsPage() {
           </div>
         )}
       </Drawer>
+
+      <ProductDetailModal
+        insight={productDetail}
+        onClose={() => setProductDetail(null)}
+      />
     </div>
   )
 }

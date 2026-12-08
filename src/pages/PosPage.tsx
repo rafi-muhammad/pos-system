@@ -249,7 +249,6 @@ export function PosPage() {
                   : 'border-line bg-surface text-muted hover:border-primary-200 hover:text-primary-700',
               )}
             >
-              <span>🍽️</span>
               Semua
               <span
                 className={cn(
@@ -279,7 +278,6 @@ export function PosPage() {
                 >
                   <CategoryThumb
                     imageId={item.imageId}
-                    icon={item.icon}
                     alt={item.name}
                     className={cn(
                       'size-5 rounded-full text-[14px]',

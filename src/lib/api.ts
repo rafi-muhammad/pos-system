@@ -103,7 +103,6 @@ export interface ProductInput {
 
 export interface CategoryInput {
   name: string
-  icon: string
   active?: boolean
 }
 

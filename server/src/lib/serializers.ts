@@ -42,7 +42,6 @@ export function rowToCategory(row: CategoryRow) {
   return {
     id: row.id,
     name: row.name,
-    icon: row.icon,
     sortOrder: row.sort_order,
     active: row.active === 1,
     imageId: row.image_id ?? undefined,

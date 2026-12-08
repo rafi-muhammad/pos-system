@@ -24,10 +24,9 @@ import type { Category } from '../../types'
 
 interface CategoryDraft {
   name: string
-  icon: string
 }
 
-const emptyDraft: CategoryDraft = { name: '', icon: '🍽️' }
+const emptyDraft: CategoryDraft = { name: '' }
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif'
 
@@ -154,17 +153,12 @@ export function CategoryManagerModal({
 
   const handleCreate = async () => {
     const name = draft.name.trim()
-    const icon = draft.icon.trim()
     if (!name) {
       toast({ title: 'Nama kategori wajib diisi', variant: 'error' })
       return
     }
     const ok = await run(
-      () =>
-        saveCategory(
-          { name, icon: icon || '🍽️' },
-          { file: createFile },
-        ),
+      () => saveCategory({ name }, { file: createFile }),
       'Kategori ditambahkan',
     )
     if (ok) {
@@ -175,7 +169,7 @@ export function CategoryManagerModal({
 
   const startEdit = (category: Category) => {
     setEditingId(category.id)
-    setEditing({ name: category.name, icon: category.icon })
+    setEditing({ name: category.name })
     resetEditImage()
     setImageError('')
   }
@@ -190,11 +184,7 @@ export function CategoryManagerModal({
     const ok = await run(
       () =>
         saveCategory(
-          {
-            id: editingId,
-            name,
-            icon: editing.icon.trim() || '🍽️',
-          },
+          { id: editingId, name },
           { file: editFile, removeImage: editRemoveImage },
         ),
       'Kategori diperbarui',
@@ -211,7 +201,6 @@ export function CategoryManagerModal({
         saveCategory({
           id: category.id,
           name: category.name,
-          icon: category.icon,
           active: !category.active,
         }),
       category.active ? 'Kategori dinonaktifkan' : 'Kategori diaktifkan',
@@ -224,7 +213,7 @@ export function CategoryManagerModal({
         onClose={onClose}
         size="lg"
         title="Kelola Kategori"
-        description="Atur nama, ikon/foto, status tampil, dan urutan kategori di kasir."
+        description="Atur nama, foto, status tampil, dan urutan kategori di kasir."
       >
         <div className="space-y-4">
           <div className="rounded-2xl border border-line bg-paper/60 p-3">
@@ -232,28 +221,19 @@ export function CategoryManagerModal({
               Kategori baru
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Input
-                value={draft.icon}
-                onChange={(event) =>
-                  setDraft((current) => ({ ...current, icon: event.target.value }))
-                }
-                placeholder="🍽️"
-                maxLength={4}
-                aria-label="Ikon kategori"
-                className="text-center text-lg sm:w-20"
-              />
-              <Input
-                value={draft.name}
-                onChange={(event) =>
-                  setDraft((current) => ({ ...current, name: event.target.value }))
-                }
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') void handleCreate()
-                }}
-                placeholder="Nama kategori, contoh: Minuman Panas"
-                aria-label="Nama kategori baru"
-                className="flex-1"
-              />
+              <div className="flex-1">
+                <Input
+                  value={draft.name}
+                  onChange={(event) =>
+                    setDraft((current) => ({ ...current, name: event.target.value }))
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') void handleCreate()
+                  }}
+                  placeholder="Nama kategori, contoh: Minuman Panas"
+                  aria-label="Nama kategori baru"
+                />
+              </div>
               <Button onClick={() => void handleCreate()} loading={busy} className="shrink-0">
                 <Plus className="size-4" />
                 Tambah
@@ -261,16 +241,11 @@ export function CategoryManagerModal({
             </div>
 
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              {createPreview ? (
+              {createPreview && (
                 <img
                   src={createPreview}
                   alt="Pratinjau foto kategori"
                   className="size-9 rounded-lg object-cover ring-1 ring-line"
-                />
-              ) : (
-                <CategoryThumb
-                  icon={draft.icon || '🍽️'}
-                  className="size-9 rounded-lg bg-surface text-lg ring-1 ring-line"
                 />
               )}
               <Button
@@ -362,33 +337,22 @@ export function CategoryManagerModal({
                     {isEditing ? (
                       <div className="flex min-w-0 flex-1 flex-col gap-2">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                          <Input
-                            value={editing.icon}
-                            onChange={(event) =>
-                              setEditing((current) => ({
-                                ...current,
-                                icon: event.target.value,
-                              }))
-                            }
-                            maxLength={4}
-                            aria-label="Ikon kategori"
-                            className="text-center text-lg sm:w-16"
-                          />
-                          <Input
-                            value={editing.name}
-                            onChange={(event) =>
-                              setEditing((current) => ({
-                                ...current,
-                                name: event.target.value,
-                              }))
-                            }
-                            onKeyDown={(event) => {
-                              if (event.key === 'Enter') void handleUpdate()
-                            }}
-                            aria-label="Nama kategori"
-                            className="flex-1"
-                            autoFocus
-                          />
+                          <div className="flex-1">
+                            <Input
+                              value={editing.name}
+                              onChange={(event) =>
+                                setEditing((current) => ({
+                                  ...current,
+                                  name: event.target.value,
+                                }))
+                              }
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter') void handleUpdate()
+                              }}
+                              aria-label="Nama kategori"
+                              autoFocus
+                            />
+                          </div>
                           <div className="flex gap-1.5">
                             <Button
                               size="sm"
@@ -424,9 +388,8 @@ export function CategoryManagerModal({
                               imageId={
                                 editRemoveImage ? undefined : category.imageId
                               }
-                              icon={editing.icon || '🍽️'}
                               alt={category.name}
-                              className="size-9 rounded-lg bg-paper text-lg ring-1 ring-line"
+                              className="size-9 rounded-lg bg-paper ring-1 ring-line"
                             />
                           )}
                           <Button
@@ -494,10 +457,9 @@ export function CategoryManagerModal({
                       <>
                         <CategoryThumb
                           imageId={category.imageId}
-                          icon={category.icon}
                           alt={category.name}
                           className={cn(
-                            'size-10 rounded-xl bg-paper text-lg',
+                            'size-10 rounded-xl bg-paper',
                             !category.active && 'opacity-50',
                           )}
                         />
@@ -565,8 +527,8 @@ export function CategoryManagerModal({
           <p className="text-[12px] leading-relaxed text-muted">
             Kategori yang masih dipakai produk tidak dapat dihapus, tetapi bisa
             dinonaktifkan agar tidak muncul di kasir. Minimal satu kategori harus
-            tetap aktif. Foto kategori dipakai sebagai visual; emoji menjadi
-            cadangan bila belum ada foto.
+            tetap aktif. Foto kategori dipakai sebagai visual di kasir dan
+            daftar produk.
           </p>
         </div>
       </Modal>

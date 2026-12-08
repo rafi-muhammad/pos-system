@@ -13,7 +13,6 @@ import { deleteImageFiles, processCategoryImage } from '../lib/storage.js'
 const createSchema = z
   .object({
     name: z.string().trim().min(1).max(60),
-    icon: z.string().trim().min(1).max(8),
     active: z.boolean().optional(),
   })
   .strict()
@@ -21,7 +20,6 @@ const createSchema = z
 const updateSchema = z
   .object({
     name: z.string().trim().min(1).max(60).optional(),
-    icon: z.string().trim().min(1).max(8).optional(),
     active: z.boolean().optional(),
   })
   .strict()
@@ -89,13 +87,13 @@ export async function categoryRoutes(app: FastifyInstance, db: DB): Promise<void
 
     db.transaction(() => {
       db.prepare(
-        'INSERT INTO categories (id, name, icon, sort_order, active) VALUES (?, ?, ?, ?, ?)',
-      ).run(id, body.name, body.icon, next.next, active)
+        "INSERT INTO categories (id, name, icon, sort_order, active) VALUES (?, ?, '-', ?, ?)",
+      ).run(id, body.name, next.next, active)
       writeAudit(db, {
         actor: { id: auth.id, name: auth.name, role: auth.role },
         category: 'product',
         action: 'Kategori ditambahkan',
-        summary: `${body.name} (${body.icon})`,
+        summary: body.name,
         entityType: 'category',
         entityId: id,
         requestId: request.id,
@@ -125,13 +123,8 @@ export async function categoryRoutes(app: FastifyInstance, db: DB): Promise<void
 
     db.transaction(() => {
       db.prepare(
-        'UPDATE categories SET name = ?, icon = ?, active = ? WHERE id = ?',
-      ).run(
-        body.name ?? existing.name,
-        body.icon ?? existing.icon,
-        nextActive,
-        id,
-      )
+        'UPDATE categories SET name = ?, active = ? WHERE id = ?',
+      ).run(body.name ?? existing.name, nextActive, id)
       writeAudit(db, {
         actor: { id: auth.id, name: auth.name, role: auth.role },
         category: 'product',

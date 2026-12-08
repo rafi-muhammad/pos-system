@@ -289,7 +289,7 @@ export function StockManagerModal({
               <PackageCheck className="size-4 shrink-0" />
               Stok setelah dicatat: {formatNumber(current.stock)} →{' '}
               {restockInvalid
-                ? '—'
+                ? '-'
                 : formatNumber(current.stock + qtyValue)}{' '}
               pcs
             </div>

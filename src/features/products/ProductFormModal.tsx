@@ -249,7 +249,7 @@ export function ProductFormModal({
               <span className="font-medium text-muted">(opsional)</span>
             </p>
             <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-              Tarik & lepas gambar, atau pilih file. JPG/PNG/WebP maks. 5 MB —
+              Tarik & lepas gambar, atau pilih file. JPG/PNG/WebP maks. 5 MB -
               server mengompres otomatis.
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -322,7 +322,7 @@ export function ProductFormModal({
                 )
                 .map((category) => (
                   <option key={category.id} value={category.id}>
-                    {category.icon} {category.name}
+                    {category.name}
                     {category.active ? '' : ' (nonaktif)'}
                   </option>
                 ))}

@@ -136,7 +136,7 @@ export function LoginPage() {
             seluruh meja.
           </h1>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/75">
-            Dari pesanan pertama sampai tutup buku—kasir melayani, owner
+            Dari pesanan pertama sampai tutup buku - kasir melayani, owner
             memegang kendali.
           </p>
 
