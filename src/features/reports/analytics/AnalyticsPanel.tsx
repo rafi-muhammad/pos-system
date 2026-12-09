@@ -3,6 +3,7 @@ import { formatIDR, formatNumber } from '../../../lib/format'
 import { BusyHourHeatmap } from './BusyHourHeatmap'
 import { PaymentMixChart } from './PaymentMixChart'
 import { RevenueWaterfall } from './RevenueWaterfall'
+import { TransactionBasketChart } from './TransactionBasketChart'
 
 /**
  * Container for the operational analytics charts on the Reports page.
@@ -47,6 +48,9 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
           />
         </div>
         <PaymentMixChart rows={report.paymentDaily} />
+        <div className="lg:col-span-2">
+          <TransactionBasketChart daily={report.daily} />
+        </div>
       </div>
     </div>
   )
