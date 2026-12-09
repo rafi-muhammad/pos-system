@@ -1,6 +1,7 @@
 import type { AnalyticsReport } from '../../../types'
 import { formatIDR, formatNumber } from '../../../lib/format'
 import { BusyHourHeatmap } from './BusyHourHeatmap'
+import { DiscountRefundChart } from './DiscountRefundChart'
 import { PaymentMixChart } from './PaymentMixChart'
 import { RevenueWaterfall } from './RevenueWaterfall'
 import { ShiftVarianceChart } from './ShiftVarianceChart'
@@ -53,6 +54,9 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
           <TransactionBasketChart daily={report.daily} />
         </div>
         <ShiftVarianceChart shifts={report.shifts} />
+        <div className="lg:col-span-2">
+          <DiscountRefundChart daily={report.daily} />
+        </div>
       </div>
     </div>
   )
