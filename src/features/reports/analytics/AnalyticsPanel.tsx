@@ -1,5 +1,6 @@
 import type { AnalyticsReport } from '../../../types'
 import { formatIDR, formatNumber } from '../../../lib/format'
+import { BusyHourHeatmap } from './BusyHourHeatmap'
 
 /**
  * Container for the operational analytics charts on the Reports page.
@@ -33,7 +34,14 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
         ))}
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2" />
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div className="lg:col-span-2">
+          <BusyHourHeatmap
+            cells={report.hourly.cells}
+            maxOrders={report.hourly.maxOrders}
+          />
+        </div>
+      </div>
     </div>
   )
 }
