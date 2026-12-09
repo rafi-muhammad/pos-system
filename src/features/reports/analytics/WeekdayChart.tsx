@@ -36,27 +36,29 @@ export function WeekdayChart({ rows }: { rows: WeekdayRow[] }) {
         </p>
       </div>
 
-      <div className="flex h-44 items-end gap-2">
+      <div className="flex h-44 items-stretch gap-2">
         {rows.map((row) => {
           const height = (row.avg / max) * 100
           const top = row.weekday === busiest.weekday
           return (
             <div
               key={row.weekday}
-              className="flex flex-1 flex-col items-center gap-1"
+              className="flex min-w-0 flex-1 flex-col items-center gap-1"
               title={`${LABELS[row.weekday]?.long}: ${formatIDR(row.avg)} rata-rata · ${formatNumber(row.orders)} transaksi`}
             >
               <span className="text-[9px] font-bold text-muted tabular-nums">
                 {formatCompact(row.avg)}
               </span>
-              <div
-                className={
-                  top
-                    ? 'w-full rounded-t-md bg-primary-600'
-                    : 'w-full rounded-t-md bg-primary-300'
-                }
-                style={{ height: `${Math.max(height, 2)}%` }}
-              />
+              <div className="flex w-full flex-1 items-end">
+                <div
+                  className={
+                    top
+                      ? 'w-full rounded-t-md bg-primary-600'
+                      : 'w-full rounded-t-md bg-primary-300'
+                  }
+                  style={{ height: `${Math.max(height, 2)}%` }}
+                />
+              </div>
               <span className="text-[10px] font-bold text-muted">
                 {LABELS[row.weekday]?.short}
               </span>
