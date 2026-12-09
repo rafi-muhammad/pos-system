@@ -78,7 +78,36 @@ export function ProfitTrendChart({ daily }: { daily: ProfitDailyRow[] }) {
     }
     labelIndexes.add(daily.length - 1)
 
-    return { innerW, innerH, max, x, y, line, area, labelIndexes, stepX }
+    const ma7: Array<number | null> = daily.map((_, index) => {
+      if (index < 6) return null
+      let sum = 0
+      for (let offset = index - 6; offset <= index; offset += 1) {
+        sum += daily[offset].revenue
+      }
+      return sum / 7
+    })
+    const ma7Line = ma7
+      .map((value, index) =>
+        value === null
+          ? null
+          : `${index === 6 ? 'M' : 'L'} ${x(index)} ${y(value)}`,
+      )
+      .filter((segment): segment is string => segment !== null)
+      .join(' ')
+
+    return {
+      innerW,
+      innerH,
+      max,
+      x,
+      y,
+      line,
+      area,
+      labelIndexes,
+      stepX,
+      ma7,
+      ma7Line,
+    }
   }, [daily])
 
   if (daily.length === 0) return null
@@ -108,6 +137,12 @@ export function ProfitTrendChart({ daily }: { daily: ProfitDailyRow[] }) {
             <span className="size-2.5 rounded-sm bg-emerald-500" />
             Laba kotor
           </span>
+          {daily.length >= 7 && (
+            <span className="flex items-center gap-1.5">
+              <span className="h-0.5 w-4 rounded-full bg-violet-500" />
+              MA7
+            </span>
+          )}
         </div>
       </div>
 
@@ -170,6 +205,17 @@ export function ProfitTrendChart({ daily }: { daily: ProfitDailyRow[] }) {
             strokeLinejoin="round"
             strokeLinecap="round"
           />
+
+          {model.ma7Line && (
+            <path
+              d={model.ma7Line}
+              fill="none"
+              stroke="#8b5cf6"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          )}
 
           {daily.length <= 14 &&
             daily.map((row, index) => (
@@ -265,7 +311,7 @@ export function ProfitTrendChart({ daily }: { daily: ProfitDailyRow[] }) {
           ))}
         </svg>
 
-        {activeRow && (
+        {activeRow && active !== null && (
           <div
             className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-xl border border-line bg-surface px-3 py-2 text-[11px] shadow-lg"
             style={{
@@ -294,6 +340,14 @@ export function ProfitTrendChart({ daily }: { daily: ProfitDailyRow[] }) {
                 {marginOf(activeRow.revenue, activeRow.profit)}%
               </span>
             </p>
+            {model.ma7[active] !== null && model.ma7[active] !== undefined && (
+              <p className="flex items-center justify-between gap-4 text-muted">
+                <span>MA7 omzet</span>
+                <span className="font-semibold text-violet-600 tabular-nums">
+                  {formatIDR(model.ma7[active] as number)}
+                </span>
+              </p>
+            )}
           </div>
         )}
       </div>
