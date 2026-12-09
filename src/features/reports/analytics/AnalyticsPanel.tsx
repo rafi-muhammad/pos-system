@@ -10,6 +10,7 @@ import { ShiftVarianceChart } from './ShiftVarianceChart'
 import { StockCoverChart } from './StockCoverChart'
 import { StockFlowChart } from './StockFlowChart'
 import { TransactionBasketChart } from './TransactionBasketChart'
+import { WeekdayChart } from './WeekdayChart'
 
 /**
  * Container for the operational analytics charts on the Reports page.
@@ -67,6 +68,7 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
         <div className="lg:col-span-2">
           <MenuPairsList pairs={report.pairs} />
         </div>
+        <WeekdayChart rows={report.weekdays} />
       </div>
     </div>
   )
