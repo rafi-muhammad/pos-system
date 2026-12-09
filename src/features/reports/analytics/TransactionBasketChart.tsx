@@ -54,7 +54,7 @@ export function TransactionBasketChart({ daily }: { daily: AnalyticsDailyRow[] }
 
     const line = daily
       .map(
-        (row, index) =>
+        (_row, index) =>
           `${index === 0 ? 'M' : 'L'} ${x(index)} ${yBasket(baskets[index] ?? 0)}`,
       )
       .join(' ')
