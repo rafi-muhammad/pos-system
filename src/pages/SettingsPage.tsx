@@ -50,6 +50,11 @@ function clampPercent(value: number): number {
   return Math.min(100, Math.max(0, value))
 }
 
+function clampRupiah(value: number): number {
+  if (Number.isNaN(value)) return 0
+  return Math.min(1_000_000_000, Math.max(0, Math.round(value)))
+}
+
 export function SettingsPage() {
   const { state, saveSettings, changePin, updateUser, createUser, deleteUser, resetDemo } =
     useApp()
@@ -94,6 +99,7 @@ export function SettingsPage() {
       taxPct: clampPercent(draft.taxPct),
       servicePct: clampPercent(draft.servicePct),
       cashierDiscountLimitPct: clampPercent(draft.cashierDiscountLimitPct),
+      monthlyTarget: clampRupiah(draft.monthlyTarget),
     }
 
     setSaving(true)
@@ -307,8 +313,7 @@ export function SettingsPage() {
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field
-                  label="Pajak (%)"
-                  hint="Dihitung setelah diskon, default 11%."
+                  label="Pajak (%)"                  hint="Dihitung setelah diskon, default 11%."
                 >
                   <Input
                     type="number"
@@ -355,6 +360,22 @@ export function SettingsPage() {
                   />
                 </Field>
               </div>
+
+              <Field
+                label="Target omzet bulanan"
+                hint="Dipakai untuk kartu target vs realisasi di Laporan. Isi 0 jika belum ada target."
+              >
+                <Input
+                  type="number"
+                  min={0}
+                  step={100000}
+                  value={draft.monthlyTarget}
+                  onChange={(event) =>
+                    update('monthlyTarget', Number(event.target.value))
+                  }
+                  className="sm:max-w-64"
+                />
+              </Field>
 
               <div className="flex items-start gap-2 rounded-xl bg-primary-50 px-4 py-3 text-[12px] leading-relaxed text-primary-800">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0" />

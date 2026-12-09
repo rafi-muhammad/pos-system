@@ -75,6 +75,7 @@ const defaultSettings = {
   taxPct: 11,
   servicePct: 5,
   cashierDiscountLimitPct: 10,
+  monthlyTarget: 3_000_000,
 }
 
 function insertSettings(db: DB): void {
@@ -82,8 +83,8 @@ function insertSettings(db: DB): void {
   if (exists.c > 0) return
   db.prepare(
     `INSERT INTO settings
-      (id, store_name, tagline, address, phone, cashier, tax_pct, service_pct, cashier_discount_limit_pct, updated_at)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (id, store_name, tagline, address, phone, cashier, tax_pct, service_pct, cashier_discount_limit_pct, monthly_target, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     defaultSettings.storeName,
     defaultSettings.tagline,
@@ -93,6 +94,7 @@ function insertSettings(db: DB): void {
     defaultSettings.taxPct,
     defaultSettings.servicePct,
     defaultSettings.cashierDiscountLimitPct,
+    defaultSettings.monthlyTarget,
     nowIso(),
   )
 }

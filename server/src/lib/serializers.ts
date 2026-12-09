@@ -22,6 +22,7 @@ export function rowToSettings(row: SettingsRow) {
     taxPct: row.tax_pct,
     servicePct: row.service_pct,
     cashierDiscountLimitPct: row.cashier_discount_limit_pct,
+    monthlyTarget: row.monthly_target,
   }
 }
 
