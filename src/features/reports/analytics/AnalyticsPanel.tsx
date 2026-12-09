@@ -3,6 +3,7 @@ import { formatIDR, formatNumber } from '../../../lib/format'
 import { BusyHourHeatmap } from './BusyHourHeatmap'
 import { PaymentMixChart } from './PaymentMixChart'
 import { RevenueWaterfall } from './RevenueWaterfall'
+import { ShiftVarianceChart } from './ShiftVarianceChart'
 import { TransactionBasketChart } from './TransactionBasketChart'
 
 /**
@@ -51,6 +52,7 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
         <div className="lg:col-span-2">
           <TransactionBasketChart daily={report.daily} />
         </div>
+        <ShiftVarianceChart shifts={report.shifts} />
       </div>
     </div>
   )
