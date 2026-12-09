@@ -30,6 +30,7 @@ import {
   ProfitTrendChart,
 } from '../features/reports/ProfitCharts'
 import { AnalyticsPanel } from '../features/reports/analytics/AnalyticsPanel'
+import { TargetProgress } from '../features/reports/analytics/TargetProgress'
 import {
   ProductAvatar,
   ProductDetailModal,
@@ -480,6 +481,14 @@ export function ReportsPage() {
             profit &&
             profit.products.length > 0 && (
               <div className="grid gap-3 border-b border-line bg-paper/40 p-4 lg:grid-cols-2">
+                <div className="lg:col-span-2">
+                  <TargetProgress
+                    revenue={profit.summary.revenue}
+                    from={profit.from}
+                    to={profit.to}
+                    target={state.settings.monthlyTarget}
+                  />
+                </div>
                 <div className="lg:col-span-2">
                   <ProfitTrendChart
                     key={`${profit.from}-${profit.to}`}
