@@ -32,6 +32,7 @@ import {
 import { AnalyticsPanel } from '../features/reports/analytics/AnalyticsPanel'
 import { ParetoChart } from '../features/reports/analytics/ParetoChart'
 import { TargetProgress } from '../features/reports/analytics/TargetProgress'
+import { VolumeMarginScatter } from '../features/reports/analytics/VolumeMarginScatter'
 import {
   ProductAvatar,
   ProductDetailModal,
@@ -514,6 +515,23 @@ export function ReportsPage() {
                 />
                 <div className="lg:col-span-2">
                   <ParetoChart products={profit.products} />
+                </div>
+                <div className="lg:col-span-2">
+                  <VolumeMarginScatter
+                    products={profit.products}
+                    onProductClick={(row) => {
+                      if (!row.productId) return
+                      setProductDetail({
+                        productId: row.productId,
+                        name: row.name,
+                        qty: row.qty,
+                        revenue: row.revenue,
+                        cogs: row.cogs,
+                        profit: row.profit,
+                        marginPct: row.marginPct,
+                      })
+                    }}
+                  />
                 </div>
               </div>
             )}
