@@ -1,6 +1,7 @@
 import type { AnalyticsReport } from '../../../types'
 import { formatIDR, formatNumber } from '../../../lib/format'
 import { BusyHourHeatmap } from './BusyHourHeatmap'
+import { PaymentMixChart } from './PaymentMixChart'
 import { RevenueWaterfall } from './RevenueWaterfall'
 
 /**
@@ -45,6 +46,7 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
             maxOrders={report.hourly.maxOrders}
           />
         </div>
+        <PaymentMixChart rows={report.paymentDaily} />
       </div>
     </div>
   )
