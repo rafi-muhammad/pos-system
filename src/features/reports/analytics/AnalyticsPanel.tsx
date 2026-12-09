@@ -2,6 +2,7 @@ import type { AnalyticsReport } from '../../../types'
 import { formatIDR, formatNumber } from '../../../lib/format'
 import { BusyHourHeatmap } from './BusyHourHeatmap'
 import { DiscountRefundChart } from './DiscountRefundChart'
+import { MenuPairsList } from './MenuPairsList'
 import { RefundReasonsChart } from './RefundReasonsChart'
 import { PaymentMixChart } from './PaymentMixChart'
 import { RevenueWaterfall } from './RevenueWaterfall'
@@ -63,6 +64,9 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
         <RefundReasonsChart reasons={report.refundReasons} />
         <StockCoverChart rows={report.stockCover} />
         <StockFlowChart rows={report.stockFlow} />
+        <div className="lg:col-span-2">
+          <MenuPairsList pairs={report.pairs} />
+        </div>
       </div>
     </div>
   )
