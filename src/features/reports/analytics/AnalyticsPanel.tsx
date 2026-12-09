@@ -1,6 +1,7 @@
 import type { AnalyticsReport } from '../../../types'
 import { formatIDR, formatNumber } from '../../../lib/format'
 import { BusyHourHeatmap } from './BusyHourHeatmap'
+import { CashierPerformance } from './CashierPerformance'
 import { DiscountRefundChart } from './DiscountRefundChart'
 import { MenuPairsList } from './MenuPairsList'
 import { RefundReasonsChart } from './RefundReasonsChart'
@@ -69,6 +70,7 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
           <MenuPairsList pairs={report.pairs} />
         </div>
         <WeekdayChart rows={report.weekdays} />
+        <CashierPerformance rows={report.cashiers} />
       </div>
     </div>
   )
