@@ -6,6 +6,7 @@ import { RefundReasonsChart } from './RefundReasonsChart'
 import { PaymentMixChart } from './PaymentMixChart'
 import { RevenueWaterfall } from './RevenueWaterfall'
 import { ShiftVarianceChart } from './ShiftVarianceChart'
+import { StockCoverChart } from './StockCoverChart'
 import { TransactionBasketChart } from './TransactionBasketChart'
 
 /**
@@ -59,6 +60,7 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
           <DiscountRefundChart daily={report.daily} />
         </div>
         <RefundReasonsChart reasons={report.refundReasons} />
+        <StockCoverChart rows={report.stockCover} />
       </div>
     </div>
   )
