@@ -106,6 +106,9 @@
   html {
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    /* Keep the topbar (and its profile menu) from shifting sideways when a
+       page is short enough not to need a vertical scrollbar. */
+    scrollbar-gutter: stable;
   }
 
   body {
