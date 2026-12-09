@@ -87,6 +87,8 @@ export interface Settings {
   servicePct: number
   /** Highest discount a cashier may apply without owner approval. */
   cashierDiscountLimitPct: number
+  /** Monthly revenue target in rupiah; 0 means no target. */
+  monthlyTarget: number
 }
 
 /* ------------------------------------------------------------------ */
@@ -174,6 +176,121 @@ export interface ProfitReport {
   products: ProfitProductRow[]
   categories: ProfitCategoryRow[]
   daily: ProfitDailyRow[]
+}
+
+/* ------------------------------------------------------------------ */
+/* Analitik operasional                                                */
+/* ------------------------------------------------------------------ */
+
+export interface AnalyticsSummary {
+  revenue: number
+  subtotal: number
+  discount: number
+  service: number
+  tax: number
+  cogs: number
+  profit: number
+  marginPct: number
+  items: number
+  transactions: number
+  refunds: { count: number; total: number }
+  orders: number
+  basket: number
+  target: number
+  days: number
+  avgDaily: number
+}
+
+export interface AnalyticsDailyRow extends ProfitDailyRow {
+  orders: number
+  discount: number
+  refunds: number
+}
+
+export interface HourlyCell {
+  weekday: number
+  hour: number
+  orders: number
+  revenue: number
+}
+
+export interface PaymentDailyRow {
+  date: string
+  cash: number
+  card: number
+  qris: number
+  other: number
+}
+
+export interface WeekdayRow {
+  weekday: number
+  revenue: number
+  orders: number
+  avg: number
+}
+
+export interface CashierRow {
+  cashier: string
+  orders: number
+  revenue: number
+  basket: number
+}
+
+export interface RefundReasonRow {
+  reason: string
+  count: number
+  amount: number
+}
+
+export interface ShiftCashRow {
+  code: string
+  cashierName: string
+  businessDate: string
+  expected: number
+  counted: number
+  difference: number
+}
+
+export interface StockCoverRow {
+  productId: string
+  name: string
+  stock: number
+  soldQty: number
+  avgDaily: number
+  daysCover: number
+}
+
+export interface StockFlowRow {
+  weekStart: string
+  incoming: number
+  outgoing: number
+}
+
+export interface PairRow {
+  a: string
+  b: string
+  count: number
+  revenue: number
+}
+
+export interface AnalyticsReport {
+  from: string
+  to: string
+  summary: AnalyticsSummary
+  daily: AnalyticsDailyRow[]
+  hourly: {
+    cells: HourlyCell[]
+    maxOrders: number
+    maxRevenue: number
+  }
+  paymentDaily: PaymentDailyRow[]
+  weekdays: WeekdayRow[]
+  cashiers: CashierRow[]
+  refundReasons: RefundReasonRow[]
+  shifts: ShiftCashRow[]
+  stockCover: StockCoverRow[]
+  stockFlow: StockFlowRow[]
+  pairs: PairRow[]
 }
 
 export interface CartState {

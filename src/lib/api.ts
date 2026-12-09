@@ -1,4 +1,5 @@
 import type {
+  AnalyticsReport,
   AuditEntry,
   CartLine,
   Category,
@@ -306,6 +307,11 @@ export const api = {
   profitReport: (from: string, to: string) =>
     request<ProfitReport>(
       `/reports/profit?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+    ),
+
+  analyticsReport: (from: string, to: string) =>
+    request<AnalyticsReport>(
+      `/reports/analytics?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
     ),
 
   resetDemo: () =>

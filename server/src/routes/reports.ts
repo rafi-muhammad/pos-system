@@ -5,7 +5,7 @@ import { listAudit } from '../lib/audit.js'
 import { badRequest } from '../lib/errors.js'
 import { requirePermission } from '../lib/guard.js'
 import { businessDate } from '../lib/money.js'
-import { rowToAudit, rowToOrder, rowToShift } from '../lib/serializers.js'
+import { rowToAudit, rowToOrder, rowToShift, getSettings } from '../lib/serializers.js'
 import type { OrderRow, ShiftRow } from '../lib/rows.js'
 
 function csvEscape(value: unknown): string {
@@ -221,6 +221,372 @@ function buildProfitReport(db: DB, from: string, to: string) {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Analitik operasional                                                */
+/* ------------------------------------------------------------------ */
+
+const HOUR_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  hourCycle: 'h23',
+  timeZone: config.timeZone,
+})
+
+function localHour(iso: string): number {
+  const hour = HOUR_FORMAT.formatToParts(new Date(iso)).find(
+    (part) => part.type === 'hour',
+  )
+  return Number(hour?.value ?? 0) % 24
+}
+
+function weekdayOf(dateKey: string): number {
+  return new Date(`${dateKey}T00:00:00Z`).getUTCDay()
+}
+
+function dayCount(from: string, to: string): number {
+  const start = new Date(`${from}T00:00:00Z`).getTime()
+  const end = new Date(`${to}T00:00:00Z`).getTime()
+  return Math.floor((end - start) / 86_400_000) + 1
+}
+
+function weekStartOf(dateKey: string): string {
+  const date = new Date(`${dateKey}T00:00:00Z`)
+  const offset = (date.getUTCDay() + 6) % 7
+  date.setUTCDate(date.getUTCDate() - offset)
+  return date.toISOString().slice(0, 10)
+}
+
+interface AnalyticsOrderRow {
+  id: string
+  created_at: string
+  business_date: string
+  method: string
+  subtotal: number
+  discount: number
+  service: number
+  tax: number
+  refunded_total: number
+  cashier: string
+  cashier_id: string
+}
+
+interface DayBucket {
+  orders: number
+  subtotal: number
+  discount: number
+  refunds: number
+  service: number
+  tax: number
+}
+
+function emptyDay(): DayBucket {
+  return { orders: 0, subtotal: 0, discount: 0, refunds: 0, service: 0, tax: 0 }
+}
+
+function buildAnalyticsReport(db: DB, from: string, to: string) {
+  const profit = buildProfitReport(db, from, to)
+  const days = dayCount(from, to)
+  const settings = getSettings(db)
+
+  const orders = db
+    .prepare(
+      `SELECT id, created_at, business_date, method, subtotal, discount,
+              service, tax, refunded_total, cashier, cashier_id
+       FROM orders
+       WHERE business_date BETWEEN ? AND ?`,
+    )
+    .all(from, to) as AnalyticsOrderRow[]
+
+  const dailyMap = new Map<string, DayBucket>()
+  const hourMap = new Map<
+    string,
+    { weekday: number; hour: number; orders: number; revenue: number }
+  >()
+  const paymentMap = new Map<
+    string,
+    { cash: number; card: number; qris: number; other: number }
+  >()
+  const weekdayMap = new Map<number, { revenue: number; orders: number }>()
+  const cashierMap = new Map<
+    string,
+    { cashier: string; orders: number; revenue: number }
+  >()
+
+  let subtotal = 0
+  let discount = 0
+  let service = 0
+  let tax = 0
+  let revenue = 0
+
+  for (const order of orders) {
+    const orderRevenue = order.subtotal - order.discount
+    revenue += orderRevenue
+    service += order.service
+    tax += order.tax
+    if (order.refunded_total === 0) {
+      subtotal += order.subtotal
+      discount += order.discount
+    }
+
+    const day = dailyMap.get(order.business_date) ?? emptyDay()
+    day.orders += 1
+    day.subtotal += order.subtotal
+    day.discount += order.discount
+    day.service += order.service
+    day.tax += order.tax
+    dailyMap.set(order.business_date, day)
+
+    const weekday = weekdayOf(order.business_date)
+    const hour = localHour(order.created_at)
+    const cellKey = `${weekday}-${hour}`
+    const cell = hourMap.get(cellKey) ?? {
+      weekday,
+      hour,
+      orders: 0,
+      revenue: 0,
+    }
+    cell.orders += 1
+    cell.revenue += orderRevenue
+    hourMap.set(cellKey, cell)
+
+    const payment = paymentMap.get(order.business_date) ?? {
+      cash: 0,
+      card: 0,
+      qris: 0,
+      other: 0,
+    }
+    if (order.method === 'cash') payment.cash += orderRevenue
+    else if (order.method === 'card') payment.card += orderRevenue
+    else if (order.method === 'qris') payment.qris += orderRevenue
+    else payment.other += orderRevenue
+    paymentMap.set(order.business_date, payment)
+
+    const weekdayRow = weekdayMap.get(weekday) ?? { revenue: 0, orders: 0 }
+    weekdayRow.revenue += orderRevenue
+    weekdayRow.orders += 1
+    weekdayMap.set(weekday, weekdayRow)
+
+    const cashierName = order.cashier || 'Kasir'
+    const cashierRow = cashierMap.get(order.cashier_id) ?? {
+      cashier: cashierName,
+      orders: 0,
+      revenue: 0,
+    }
+    cashierRow.orders += 1
+    cashierRow.revenue += orderRevenue
+    cashierMap.set(order.cashier_id, cashierRow)
+  }
+
+  const refundRows = db
+    .prepare(
+      `SELECT o.business_date AS date,
+              COALESCE(NULLIF(TRIM(r.reason), ''), 'Tanpa alasan') AS reason,
+              r.amount AS amount
+       FROM refunds r
+       JOIN orders o ON o.id = r.order_id
+       WHERE o.business_date BETWEEN ? AND ?`,
+    )
+    .all(from, to) as Array<{ date: string; reason: string; amount: number }>
+
+  const reasonMap = new Map<string, { reason: string; count: number; amount: number }>()
+  for (const refund of refundRows) {
+    const day = dailyMap.get(refund.date) ?? emptyDay()
+    day.refunds += refund.amount
+    dailyMap.set(refund.date, day)
+    const reason = reasonMap.get(refund.reason) ?? {
+      reason: refund.reason,
+      count: 0,
+      amount: 0,
+    }
+    reason.count += 1
+    reason.amount += refund.amount
+    reasonMap.set(refund.reason, reason)
+  }
+
+  const refundReasons = [...reasonMap.values()].sort(
+    (a, b) => b.amount - a.amount || b.count - a.count,
+  )
+
+  const shiftRows = db
+    .prepare(
+      `SELECT code, cashier_name AS cashierName, business_date AS businessDate,
+              COALESCE(expected_cash, 0) AS expected,
+              COALESCE(counted_cash, 0) AS counted,
+              COALESCE(difference, 0) AS difference
+       FROM shifts
+       WHERE status = 'closed' AND business_date BETWEEN ? AND ?
+       ORDER BY opened_at DESC
+       LIMIT 30`,
+    )
+    .all(from, to) as Array<{
+    code: string
+    cashierName: string
+    businessDate: string
+    expected: number
+    counted: number
+    difference: number
+  }>
+
+  const soldRows = db
+    .prepare(
+      `SELECT l.product_id AS productId, SUM(l.qty) AS qty
+       FROM order_lines l
+       JOIN orders o ON o.id = l.order_id
+       WHERE o.business_date BETWEEN ? AND ? AND o.refunded_total = 0
+       GROUP BY l.product_id`,
+    )
+    .all(from, to) as Array<{ productId: string; qty: number }>
+  const soldMap = new Map(soldRows.map((row) => [row.productId, row.qty]))
+
+  const productRows = db
+    .prepare(
+      `SELECT id, name, stock FROM products
+       WHERE deleted_at IS NULL AND active = 1
+       ORDER BY name COLLATE NOCASE`,
+    )
+    .all() as Array<{ id: string; name: string; stock: number }>
+
+  const stockCover = productRows
+    .map((product) => {
+      const soldQty = soldMap.get(product.id) ?? 0
+      const avgDaily = days > 0 ? soldQty / days : 0
+      const cover = avgDaily > 0 ? product.stock / avgDaily : 999
+      return {
+        productId: product.id,
+        name: product.name,
+        stock: product.stock,
+        soldQty,
+        avgDaily: Math.round(avgDaily * 10) / 10,
+        daysCover: Math.min(Math.round(cover * 10) / 10, 999),
+      }
+    })
+    .filter((row) => row.soldQty > 0)
+    .sort((a, b) => a.daysCover - b.daysCover)
+    .slice(0, 12)
+
+  const movementRows = db
+    .prepare(
+      `SELECT at, qty_delta AS delta FROM stock_movements
+       WHERE substr(at, 1, 10) BETWEEN ? AND ?`,
+    )
+    .all(from, to) as Array<{ at: string; delta: number }>
+  const flowMap = new Map<
+    string,
+    { weekStart: string; incoming: number; outgoing: number }
+  >()
+  for (const movement of movementRows) {
+    const weekStart = weekStartOf(movement.at.slice(0, 10))
+    const flow = flowMap.get(weekStart) ?? {
+      weekStart,
+      incoming: 0,
+      outgoing: 0,
+    }
+    if (movement.delta >= 0) flow.incoming += movement.delta
+    else flow.outgoing += -movement.delta
+    flowMap.set(weekStart, flow)
+  }
+  const stockFlow = [...flowMap.values()]
+    .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
+    .slice(-10)
+
+  const pairRows = db
+    .prepare(
+      `SELECT a.name AS a, b.name AS b, COUNT(*) AS count,
+              COALESCE(SUM(a.line_total + b.line_total), 0) AS revenue
+       FROM order_lines a
+       JOIN order_lines b
+         ON b.order_id = a.order_id AND a.product_id < b.product_id
+       JOIN orders o ON o.id = a.order_id
+       WHERE o.business_date BETWEEN ? AND ? AND o.refunded_total = 0
+       GROUP BY a.product_id, b.product_id
+       ORDER BY count DESC, revenue DESC
+       LIMIT 10`,
+    )
+    .all(from, to) as Array<{ a: string; b: string; count: number; revenue: number }>
+
+  const weekdayCounts = new Array<number>(7).fill(0)
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    weekdayCounts[weekdayOf(date)] += 1
+  }
+  const weekdayOrder = [1, 2, 3, 4, 5, 6, 0]
+  const weekdays = weekdayOrder.map((weekday) => {
+    const row = weekdayMap.get(weekday) ?? { revenue: 0, orders: 0 }
+    const occurrences = weekdayCounts[weekday] || 1
+    return {
+      weekday,
+      revenue: row.revenue,
+      orders: row.orders,
+      avg: Math.round(row.revenue / occurrences),
+    }
+  })
+
+  const daily = profit.daily.map((row) => {
+    const bucket = dailyMap.get(row.date) ?? emptyDay()
+    return {
+      ...row,
+      orders: bucket.orders,
+      discount: Math.round(bucket.discount),
+      refunds: Math.round(bucket.refunds),
+    }
+  })
+
+  const cells = [...hourMap.values()].sort(
+    (a, b) => a.weekday - b.weekday || a.hour - b.hour,
+  )
+  const cashiers = [...cashierMap.values()]
+    .map((row) => ({
+      cashier: row.cashier,
+      orders: row.orders,
+      revenue: Math.round(row.revenue),
+      basket: row.orders > 0 ? Math.round(row.revenue / row.orders) : 0,
+    }))
+    .sort((a, b) => b.revenue - a.revenue)
+
+  return {
+    from,
+    to,
+    summary: {
+      revenue: profit.summary.revenue,
+      subtotal: Math.round(subtotal),
+      discount: Math.round(discount),
+      service: Math.round(service),
+      tax: Math.round(tax),
+      cogs: profit.summary.cogs,
+      profit: profit.summary.profit,
+      marginPct: profit.summary.marginPct,
+      items: profit.summary.items,
+      transactions: profit.summary.transactions,
+      refunds: profit.summary.refunds,
+      orders: orders.length,
+      basket: orders.length > 0 ? Math.round(revenue / orders.length) : 0,
+      target: settings.monthly_target,
+      days,
+      avgDaily: days > 0 ? Math.round(revenue / days) : 0,
+    },
+    daily,
+    hourly: {
+      cells,
+      maxOrders: Math.max(...cells.map((cell) => cell.orders), 0),
+      maxRevenue: Math.max(...cells.map((cell) => cell.revenue), 0),
+    },
+    paymentDaily: [...paymentMap.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, value]) => ({
+        date,
+        cash: Math.round(value.cash),
+        card: Math.round(value.card),
+        qris: Math.round(value.qris),
+        other: Math.round(value.other),
+      })),
+    weekdays,
+    cashiers,
+    refundReasons,
+    shifts: shiftRows,
+    stockCover,
+    stockFlow,
+    pairs: pairRows.map((row) => ({ ...row, revenue: Math.round(row.revenue) })),
+  }
+}
+
 export async function reportRoutes(app: FastifyInstance, db: DB): Promise<void> {
   app.get('/reports/dashboard', async (request) => {
     requirePermission(request, 'report:view')
@@ -291,6 +657,13 @@ export async function reportRoutes(app: FastifyInstance, db: DB): Promise<void> 
     const query = request.query as { from?: string; to?: string }
     const { from, to } = profitRange(query)
     return buildProfitReport(db, from, to)
+  })
+
+  app.get('/reports/analytics', async (request) => {
+    requirePermission(request, 'report:view')
+    const query = request.query as { from?: string; to?: string }
+    const { from, to } = profitRange(query)
+    return buildAnalyticsReport(db, from, to)
   })
 
   app.get('/reports/profit.csv', async (request, reply) => {

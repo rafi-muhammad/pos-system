@@ -274,6 +274,12 @@ const migrations: Array<{ version: number; sql: string }> = [
         WHERE summary = 'Shift demo ditutup dengan selisih Rp -5.000';
     `,
   },
+  {
+    version: 6,
+    sql: `
+      ALTER TABLE settings ADD COLUMN monthly_target INTEGER NOT NULL DEFAULT 0 CHECK (monthly_target >= 0);
+    `,
+  },
 ]
 
 export function openDatabase(): DB {

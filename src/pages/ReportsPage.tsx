@@ -1,5 +1,6 @@
 import {
   Activity,
+  BarChart3,
   CircleDollarSign,
   ClipboardList,
   Download,
@@ -28,6 +29,7 @@ import {
   ProfitProductBars,
   ProfitTrendChart,
 } from '../features/reports/ProfitCharts'
+import { AnalyticsPanel } from '../features/reports/analytics/AnalyticsPanel'
 import {
   ProductAvatar,
   ProductDetailModal,
@@ -43,9 +45,9 @@ import {
 } from '../lib/format'
 import { computeShiftTotals } from '../lib/shift'
 import { useApp } from '../store/AppStore'
-import type { AuditCategory, ProfitReport, Shift } from '../types'
+import type { AnalyticsReport, AuditCategory, ProfitReport, Shift } from '../types'
 
-type Tab = 'shift' | 'profit' | 'audit'
+type Tab = 'shift' | 'profit' | 'analytics' | 'audit'
 type ProfitView = 'product' | 'category'
 
 function localDateKey(date: Date): string {
@@ -84,6 +86,9 @@ export function ReportsPage() {
   const [profitLoading, setProfitLoading] = useState(false)
   const [profitError, setProfitError] = useState('')
   const [profitView, setProfitView] = useState<ProfitView>('product')
+  const [analytics, setAnalytics] = useState<AnalyticsReport | null>(null)
+  const [analyticsLoading, setAnalyticsLoading] = useState(false)
+  const [analyticsError, setAnalyticsError] = useState('')
   const [productDetail, setProductDetail] =
     useState<ProductProfitInsight | null>(null)
 
@@ -111,6 +116,33 @@ export function ReportsPage() {
       })
       .finally(() => {
         if (active) setProfitLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [tab, profitFrom, profitTo, rangeInvalid])
+
+  useEffect(() => {
+    if (tab !== 'analytics') return
+    if (rangeInvalid) {
+      setAnalytics(null)
+      setAnalyticsError('Tanggal awal tidak boleh melewati tanggal akhir.')
+      return
+    }
+
+    let active = true
+    setAnalyticsLoading(true)
+    setAnalyticsError('')
+    void api
+      .analyticsReport(profitFrom, profitTo)
+      .then((result) => {
+        if (active) setAnalytics(result)
+      })
+      .catch((caught: unknown) => {
+        if (active) setAnalyticsError(errorMessage(caught))
+      })
+      .finally(() => {
+        if (active) setAnalyticsLoading(false)
       })
     return () => {
       active = false
@@ -353,6 +385,7 @@ export function ReportsPage() {
           [
             { id: 'shift', label: 'Shift & Kas', icon: ReceiptText },
             { id: 'profit', label: 'Laba', icon: CircleDollarSign },
+            { id: 'analytics', label: 'Analitik', icon: BarChart3 },
             { id: 'audit', label: 'Aktivitas', icon: Activity },
           ] as const
         ).map((item) => (
@@ -630,6 +663,64 @@ export function ReportsPage() {
                 </span>
               </div>
             </>
+          )}
+        </Card>
+      ) : tab === 'analytics' ? (
+        <Card className="overflow-hidden">
+          <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-end">
+            <div>
+              <label
+                htmlFor="analytics-from"
+                className="mb-1.5 block text-[12px] font-semibold text-muted"
+              >
+                Dari tanggal
+              </label>
+              <Input
+                id="analytics-from"
+                type="date"
+                value={profitFrom}
+                max={profitTo || undefined}
+                onChange={(event) => setProfitFrom(event.target.value)}
+                className="sm:w-44"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="analytics-to"
+                className="mb-1.5 block text-[12px] font-semibold text-muted"
+              >
+                Sampai tanggal
+              </label>
+              <Input
+                id="analytics-to"
+                type="date"
+                value={profitTo}
+                min={profitFrom || undefined}
+                onChange={(event) => setProfitTo(event.target.value)}
+                className="sm:w-44"
+              />
+            </div>
+          </div>
+
+          {analyticsLoading ? (
+            <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted">
+              <Loader2 className="size-4 animate-spin" />
+              Menyusun analitik…
+            </div>
+          ) : analyticsError ? (
+            <p className="m-4 rounded-xl bg-red-50 px-3.5 py-3 text-sm text-red-600">
+              {analyticsError}
+            </p>
+          ) : !analytics || analytics.summary.orders === 0 ? (
+            <EmptyState
+              icon={<BarChart3 className="size-6" />}
+              title="Belum ada data"
+              description="Tidak ada transaksi pada rentang tanggal ini. Coba pilih rentang lain."
+            />
+          ) : (
+            <div className="p-4">
+              <AnalyticsPanel report={analytics} />
+            </div>
           )}
         </Card>
       ) : (

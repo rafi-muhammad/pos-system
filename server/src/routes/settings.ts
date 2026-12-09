@@ -21,6 +21,7 @@ const settingsSchema = z
     taxPct: z.number().int().min(0).max(100),
     servicePct: z.number().int().min(0).max(100),
     cashierDiscountLimitPct: z.number().int().min(0).max(100),
+    monthlyTarget: z.number().int().min(0).max(1_000_000_000),
   })
   .strict()
 
@@ -93,7 +94,8 @@ export async function settingsRoutes(app: FastifyInstance, db: DB): Promise<void
     db.prepare(
       `UPDATE settings SET
          store_name = ?, tagline = ?, address = ?, phone = ?, cashier = ?,
-         tax_pct = ?, service_pct = ?, cashier_discount_limit_pct = ?, updated_at = ?
+         tax_pct = ?, service_pct = ?, cashier_discount_limit_pct = ?,
+         monthly_target = ?, updated_at = ?
        WHERE id = 1`,
     ).run(
       body.storeName,
@@ -104,6 +106,7 @@ export async function settingsRoutes(app: FastifyInstance, db: DB): Promise<void
       body.taxPct,
       body.servicePct,
       body.cashierDiscountLimitPct,
+      body.monthlyTarget,
       nowIso(),
     )
 

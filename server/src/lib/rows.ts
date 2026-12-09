@@ -31,6 +31,7 @@ export interface SettingsRow {
   tax_pct: number
   service_pct: number
   cashier_discount_limit_pct: number
+  monthly_target: number
   updated_at: string
 }
 
