@@ -30,6 +30,7 @@ import {
   ProfitTrendChart,
 } from '../features/reports/ProfitCharts'
 import { AnalyticsPanel } from '../features/reports/analytics/AnalyticsPanel'
+import { ParetoChart } from '../features/reports/analytics/ParetoChart'
 import { TargetProgress } from '../features/reports/analytics/TargetProgress'
 import {
   ProductAvatar,
@@ -511,6 +512,9 @@ export function ReportsPage() {
                     })
                   }}
                 />
+                <div className="lg:col-span-2">
+                  <ParetoChart products={profit.products} />
+                </div>
               </div>
             )}
 
