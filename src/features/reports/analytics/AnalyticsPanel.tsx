@@ -7,6 +7,7 @@ import { PaymentMixChart } from './PaymentMixChart'
 import { RevenueWaterfall } from './RevenueWaterfall'
 import { ShiftVarianceChart } from './ShiftVarianceChart'
 import { StockCoverChart } from './StockCoverChart'
+import { StockFlowChart } from './StockFlowChart'
 import { TransactionBasketChart } from './TransactionBasketChart'
 
 /**
@@ -61,6 +62,7 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
         </div>
         <RefundReasonsChart reasons={report.refundReasons} />
         <StockCoverChart rows={report.stockCover} />
+        <StockFlowChart rows={report.stockFlow} />
       </div>
     </div>
   )
