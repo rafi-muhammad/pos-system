@@ -33,6 +33,7 @@ export interface SettingsRow {
   cashier_discount_limit_pct: number
   monthly_target: number
   report_charts: string | null
+  owner_pos_preview: number
   updated_at: string
 }
 

@@ -286,6 +286,13 @@ const migrations: Array<{ version: number; sql: string }> = [
       ALTER TABLE settings ADD COLUMN report_charts TEXT;
     `,
   },
+  {
+    version: 8,
+    sql: `
+      ALTER TABLE settings ADD COLUMN owner_pos_preview INTEGER NOT NULL DEFAULT 1
+        CHECK (owner_pos_preview IN (0, 1));
+    `,
+  },
 ]
 
 export function openDatabase(): DB {

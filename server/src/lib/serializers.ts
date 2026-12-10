@@ -24,6 +24,7 @@ export function rowToSettings(row: SettingsRow) {
     cashierDiscountLimitPct: row.cashier_discount_limit_pct,
     monthlyTarget: row.monthly_target,
     reportCharts: parseReportCharts(row.report_charts),
+    ownerPosPreview: row.owner_pos_preview === 1,
   }
 }
 

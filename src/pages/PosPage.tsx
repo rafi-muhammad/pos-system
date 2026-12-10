@@ -45,7 +45,8 @@ export function PosPage() {
   const { cart, settings, products, categories } = state
   const openShift = selectOpenShift(state)
   const user = selectCurrentUser(state)
-  const ownerPreview = !openShift && user?.role === 'owner'
+  const ownerPreview =
+    !openShift && user?.role === 'owner' && settings.ownerPosPreview
   const canPay = Boolean(openShift)
   const totals = calcTotals(
     cart.lines,

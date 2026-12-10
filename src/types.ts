@@ -94,6 +94,8 @@ export interface Settings {
    * so every chart is shown.
    */
   reportCharts: string[] | null
+  /** Owner may open the cashier page without an active shift (read only). */
+  ownerPosPreview: boolean
 }
 
 /* ------------------------------------------------------------------ */

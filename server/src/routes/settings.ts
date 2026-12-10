@@ -26,6 +26,7 @@ const settingsSchema = z
       .array(z.string().trim().min(1).max(40))
       .max(40)
       .nullable(),
+    ownerPosPreview: z.boolean(),
   })
   .strict()
 
@@ -99,7 +100,7 @@ export async function settingsRoutes(app: FastifyInstance, db: DB): Promise<void
       `UPDATE settings SET
          store_name = ?, tagline = ?, address = ?, phone = ?, cashier = ?,
          tax_pct = ?, service_pct = ?, cashier_discount_limit_pct = ?,
-         monthly_target = ?, report_charts = ?, updated_at = ?
+         monthly_target = ?, report_charts = ?, owner_pos_preview = ?, updated_at = ?
        WHERE id = 1`,
     ).run(
       body.storeName,
@@ -112,6 +113,7 @@ export async function settingsRoutes(app: FastifyInstance, db: DB): Promise<void
       body.cashierDiscountLimitPct,
       body.monthlyTarget,
       body.reportCharts ? JSON.stringify(body.reportCharts) : null,
+      body.ownerPosPreview ? 1 : 0,
       nowIso(),
     )
 
