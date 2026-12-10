@@ -8,7 +8,7 @@ import {
   Store,
   UserRound,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { errorMessage } from '../lib/api'
@@ -94,11 +94,40 @@ export function LoginPage() {
     setPin((value) => (value.length >= 6 ? value : `${value}${key}`))
   }
 
-  const fillAccount = (accountUser: string, accountPin: string) => {
-    setUsername(accountUser)
-    setPin(accountPin)
-    setError('')
-  }
+  const submitRef = useRef(submit)
+  submitRef.current = submit
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (busy || event.ctrlKey || event.metaKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+
+      if (/^[0-9]$/.test(event.key)) {
+        event.preventDefault()
+        pressKey(event.key)
+      } else if (event.key === 'Backspace') {
+        event.preventDefault()
+        pressKey('back')
+      } else if (event.key === 'Delete' || event.key === 'Escape') {
+        event.preventDefault()
+        pressKey('clear')
+      } else if (event.key === 'Enter') {
+        event.preventDefault()
+        void submitRef.current()
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [busy])
 
   return (
     <div className="grid min-h-svh bg-paper lg:grid-cols-[1.05fr_1fr]">
@@ -218,7 +247,14 @@ export function LoginPage() {
                     setError('')
                   }}
                   onKeyDown={(event) => {
-                    if (event.key === 'Enter') submit()
+                    if (event.key === 'Enter') {
+                      event.preventDefault()
+                      if (pin.length >= 4) {
+                        void submit()
+                      } else {
+                        event.currentTarget.blur()
+                      }
+                    }
                   }}
                   placeholder="rina / owner"
                   autoComplete="username"
@@ -292,6 +328,11 @@ export function LoginPage() {
               ))}
             </div>
 
+            <p className="text-center text-[11px] text-muted">
+              Bisa juga pakai keyboard: angka 0-9, Backspace untuk hapus, Enter
+              untuk masuk.
+            </p>
+
             <Button size="lg" className="w-full" onClick={() => void submit()} disabled={busy}>
               {busy ? <Loader2 className="size-4 animate-spin" /> : null}
               {busy ? 'Memeriksa…' : 'Masuk'}
@@ -299,33 +340,6 @@ export function LoginPage() {
             </Button>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-line bg-surface p-3.5 shadow-card">
-            <p className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">
-              Akun pengguna
-            </p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => fillAccount('owner', '1234')}
-                className="rounded-xl border border-line bg-paper/60 p-2.5 text-left transition hover:border-primary-200 hover:bg-primary-50/50"
-              >
-                <p className="text-[13px] font-bold text-ink">Owner</p>
-                <p className="text-[11px] text-muted">owner · 1234</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => fillAccount('rina', '1111')}
-                className="rounded-xl border border-line bg-paper/60 p-2.5 text-left transition hover:border-primary-200 hover:bg-primary-50/50"
-              >
-                <p className="text-[13px] font-bold text-ink">Kasir</p>
-                <p className="text-[11px] text-muted">rina · 1111</p>
-              </button>
-            </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-muted">
-              Klik kartu untuk mengisi otomatis. PIN dapat diubah owner di
-              halaman Pengaturan.
-            </p>
-          </div>
         </div>
       </section>
     </div>
