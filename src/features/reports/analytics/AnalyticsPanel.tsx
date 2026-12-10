@@ -26,6 +26,7 @@ export function AnalyticsPanel({
   enabled: (id: string) => boolean
 }) {
   const { summary } = report
+  const refundVisible = enabled('refund') && report.refundReasons.length > 0
 
   const stats = [
     { label: 'Omzet bersih', value: formatIDR(summary.revenue) },
@@ -51,7 +52,7 @@ export function AnalyticsPanel({
         ))}
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid items-stretch gap-3 lg:grid-cols-2">
         {enabled('waterfall') && (
           <div className="lg:col-span-2">
             <RevenueWaterfall summary={summary} />
@@ -66,29 +67,33 @@ export function AnalyticsPanel({
           </div>
         )}
         {enabled('payment') && <PaymentMixChart rows={report.paymentDaily} />}
+        {enabled('shift') && <ShiftVarianceChart shifts={report.shifts} />}
+        {enabled('discount') && (
+          <div
+            className={
+              refundVisible ? 'h-full' : 'h-full lg:col-span-2'
+            }
+          >
+            <DiscountRefundChart daily={report.daily} />
+          </div>
+        )}
+        {refundVisible && (
+          <RefundReasonsChart reasons={report.refundReasons} />
+        )}
         {enabled('basket') && (
           <div className="lg:col-span-2">
             <TransactionBasketChart daily={report.daily} />
           </div>
         )}
-        {enabled('shift') && <ShiftVarianceChart shifts={report.shifts} />}
-        {enabled('discount') && (
-          <div className="lg:col-span-2">
-            <DiscountRefundChart daily={report.daily} />
-          </div>
-        )}
-        {enabled('refund') && (
-          <RefundReasonsChart reasons={report.refundReasons} />
-        )}
         {enabled('stockCover') && <StockCoverChart rows={report.stockCover} />}
         {enabled('stockFlow') && <StockFlowChart rows={report.stockFlow} />}
+        {enabled('weekday') && <WeekdayChart rows={report.weekdays} />}
+        {enabled('cashier') && <CashierPerformance rows={report.cashiers} />}
         {enabled('pairs') && (
           <div className="lg:col-span-2">
             <MenuPairsList pairs={report.pairs} />
           </div>
         )}
-        {enabled('weekday') && <WeekdayChart rows={report.weekdays} />}
-        {enabled('cashier') && <CashierPerformance rows={report.cashiers} />}
       </div>
     </div>
   )

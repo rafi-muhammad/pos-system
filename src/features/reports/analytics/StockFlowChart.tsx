@@ -20,7 +20,7 @@ export function StockFlowChart({ rows }: { rows: StockFlowRow[] }) {
   )
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-[13px] font-bold text-ink">Arus stok mingguan</p>

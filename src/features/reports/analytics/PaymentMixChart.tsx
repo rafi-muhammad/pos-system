@@ -28,7 +28,7 @@ export function PaymentMixChart({ rows }: { rows: PaymentDailyRow[] }) {
   const grandTotal = totals.reduce((sum, method) => sum + method.total, 0)
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-[13px] font-bold text-ink">Komposisi metode bayar</p>
