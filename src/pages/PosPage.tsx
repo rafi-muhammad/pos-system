@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Eye,
   LockKeyhole,
   Package,
   Search,
@@ -44,6 +45,8 @@ export function PosPage() {
   const { cart, settings, products, categories } = state
   const openShift = selectOpenShift(state)
   const user = selectCurrentUser(state)
+  const ownerPreview = !openShift && user?.role === 'owner'
+  const canPay = Boolean(openShift)
   const totals = calcTotals(
     cart.lines,
     cart.discountPct,
@@ -112,15 +115,15 @@ export function PosPage() {
 
       if (event.key === 'F2') {
         event.preventDefault()
-        if (cart.lines.length > 0 && !payOpen) setPayOpen(true)
+        if (canPay && cart.lines.length > 0 && !payOpen) setPayOpen(true)
       }
     }
 
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [cart.lines.length, payOpen])
+  }, [canPay, cart.lines.length, payOpen])
 
-  if (!openShift) {
+  if (!openShift && !ownerPreview) {
     return (
       <div className="space-y-5">
         <PageHeader
@@ -194,7 +197,11 @@ export function PosPage() {
         className="shrink-0"
         eyebrow="Point of Sale"
         title="Kasir"
-        description={`${openShift.code} · ${openShift.cashierName} · shift berjalan`}
+        description={
+          openShift
+            ? `${openShift.code} · ${openShift.cashierName} · shift berjalan`
+            : 'Mode lihat owner · shift belum dibuka'
+        }
         actions={
           can(user?.role, 'product:write') ? (
             <Button variant="secondary" onClick={() => navigate('/produk')}>
@@ -204,6 +211,24 @@ export function PosPage() {
           ) : undefined
         }
       />
+
+      {ownerPreview && (
+        <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-amber-100 text-amber-600">
+            <Eye className="size-4" />
+          </span>
+          <p className="min-w-0 flex-1 text-[12px] leading-relaxed text-amber-800">
+            <span className="font-semibold">Mode lihat owner.</span> Tampilan
+            kasir bisa dilihat tanpa membuka shift, tetapi pembayaran tetap
+            terkunci sampai shift dibuka.
+          </p>
+          <Button size="sm" onClick={() => navigate('/shift')}>
+            <Wallet className="size-4" />
+            Buka Kasir
+            <ArrowRight className="size-4" />
+          </Button>
+        </div>
+      )}
 
       <div className="grid min-h-0 flex-1 items-stretch gap-5 xl:grid-cols-[minmax(0,1fr)_370px]">
         <div className="flex min-h-0 min-w-0 flex-col gap-4">
@@ -311,7 +336,10 @@ export function PosPage() {
 
         <aside className="hidden min-h-0 xl:block">
           <Card className="flex h-full flex-col overflow-hidden">
-            <CartPanel onPay={() => setPayOpen(true)} />
+            <CartPanel
+              onPay={() => setPayOpen(true)}
+              payDisabled={!canPay}
+            />
           </Card>
         </aside>
       </div>
@@ -345,6 +373,7 @@ export function PosPage() {
       >
         <CartPanel
           hideHeader
+          payDisabled={!canPay}
           onPay={() => {
             setCartOpen(false)
             setPayOpen(true)
