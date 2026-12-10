@@ -455,6 +455,26 @@ export async function ensureSeeded(db: DB): Promise<void> {
 
 /** How many days of demo history the chart filler aims to cover, up to today. */
 const DEMO_CHART_DAYS = 30
+/** Order time template that clusters sales around lunch and dinner rush. */
+const DEMO_RUSH_HOURS = [
+  10, 11, 11, 12, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 18, 19, 19, 20, 20,
+]
+/** Small over/short pattern that balances out to zero over the demo window. */
+const DEMO_VARIANCES = [0, 0, 0, 5000, 0, 0, 0, -5000]
+
+/** Target orders per day so the busy-hour heatmap has a realistic shape. */
+function demoOrderTarget(day: Date, now: Date, daysAgo: number): number {
+  const weekday = day.getDay()
+  const base =
+    weekday === 6 ? 15 : weekday === 0 ? 13 : weekday === 5 ? 12 : weekday === 1 ? 8 : 10
+  if (daysAgo > 0) return base
+  const openHour = Math.min(8, now.getHours())
+  const ratio = Math.min(
+    1,
+    Math.max(0, (now.getHours() + now.getMinutes() / 60 - openHour) / (21 - openHour)),
+  )
+  return Math.max(1, Math.round(base * ratio))
+}
 
 export function addDemoChartData(db: DB, now = new Date()): number {
   const owner = db
@@ -497,15 +517,6 @@ export function addDemoChartData(db: DB, now = new Date()): number {
        counted_cash, expected_cash, difference, note, status, closed_by, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'closed', ?, ?)`,
   )
-  const insertSnapshot = db.prepare(
-    `INSERT INTO shift_snapshots
-      (shift_id, order_count, gross_sales, cash_sales, card_sales, qris_sales, refunds, cash_refunds,
-       cash_in, cash_out, computed_at)
-     VALUES (?, ?, ?, ?, ?, ?, 0, 0, 0, 0, ?)`,
-  )
-  const updateShiftCash = db.prepare(
-    'UPDATE shifts SET counted_cash = ?, expected_cash = ? WHERE id = ?',
-  )
   const insertOrder = db.prepare(
     `INSERT INTO orders
       (id, client_id, number, shift_id, cashier_id, cashier, business_date, created_at, status, method,
@@ -525,13 +536,43 @@ export function addDemoChartData(db: DB, now = new Date()): number {
   )
   const updateStock = db.prepare('UPDATE products SET stock = stock - 1 WHERE id = ? AND stock > 0')
   const orderExists = db.prepare('SELECT 1 FROM orders WHERE client_id = ?')
-  const dateHasOrders = db.prepare('SELECT 1 FROM orders WHERE business_date = ? LIMIT 1')
   const orderNumberExists = db.prepare('SELECT 1 FROM orders WHERE number = ?')
   const shiftCodeExists = db.prepare('SELECT 1 FROM shifts WHERE code = ?')
+  const daySummary = db.prepare(
+    'SELECT COUNT(*) AS count, MIN(shift_id) AS shiftId FROM orders WHERE business_date = ?',
+  )
+  const shiftRow = db.prepare(
+    'SELECT opening_cash AS openingCash, difference, status, closed_at AS closedAt FROM shifts WHERE id = ?',
+  )
+  const salesTotals = db.prepare(
+    `SELECT COUNT(*) AS orderCount,
+       COALESCE(SUM(total), 0) AS gross,
+       COALESCE(SUM(CASE WHEN method = 'cash' THEN total ELSE 0 END), 0) AS cash,
+       COALESCE(SUM(CASE WHEN method = 'card' THEN total ELSE 0 END), 0) AS card,
+       COALESCE(SUM(CASE WHEN method = 'qris' THEN total ELSE 0 END), 0) AS qris
+     FROM orders WHERE shift_id = ? AND status = 'paid'`,
+  )
+  const movementTotals = db.prepare(
+    `SELECT COALESCE(SUM(CASE WHEN type = 'in' THEN amount ELSE 0 END), 0) AS cashIn,
+       COALESCE(SUM(CASE WHEN type = 'out' THEN amount ELSE 0 END), 0) AS cashOut
+     FROM cash_movements WHERE shift_id = ?`,
+  )
+  const updateShiftTotals = db.prepare(
+    'UPDATE shifts SET counted_cash = ?, expected_cash = ?, difference = ?, closed_at = ? WHERE id = ?',
+  )
+  const upsertSnapshot = db.prepare(
+    `INSERT OR REPLACE INTO shift_snapshots
+      (shift_id, order_count, gross_sales, cash_sales, card_sales, qris_sales, refunds, cash_refunds,
+       cash_in, cash_out, computed_at)
+     VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?)`,
+  )
   const sold = new Map<string, number>()
   const methods: Array<'cash' | 'card' | 'qris'> = ['cash', 'qris', 'card']
   const dayStart = new Date(now)
   dayStart.setHours(0, 0, 0, 0)
+  const windowStart = new Date(dayStart)
+  windowStart.setDate(windowStart.getDate() - (DEMO_CHART_DAYS - 1))
+  const windowStartKey = businessDate(windowStart, config.timeZone)
   let inserted = 0
 
   db.transaction(() => {
@@ -539,93 +580,65 @@ export function addDemoChartData(db: DB, now = new Date()): number {
       const day = new Date(dayStart)
       day.setDate(day.getDate() - daysAgo)
       const dateKey = businessDate(day, config.timeZone)
-      // Only fill days that have no sales yet, so re-running is safe and gaps get closed.
-      if (dateHasOrders.get(dateKey)) continue
+      const digits = Number(dateKey.replaceAll('-', ''))
+      const target = demoOrderTarget(day, now, daysAgo)
+      const summary = daySummary.get(dateKey) as { count: number; shiftId: string | null }
+      // Top up days that are below target; re-runs only add the missing orders.
+      if (summary.count >= target) continue
 
-      const weekday = day.getDay()
-      const weekend = weekday === 0 || weekday === 6
-      const targetCount = weekend ? 5 : weekday === 1 ? 3 : 4
-      const elapsedRatio = Math.min(1, Math.max(0, (now.getHours() - 7) / 11))
-      const orderCount =
-        daysAgo === 0
-          ? Math.max(1, Math.ceil(targetCount * elapsedRatio))
-          : targetCount
-      const clientIds = Array.from(
-        { length: orderCount },
-        (_, index) => `demo-chart-${dateKey}-${index}`,
-      )
-      if (clientIds.some((clientId) => orderExists.get(clientId))) continue
-
-      const shiftId = `demo-chart-shift-${dateKey}`
-      let shiftSequence = 900
-      let shiftCode = shiftCodeFor(dateKey, shiftSequence)
-      while (shiftCodeExists.get(shiftCode)) {
-        shiftSequence += 1
-        shiftCode = shiftCodeFor(dateKey, shiftSequence)
+      let shiftId = summary.shiftId
+      const variance = DEMO_VARIANCES[daysAgo % DEMO_VARIANCES.length]
+      if (!shiftId) {
+        shiftId = `demo-chart-shift-${dateKey}`
+        let shiftSequence = 900
+        let shiftCode = shiftCodeFor(dateKey, shiftSequence)
+        while (shiftCodeExists.get(shiftCode)) {
+          shiftSequence += 1
+          shiftCode = shiftCodeFor(dateKey, shiftSequence)
+        }
+        const openedAt = new Date(day)
+        openedAt.setHours(daysAgo === 0 ? Math.min(8, now.getHours()) : 8, 0, 0, 0)
+        const closedAt = daysAgo === 0 ? new Date(now) : new Date(day)
+        if (daysAgo > 0) closedAt.setHours(21, 0, 0, 0)
+        insertShift.run(
+          shiftId,
+          shiftCode,
+          kasir.id,
+          kasir.name,
+          dateKey,
+          openedAt.toISOString(),
+          closedAt.toISOString(),
+          500000,
+          500000,
+          500000,
+          variance,
+          variance === 0 ? 'Transaksi penjualan' : 'Selisih hitung kas kecil',
+          kasir.name,
+          closedAt.toISOString(),
+        )
       }
 
-      const openedAt = new Date(day)
-      openedAt.setHours(daysAgo === 0 ? Math.min(8, now.getHours()) : 8, 0, 0, 0)
-      const todayElapsed = Math.max(0, now.getTime() - openedAt.getTime())
-      const orderTimes = clientIds.map((_, index) => {
-        if (daysAgo > 0) {
-          const at = new Date(day)
-          at.setHours(
-            10 + Math.floor((index * 10) / Math.max(1, orderCount - 1)),
-            10 + ((index * 7) % 40),
-            0,
-            0,
-          )
-          return at
-        }
-        return new Date(
-          openedAt.getTime() + (todayElapsed * (index + 1)) / (orderCount + 1),
-        )
-      })
-      const closedAt =
-        daysAgo === 0
-          ? new Date(Math.min(now.getTime(), orderTimes[orderTimes.length - 1].getTime() + 60_000))
-          : new Date(day)
-      if (daysAgo > 0) closedAt.setHours(21, 0, 0, 0)
+      const openAt = new Date(day)
+      openAt.setHours(daysAgo === 0 ? Math.min(8, now.getHours()) : 8, 0, 0, 0)
+      const closeLimit = new Date(day)
+      closeLimit.setHours(21, 0, 0, 0)
+      const todayEnd = Math.max(openAt.getTime(), Math.min(now.getTime(), closeLimit.getTime()))
+      let lastAt = 0
 
-      const digits = Number(dateKey.replaceAll('-', ''))
-      const variance = digits % 13 === 5 ? -5_000 : digits % 9 === 2 ? 2_000 : 0
+      let remaining = target - summary.count
+      for (let index = 0; remaining > 0 && index < target + 100; index += 1) {
+        const clientId = `demo-chart-${dateKey}-${index}`
+        if (orderExists.get(clientId)) continue
 
-      insertShift.run(
-        shiftId,
-        shiftCode,
-        kasir.id,
-        kasir.name,
-        dateKey,
-        openedAt.toISOString(),
-        closedAt.toISOString(),
-        500_000,
-        500_000,
-        500_000,
-        variance,
-        variance === 0 ? 'Transaksi penjualan' : 'Selisih hitung kas kecil',
-        kasir.name,
-        closedAt.toISOString(),
-      )
-
-      let cashSales = 0
-      let cardSales = 0
-      let qrisSales = 0
-      let grossSales = 0
-      let productCursor = daysAgo * 5
-
-      for (let index = 0; index < clientIds.length; index += 1) {
-        const orderId = randomUUID()
+        const lineCount = index % 3 === 0 ? 2 : 1
         const lines: Array<(typeof products)[number]> = []
-        for (let lineIndex = 0; lineIndex < 2; lineIndex += 1) {
+        let productCursor = (digits + index * 5) % products.length
+        for (let lineIndex = 0; lineIndex < lineCount; lineIndex += 1) {
           let selected: (typeof products)[number] | undefined
           for (let attempt = 0; attempt < products.length; attempt += 1) {
             const candidate = products[(productCursor + attempt) % products.length]
             const reserved = sold.get(candidate.id) ?? 0
-            if (
-              candidate.id !== lines[0]?.id &&
-              candidate.stock - reserved > 0
-            ) {
+            if (candidate.id !== lines[0]?.id && candidate.stock - reserved > 0) {
               selected = candidate
               productCursor = (productCursor + attempt + 1) % products.length
               break
@@ -638,8 +651,8 @@ export function addDemoChartData(db: DB, now = new Date()): number {
           lines.push(selected)
         }
 
-        const method = methods[(daysAgo + index) % methods.length]
-        const discountPct = index === 2 ? 5 : 0
+        const method = methods[(digits + index) % methods.length]
+        const discountPct = index % 4 === 3 ? 5 : 0
         const totals = calcTotals(
           lines.map((line) => ({ price: line.price, qty: 1 })),
           discountPct,
@@ -648,7 +661,7 @@ export function addDemoChartData(db: DB, now = new Date()): number {
           true,
         )
         const tendered =
-          method === 'cash' ? Math.ceil(totals.total / 50_000) * 50_000 : totals.total
+          method === 'cash' ? Math.ceil(totals.total / 50000) * 50000 : totals.total
         let orderSequence = 900 + index
         let orderNumber = orderNumberFor(dateKey, orderSequence)
         while (orderNumberExists.get(orderNumber)) {
@@ -656,15 +669,30 @@ export function addDemoChartData(db: DB, now = new Date()): number {
           orderNumber = orderNumberFor(dateKey, orderSequence)
         }
 
+        const at = new Date(day)
+        if (daysAgo === 0) {
+          const elapsed = todayEnd - openAt.getTime()
+          at.setTime(openAt.getTime() + (elapsed * (index + 1)) / (target + 1))
+        } else {
+          at.setHours(
+            DEMO_RUSH_HOURS[(digits + index) % DEMO_RUSH_HOURS.length],
+            (index * 17) % 60,
+            0,
+            0,
+          )
+        }
+        lastAt = Math.max(lastAt, at.getTime())
+
+        const orderId = randomUUID()
         insertOrder.run(
           orderId,
-          clientIds[index],
+          clientId,
           orderNumber,
           shiftId,
           kasir.id,
           kasir.name,
           dateKey,
-          orderTimes[index].toISOString(),
+          at.toISOString(),
           method,
           totals.subtotal,
           discountPct,
@@ -697,7 +725,7 @@ export function addDemoChartData(db: DB, now = new Date()): number {
           insertStock.run(
             randomUUID(),
             product.id,
-            orderTimes[index].toISOString(),
+            at.toISOString(),
             orderId,
             'Penjualan',
             kasir.id,
@@ -705,24 +733,103 @@ export function addDemoChartData(db: DB, now = new Date()): number {
           )
         }
 
-        grossSales += totals.total
-        if (method === 'cash') cashSales += totals.total
-        if (method === 'card') cardSales += totals.total
-        if (method === 'qris') qrisSales += totals.total
         inserted += 1
+        remaining -= 1
       }
 
-      const expectedCash = 500_000 + cashSales
-      updateShiftCash.run(expectedCash, expectedCash, shiftId)
-      insertSnapshot.run(
+      // Recompute the shift from all of its orders so counted cash always
+      // equals expected cash plus the recorded variance.
+      const shift = shiftRow.get(shiftId) as {
+        openingCash: number
+        difference: number | null
+        status: string
+        closedAt: string | null
+      }
+      const totals = salesTotals.get(shiftId) as {
+        orderCount: number
+        gross: number
+        cash: number
+        card: number
+        qris: number
+      }
+      const moves = movementTotals.get(shiftId) as { cashIn: number; cashOut: number }
+      upsertSnapshot.run(
         shiftId,
-        clientIds.length,
-        grossSales,
-        cashSales,
-        cardSales,
-        qrisSales,
-        closedAt.toISOString(),
+        totals.orderCount,
+        totals.gross,
+        totals.cash,
+        totals.card,
+        totals.qris,
+        moves.cashIn,
+        moves.cashOut,
+        nowIso(),
       )
+      if (shift.status === 'closed') {
+        const expected = shift.openingCash + totals.cash + moves.cashIn - moves.cashOut
+        const counted = expected + variance
+        const closedAt = new Date(
+          Math.max(shift.closedAt ? new Date(shift.closedAt).getTime() : 0, lastAt + 60000),
+        )
+        updateShiftTotals.run(counted, expected, variance, closedAt.toISOString(), shiftId)
+      }
+    }
+
+    // Keep the demo pantry stocked so the stock charts stay sensible.
+    const lowStock = db
+      .prepare(
+        `SELECT id, name, stock FROM products
+         WHERE deleted_at IS NULL AND active = 1 AND stock < 20
+         ORDER BY name COLLATE NOCASE`,
+      )
+      .all() as Array<{ id: string; name: string; stock: number }>
+    const restockExists = db.prepare('SELECT 1 FROM stock_movements WHERE reference_id = ?')
+    const insertRestock = db.prepare(
+      `INSERT INTO stock_movements
+        (id, product_id, at, type, qty_delta, reference_type, reference_id, note, actor_id, actor_name)
+       VALUES (?, ?, ?, 'restock', ?, 'demo_restock', ?, 'Restock demo', ?, ?)`,
+    )
+    const addStock = db.prepare(
+      'UPDATE products SET stock = stock + ?, updated_at = ? WHERE id = ?',
+    )
+    lowStock.forEach((product, index) => {
+      const at = new Date(dayStart)
+      at.setDate(at.getDate() - (index % 7) - 1)
+      at.setHours(9 + (index % 3), 0, 0, 0)
+      const referenceId = `demo-restock-${product.id}-${businessDate(at, config.timeZone)}`
+      if (restockExists.get(referenceId)) return
+      const target = 30 + (index % 4) * 6
+      const qty = target - product.stock
+      if (qty <= 0) return
+      insertRestock.run(
+        randomUUID(),
+        product.id,
+        at.toISOString(),
+        qty,
+        referenceId,
+        owner.id,
+        owner.name,
+      )
+      addStock.run(qty, nowIso(), product.id)
+    })
+
+    // Keep the demo cash variance balanced: individual shifts still show a
+    // small over/short, but the report-wide total nets out to zero.
+    const varianceTotal = db
+      .prepare('SELECT COALESCE(SUM(difference), 0) AS total FROM shifts')
+      .get() as { total: number }
+    if (varianceTotal.total !== 0) {
+      const latest = db
+        .prepare(
+          `SELECT id FROM shifts
+           WHERE status = 'closed' AND counted_cash IS NOT NULL AND business_date >= ?
+           ORDER BY business_date DESC, opened_at DESC LIMIT 1`,
+        )
+        .get(windowStartKey) as { id: string } | undefined
+      if (latest) {
+        db.prepare(
+          'UPDATE shifts SET counted_cash = counted_cash - ?, difference = difference - ? WHERE id = ?',
+        ).run(varianceTotal.total, varianceTotal.total, latest.id)
+      }
     }
   })()
 
