@@ -453,6 +453,9 @@ export async function ensureSeeded(db: DB): Promise<void> {
   if (existingOrders.c === 0) addDemoChartData(db)
 }
 
+/** How many days of demo history the chart filler aims to cover, up to today. */
+const DEMO_CHART_DAYS = 30
+
 export function addDemoChartData(db: DB, now = new Date()): number {
   const owner = db
     .prepare("SELECT id, name FROM users WHERE role = 'owner' AND active = 1 LIMIT 1")
@@ -492,7 +495,7 @@ export function addDemoChartData(db: DB, now = new Date()): number {
     `INSERT INTO shifts
       (id, code, cashier_id, cashier_name, business_date, opened_at, closed_at, opening_cash,
        counted_cash, expected_cash, difference, note, status, closed_by, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 'closed', ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'closed', ?, ?)`,
   )
   const insertSnapshot = db.prepare(
     `INSERT INTO shift_snapshots
@@ -522,6 +525,7 @@ export function addDemoChartData(db: DB, now = new Date()): number {
   )
   const updateStock = db.prepare('UPDATE products SET stock = stock - 1 WHERE id = ? AND stock > 0')
   const orderExists = db.prepare('SELECT 1 FROM orders WHERE client_id = ?')
+  const dateHasOrders = db.prepare('SELECT 1 FROM orders WHERE business_date = ? LIMIT 1')
   const orderNumberExists = db.prepare('SELECT 1 FROM orders WHERE number = ?')
   const shiftCodeExists = db.prepare('SELECT 1 FROM shifts WHERE code = ?')
   const sold = new Map<string, number>()
@@ -531,11 +535,25 @@ export function addDemoChartData(db: DB, now = new Date()): number {
   let inserted = 0
 
   db.transaction(() => {
-    for (let daysAgo = 6; daysAgo >= 0; daysAgo -= 1) {
+    for (let daysAgo = DEMO_CHART_DAYS - 1; daysAgo >= 0; daysAgo -= 1) {
       const day = new Date(dayStart)
       day.setDate(day.getDate() - daysAgo)
       const dateKey = businessDate(day, config.timeZone)
-      const clientIds = [1, 2, 3].map((index) => `demo-chart-${dateKey}-${index}`)
+      // Only fill days that have no sales yet, so re-running is safe and gaps get closed.
+      if (dateHasOrders.get(dateKey)) continue
+
+      const weekday = day.getDay()
+      const weekend = weekday === 0 || weekday === 6
+      const targetCount = weekend ? 5 : weekday === 1 ? 3 : 4
+      const elapsedRatio = Math.min(1, Math.max(0, (now.getHours() - 7) / 11))
+      const orderCount =
+        daysAgo === 0
+          ? Math.max(1, Math.ceil(targetCount * elapsedRatio))
+          : targetCount
+      const clientIds = Array.from(
+        { length: orderCount },
+        (_, index) => `demo-chart-${dateKey}-${index}`,
+      )
       if (clientIds.some((clientId) => orderExists.get(clientId))) continue
 
       const shiftId = `demo-chart-shift-${dateKey}`
@@ -549,19 +567,29 @@ export function addDemoChartData(db: DB, now = new Date()): number {
       const openedAt = new Date(day)
       openedAt.setHours(daysAgo === 0 ? Math.min(8, now.getHours()) : 8, 0, 0, 0)
       const todayElapsed = Math.max(0, now.getTime() - openedAt.getTime())
-      const orderTimes = [0, 1, 2].map((index) => {
+      const orderTimes = clientIds.map((_, index) => {
         if (daysAgo > 0) {
           const at = new Date(day)
-          at.setHours(11 + index * 3, 15, 0, 0)
+          at.setHours(
+            10 + Math.floor((index * 10) / Math.max(1, orderCount - 1)),
+            10 + ((index * 7) % 40),
+            0,
+            0,
+          )
           return at
         }
-        return new Date(openedAt.getTime() + (todayElapsed * (index + 1)) / 4)
+        return new Date(
+          openedAt.getTime() + (todayElapsed * (index + 1)) / (orderCount + 1),
+        )
       })
       const closedAt =
         daysAgo === 0
-          ? new Date(Math.min(now.getTime(), orderTimes[2].getTime() + 60_000))
+          ? new Date(Math.min(now.getTime(), orderTimes[orderTimes.length - 1].getTime() + 60_000))
           : new Date(day)
       if (daysAgo > 0) closedAt.setHours(21, 0, 0, 0)
+
+      const digits = Number(dateKey.replaceAll('-', ''))
+      const variance = digits % 13 === 5 ? -5_000 : digits % 9 === 2 ? 2_000 : 0
 
       insertShift.run(
         shiftId,
@@ -574,7 +602,8 @@ export function addDemoChartData(db: DB, now = new Date()): number {
         500_000,
         500_000,
         500_000,
-        'Transaksi penjualan',
+        variance,
+        variance === 0 ? 'Transaksi penjualan' : 'Selisih hitung kas kecil',
         kasir.name,
         closedAt.toISOString(),
       )
