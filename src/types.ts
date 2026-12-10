@@ -89,6 +89,11 @@ export interface Settings {
   cashierDiscountLimitPct: number
   /** Monthly revenue target in rupiah; 0 means no target. */
   monthlyTarget: number
+  /**
+   * Enabled report chart ids. Null means the owner never customized the list,
+   * so every chart is shown.
+   */
+  reportCharts: string[] | null
 }
 
 /* ------------------------------------------------------------------ */

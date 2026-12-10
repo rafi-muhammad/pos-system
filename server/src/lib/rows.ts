@@ -32,6 +32,7 @@ export interface SettingsRow {
   service_pct: number
   cashier_discount_limit_pct: number
   monthly_target: number
+  report_charts: string | null
   updated_at: string
 }
 

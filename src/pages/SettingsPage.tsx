@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Pencil,
   RotateCcw,
   Save,
@@ -22,6 +23,7 @@ import { Receipt } from '../features/pos/Receipt'
 import { errorMessage } from '../lib/api'
 import { initials } from '../lib/format'
 import { roleLabels } from '../lib/permissions'
+import { REPORT_CHARTS, REPORT_CHART_IDS } from '../lib/reportCharts'
 import { useApp } from '../store/AppStore'
 import type { Role, Settings, User } from '../types'
 
@@ -79,6 +81,15 @@ export function SettingsPage() {
     setDraft((current) => ({ ...current, [key]: value }))
   }
 
+  const enabledCharts = draft.reportCharts ?? REPORT_CHART_IDS
+
+  function toggleChart(id: string) {
+    const next = enabledCharts.includes(id)
+      ? enabledCharts.filter((chartId) => chartId !== id)
+      : [...enabledCharts, id]
+    update('reportCharts', next)
+  }
+
   const handleSave = async () => {
     if (!draft.storeName.trim()) {
       toast({
@@ -100,6 +111,11 @@ export function SettingsPage() {
       servicePct: clampPercent(draft.servicePct),
       cashierDiscountLimitPct: clampPercent(draft.cashierDiscountLimitPct),
       monthlyTarget: clampRupiah(draft.monthlyTarget),
+      reportCharts:
+        draft.reportCharts &&
+        draft.reportCharts.length < REPORT_CHART_IDS.length
+          ? REPORT_CHART_IDS.filter((id) => draft.reportCharts?.includes(id))
+          : null,
     }
 
     setSaving(true)
@@ -313,7 +329,8 @@ export function SettingsPage() {
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field
-                  label="Pajak (%)"                  hint="Dihitung setelah diskon, default 11%."
+                  label="Pajak (%)"
+                  hint="Dihitung setelah diskon, default 11%."
                 >
                   <Input
                     type="number"
@@ -395,6 +412,77 @@ export function SettingsPage() {
                 <Save className="size-4" />
                 {saving ? 'Menyimpan…' : 'Simpan Pengaturan'}
               </Button>
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Chart laporan"
+              description="Pilih chart mana yang tampil di halaman Laporan. Pengaturan ini hanya bisa diubah owner."
+              action={
+                <span className="grid size-10 place-items-center rounded-xl bg-primary-50 text-primary-600">
+                  <BarChart3 className="size-5" />
+                </span>
+              }
+            />
+
+            <div className="space-y-4 px-5 py-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => update('reportCharts', null)}
+                >
+                  Aktifkan semua
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => update('reportCharts', [])}
+                >
+                  Nonaktifkan semua
+                </Button>
+                <span className="text-[11px] font-semibold text-muted">
+                  {enabledCharts.length} dari {REPORT_CHART_IDS.length} chart aktif
+                </span>
+              </div>
+
+              {(['Laba', 'Analitik'] as const).map((group) => (
+                <div key={group}>
+                  <p className="mb-2 text-[11px] font-bold tracking-wide text-muted uppercase">
+                    Tab {group}
+                  </p>
+                  <ul className="grid gap-2 sm:grid-cols-2">
+                    {REPORT_CHARTS.filter((chart) => chart.group === group).map(
+                      (chart) => (
+                        <li
+                          key={chart.id}
+                          className="flex items-start gap-3 rounded-xl border border-line px-3 py-2.5"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[12px] font-semibold text-ink">
+                              {chart.label}
+                            </p>
+                            <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
+                              {chart.description}
+                            </p>
+                          </div>
+                          <Switch
+                            checked={enabledCharts.includes(chart.id)}
+                            onChange={() => toggleChart(chart.id)}
+                            label={`Tampilkan ${chart.label}`}
+                          />
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </div>
+              ))}
+
+              <p className="text-[11px] leading-relaxed text-muted">
+                Chart yang dinonaktifkan tidak akan dirender di halaman
+                Laporan. Tekan Simpan Pengaturan untuk menerapkan pilihan.
+              </p>
             </div>
           </Card>
 

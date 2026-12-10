@@ -18,7 +18,13 @@ import { WeekdayChart } from './WeekdayChart'
  * Individual charts are composed here so each report feature stays in its
  * own module.
  */
-export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
+export function AnalyticsPanel({
+  report,
+  enabled,
+}: {
+  report: AnalyticsReport
+  enabled: (id: string) => boolean
+}) {
   const { summary } = report
 
   const stats = [
@@ -46,31 +52,43 @@ export function AnalyticsPanel({ report }: { report: AnalyticsReport }) {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="lg:col-span-2">
-          <RevenueWaterfall summary={summary} />
-        </div>
-        <div className="lg:col-span-2">
-          <BusyHourHeatmap
-            cells={report.hourly.cells}
-            maxOrders={report.hourly.maxOrders}
-          />
-        </div>
-        <PaymentMixChart rows={report.paymentDaily} />
-        <div className="lg:col-span-2">
-          <TransactionBasketChart daily={report.daily} />
-        </div>
-        <ShiftVarianceChart shifts={report.shifts} />
-        <div className="lg:col-span-2">
-          <DiscountRefundChart daily={report.daily} />
-        </div>
-        <RefundReasonsChart reasons={report.refundReasons} />
-        <StockCoverChart rows={report.stockCover} />
-        <StockFlowChart rows={report.stockFlow} />
-        <div className="lg:col-span-2">
-          <MenuPairsList pairs={report.pairs} />
-        </div>
-        <WeekdayChart rows={report.weekdays} />
-        <CashierPerformance rows={report.cashiers} />
+        {enabled('waterfall') && (
+          <div className="lg:col-span-2">
+            <RevenueWaterfall summary={summary} />
+          </div>
+        )}
+        {enabled('heatmap') && (
+          <div className="lg:col-span-2">
+            <BusyHourHeatmap
+              cells={report.hourly.cells}
+              maxOrders={report.hourly.maxOrders}
+            />
+          </div>
+        )}
+        {enabled('payment') && <PaymentMixChart rows={report.paymentDaily} />}
+        {enabled('basket') && (
+          <div className="lg:col-span-2">
+            <TransactionBasketChart daily={report.daily} />
+          </div>
+        )}
+        {enabled('shift') && <ShiftVarianceChart shifts={report.shifts} />}
+        {enabled('discount') && (
+          <div className="lg:col-span-2">
+            <DiscountRefundChart daily={report.daily} />
+          </div>
+        )}
+        {enabled('refund') && (
+          <RefundReasonsChart reasons={report.refundReasons} />
+        )}
+        {enabled('stockCover') && <StockCoverChart rows={report.stockCover} />}
+        {enabled('stockFlow') && <StockFlowChart rows={report.stockFlow} />}
+        {enabled('pairs') && (
+          <div className="lg:col-span-2">
+            <MenuPairsList pairs={report.pairs} />
+          </div>
+        )}
+        {enabled('weekday') && <WeekdayChart rows={report.weekdays} />}
+        {enabled('cashier') && <CashierPerformance rows={report.cashiers} />}
       </div>
     </div>
   )
