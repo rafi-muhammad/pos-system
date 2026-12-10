@@ -55,9 +55,11 @@ function SummaryRow({
 export function CartPanel({
   onPay,
   hideHeader = false,
+  payDisabled = false,
 }: {
   onPay: () => void
   hideHeader?: boolean
+  payDisabled?: boolean
 }) {
   const { state, dispatch } = useApp()
   const approval = useOwnerApproval()
@@ -379,7 +381,8 @@ export function CartPanel({
           <Button
             size="lg"
             onClick={onPay}
-            disabled={cart.lines.length === 0}
+            disabled={cart.lines.length === 0 || payDisabled}
+            title={payDisabled ? 'Buka shift dulu untuk membayar' : undefined}
             className="min-w-[130px]"
           >
             Bayar
