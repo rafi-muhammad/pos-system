@@ -83,6 +83,9 @@ export function SettingsPage() {
   }
 
   const enabledCharts = draft.reportCharts ?? REPORT_CHART_IDS
+  const dirty = JSON.stringify(draft) !== JSON.stringify(state.settings)
+
+  const resetDraft = () => setDraft({ ...state.settings })
 
   function toggleChart(id: string) {
     const next = enabledCharts.includes(id)
@@ -276,7 +279,7 @@ export function SettingsPage() {
       <PageHeader
         eyebrow="Konfigurasi · Owner"
         title="Pengaturan"
-        description="Atur profil warung, pajak, batas diskon kasir, serta kelola akun pengguna dan PIN."
+        description="Profil warung, pajak, batas diskon kasir, chart laporan, akses kasir, dan akun pengguna. Semua disimpan dari satu tombol di bagian bawah."
       />
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -404,16 +407,6 @@ export function SettingsPage() {
                 </p>
               </div>
             </div>
-
-            <div className="flex flex-col-reverse gap-2 border-t border-line bg-paper/60 px-5 py-4 sm:flex-row sm:justify-end">
-              <Button variant="secondary" onClick={() => setDraft({ ...state.settings })}>
-                Batalkan Perubahan
-              </Button>
-              <Button onClick={() => void handleSave()} disabled={saving}>
-                <Save className="size-4" />
-                {saving ? 'Menyimpan…' : 'Simpan Pengaturan'}
-              </Button>
-            </div>
           </Card>
 
           <Card>
@@ -482,7 +475,8 @@ export function SettingsPage() {
 
               <p className="text-[11px] leading-relaxed text-muted">
                 Chart yang dinonaktifkan tidak akan dirender di halaman
-                Laporan. Tekan Simpan Pengaturan untuk menerapkan pilihan.
+                Laporan. Tekan Simpan Semua di bagian bawah untuk menerapkan
+                pilihan.
               </p>
             </div>
           </Card>
@@ -630,6 +624,38 @@ export function SettingsPage() {
               Produk, transaksi, stok, kas, dan aktivitas tersimpan pada
               perangkat yang menjalankan server.
             </p>
+          </div>
+
+          <div className="sticky bottom-3 z-20">
+            <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface/95 px-4 py-3.5 shadow-[0_12px_35px_-18px_rgba(15,23,42,0.45)] backdrop-blur sm:flex-row sm:items-center">
+              <div className="min-w-0 flex-1">
+                <p className="text-[12px] font-semibold text-ink">
+                  {dirty
+                    ? 'Ada perubahan belum disimpan'
+                    : 'Semua perubahan sudah tersimpan'}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
+                  Satu tombol ini menyimpan semua pengaturan: profil toko, pajak
+                  &amp; layanan, target omzet, chart laporan, dan akses kasir.
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
+                <Button
+                  variant="secondary"
+                  onClick={resetDraft}
+                  disabled={!dirty || saving}
+                >
+                  Batalkan Perubahan
+                </Button>
+                <Button
+                  onClick={() => void handleSave()}
+                  disabled={saving || !dirty}
+                >
+                  <Save className="size-4" />
+                  {saving ? 'Menyimpan…' : 'Simpan Semua'}
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
 
