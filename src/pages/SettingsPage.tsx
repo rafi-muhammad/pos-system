@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Eye,
   Pencil,
   RotateCcw,
   Save,
@@ -483,6 +484,40 @@ export function SettingsPage() {
                 Chart yang dinonaktifkan tidak akan dirender di halaman
                 Laporan. Tekan Simpan Pengaturan untuk menerapkan pilihan.
               </p>
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Akses tampilan kasir"
+              description="Atur apakah owner bisa membuka tampilan kasir tanpa shift. Hanya owner yang bisa mengubah pengaturan ini."
+              action={
+                <span className="grid size-10 place-items-center rounded-xl bg-primary-50 text-primary-600">
+                  <Eye className="size-5" />
+                </span>
+              }
+            />
+
+            <div className="flex items-start gap-4 px-5 py-5">
+              <div className="min-w-0 flex-1">
+                <p className="text-[12px] font-semibold text-ink">
+                  Owner bisa lihat kasir tanpa buka shift
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                  Saat aktif, owner bisa melihat menu, kategori, dan keranjang
+                  tanpa membuka shift. Pembayaran tetap terkunci sampai shift
+                  dibuka.
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                  Saat nonaktif, owner dan kasir sama-sama melihat layar buka
+                  shift lebih dulu.
+                </p>
+              </div>
+              <Switch
+                checked={draft.ownerPosPreview}
+                onChange={(checked) => update('ownerPosPreview', checked)}
+                label="Owner bisa lihat kasir tanpa buka shift"
+              />
             </div>
           </Card>
 
