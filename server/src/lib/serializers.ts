@@ -23,6 +23,19 @@ export function rowToSettings(row: SettingsRow) {
     servicePct: row.service_pct,
     cashierDiscountLimitPct: row.cashier_discount_limit_pct,
     monthlyTarget: row.monthly_target,
+    reportCharts: parseReportCharts(row.report_charts),
+  }
+}
+
+function parseReportCharts(raw: string | null): string[] | null {
+  if (!raw) return null
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (!Array.isArray(value)) return null
+    const ids = value.filter((id): id is string => typeof id === 'string')
+    return ids.length > 0 ? ids : []
+  } catch {
+    return null
   }
 }
 

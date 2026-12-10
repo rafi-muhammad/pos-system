@@ -40,6 +40,7 @@ import {
 } from '../features/reports/ProductSpotlight'
 import { api, errorMessage } from '../lib/api'
 import { cn } from '../lib/cn'
+import { isReportChartEnabled } from '../lib/reportCharts'
 import {
   formatDate,
   formatDateTime,
@@ -483,20 +484,24 @@ export function ReportsPage() {
             profit &&
             profit.products.length > 0 && (
               <div className="grid gap-3 border-b border-line bg-paper/40 p-4 lg:grid-cols-2">
-                <div className="lg:col-span-2">
-                  <TargetProgress
-                    revenue={profit.summary.revenue}
-                    from={profit.from}
-                    to={profit.to}
-                    target={state.settings.monthlyTarget}
-                  />
-                </div>
-                <div className="lg:col-span-2">
-                  <ProfitTrendChart
-                    key={`${profit.from}-${profit.to}`}
-                    daily={profit.daily}
-                  />
-                </div>
+                {isReportChartEnabled(state.settings, 'target') && (
+                  <div className="lg:col-span-2">
+                    <TargetProgress
+                      revenue={profit.summary.revenue}
+                      from={profit.from}
+                      to={profit.to}
+                      target={state.settings.monthlyTarget}
+                    />
+                  </div>
+                )}
+                {isReportChartEnabled(state.settings, 'trend') && (
+                  <div className="lg:col-span-2">
+                    <ProfitTrendChart
+                      key={`${profit.from}-${profit.to}`}
+                      daily={profit.daily}
+                    />
+                  </div>
+                )}
                 <ProfitCategoryDonut categories={profit.categories} />
                 <ProfitProductBars
                   products={profit.products}
@@ -513,26 +518,30 @@ export function ReportsPage() {
                     })
                   }}
                 />
-                <div className="lg:col-span-2">
-                  <ParetoChart products={profit.products} />
-                </div>
-                <div className="lg:col-span-2">
-                  <VolumeMarginScatter
-                    products={profit.products}
-                    onProductClick={(row) => {
-                      if (!row.productId) return
-                      setProductDetail({
-                        productId: row.productId,
-                        name: row.name,
-                        qty: row.qty,
-                        revenue: row.revenue,
-                        cogs: row.cogs,
-                        profit: row.profit,
-                        marginPct: row.marginPct,
-                      })
-                    }}
-                  />
-                </div>
+                {isReportChartEnabled(state.settings, 'pareto') && (
+                  <div className="lg:col-span-2">
+                    <ParetoChart products={profit.products} />
+                  </div>
+                )}
+                {isReportChartEnabled(state.settings, 'scatter') && (
+                  <div className="lg:col-span-2">
+                    <VolumeMarginScatter
+                      products={profit.products}
+                      onProductClick={(row) => {
+                        if (!row.productId) return
+                        setProductDetail({
+                          productId: row.productId,
+                          name: row.name,
+                          qty: row.qty,
+                          revenue: row.revenue,
+                          cogs: row.cogs,
+                          profit: row.profit,
+                          marginPct: row.marginPct,
+                        })
+                      }}
+                    />
+                  </div>
+                )}
               </div>
             )}
 
@@ -750,7 +759,10 @@ export function ReportsPage() {
             />
           ) : (
             <div className="p-4">
-              <AnalyticsPanel report={analytics} />
+              <AnalyticsPanel
+                report={analytics}
+                enabled={(id) => isReportChartEnabled(state.settings, id)}
+              />
             </div>
           )}
         </Card>

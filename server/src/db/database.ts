@@ -280,6 +280,12 @@ const migrations: Array<{ version: number; sql: string }> = [
       ALTER TABLE settings ADD COLUMN monthly_target INTEGER NOT NULL DEFAULT 0 CHECK (monthly_target >= 0);
     `,
   },
+  {
+    version: 7,
+    sql: `
+      ALTER TABLE settings ADD COLUMN report_charts TEXT;
+    `,
+  },
 ]
 
 export function openDatabase(): DB {
