@@ -8,7 +8,7 @@ export function CashierPerformance({ rows }: { rows: CashierRow[] }) {
   const total = rows.reduce((sum, row) => sum + row.revenue, 0)
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4">
       <div className="mb-3">
         <p className="text-[13px] font-bold text-ink">Performa kasir</p>
         <p className="text-[11px] text-muted">
